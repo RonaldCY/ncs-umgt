@@ -12,7 +12,7 @@ spring:
   mail:
     username=: STREAMS2-System-Notification@police.gov.hk
     password=:
-    host: penmgw.dr.hpf.gov.hk
+    host: penmgw.hpf.gov.hk
     properties:
       mail:
         smtp:
