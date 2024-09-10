@@ -1,0 +1,6 @@
+spring:
+  datasource:
+    url: jdbc:mariadb://ux772phq:2881/CATSLAS01
+    username: STREAMS2_NSC1
+    password: hkpf1234
+    driver-class-name: org.mariadb.jdbc.Driver

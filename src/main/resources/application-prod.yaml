@@ -1,0 +1,38 @@
+spring:
+  application:
+    name: base-service
+  datasource:
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD}
+    driver-class-name: org.mariadb.jdbc.Driver
+    hikari.maximum-pool-size: 50
+  mail:
+    username: STREAMS2-System-Notification@police.gov.hk
+    password:
+    host: penmgw.dr.hpf.gov.hk
+    properties:
+      mail:
+        smtp:
+          port: 25
+
+mybatis:
+  mapper-locations: classpath:mapper/*.xml
+  type-aliases-package: org.hkp.streams2.base.model,org.hkp.streams2.base.dto
+  configuration:
+    useGeneratedKeys: true
+    mapUnderscoreToCamelCase: true
+
+jwt.secret: ENC(hQDTywWszNZqEOj9pe4+nXb3MspiXMSrDun7MEB+aa+xNKxwfEhRQ2YIDQnSDYUI4cTURJrXVnqtdB2AfXyGAlu4oPial89PBaxO8C8/zBOOMqjpBs0u9lcSXOpByelJJa8KpaYG9D9NXDdevMpbww==)
+otp.secret: ENC(RYdh5IHxOnf5Y40TJ9s+W1htEnaK6tXRfsnWCDcRNPQ6E9UQfEHu6zEc4IyDSAM+x6DDV90FqWBVh1rXe2mZuxrIkCb1t8OjfppCJZQUsajOtel9f3JQdLy9mttWnOeRklk0MxwVsuUOM7PATmibmQ==)
+dp.secret: ENC(fscZ7rqHOLoBcRtjHEPNQKrGxnUhyQXYPLB011Zt4gRaDftRsO9tPKctVsoxlCkYSqKbf0KgMhAhTiQQ6k0mb+rGfmGvg2lJM1q1bJ1iQYOaKRoucv80zLw6RkAUva9MZ3rQ6XrHqflrb1uavQ023Q==)
+
+
+# logback config
+logging.config: classpath:logback-deploy.xml
+
+# Cookie setting
+cookie.secure: true
+
+# Environment
+deploy.environment: ${ENV_NAME}

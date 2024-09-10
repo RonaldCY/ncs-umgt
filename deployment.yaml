@@ -1,0 +1,40 @@
+# Please edit the object below. Lines beginning with a '#' will be ignored,
+# and an empty file will abort the edit. If an error occurs while saving this file will be
+# reopened with the relevant failures.
+#
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  labels:
+    app: streams2-user-management-depl
+  name: streams2-user-management-depl
+  namespace: streams2
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: streams2-user-management
+  template:
+    metadata:
+      labels:
+        app: streams2-user-management
+    spec:
+      containers:
+      - image: streams2-user-management
+        name: streams2-user-management
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  labels:
+    app: stream2-user-management-service
+  name: stream2-user-management
+  namespace: streams2
+spec:
+  ports:
+  - port: 8080
+    protocol: TCP
+    targetPort: 8080
+  selector:
+    app: streams2-user-management

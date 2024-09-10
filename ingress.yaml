@@ -1,0 +1,26 @@
+apiVersion: networking.k8s.io/v1
+kind: Ingress
+metadata:
+  name: streams2-user-management-ingress
+  namespace: streams2
+spec:
+  ingressClassName: kong
+  rules:
+  - http:
+      paths:
+      - path: /users
+        pathType: ImplementationSpecific
+        backend:
+          service:
+            name: stream2-user-management
+            port:
+              number: 8080
+  - http:
+      paths:
+      - path: /auth/login
+        pathType: ImplementationSpecific
+        backend:
+          service:
+            name: stream2-user-management
+            port:
+              number: 8080              

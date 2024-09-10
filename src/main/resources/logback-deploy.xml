@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <springProperty scope="context" name="applicationName" source="spring.application.name" defaultValue="localhost"/>
+
+
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d [${applicationName},%X{traceId},%X{spanId}] %-5level [%thread] %logger{68} %line - %msg%n</pattern>
+        </encoder>
+    </appender>
+
+
+    <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+<!--        <file>C:/ws/orchestration/logs/log-orchestration.log</file>-->
+        <rollingPolicy class="ch.qos.logback.core.rolling.TimeBasedRollingPolicy">
+            <!-- daily rollover -->
+            <fileNamePattern>/logs/streams2-p2-base-service/${POD_NAME}-%d{yyyy-MM-dd}.log</fileNamePattern>
+            <!-- keep 30 days' worth of history capped at 2GB total size -->
+            <maxHistory>180</maxHistory>
+            <totalSizeCap>1GB</totalSizeCap>
+        </rollingPolicy>
+        <encoder>
+            <pattern>%d [${applicationName},%X{traceId},%X{spanId}] %-5level [%thread] %logger{68} %line - %msg%n</pattern>
+        </encoder>
+    </appender>
+    <logger name="org.hkp" level="${LOG_LEVEL:-info}"/>
+    <root level="${LOG_LEVEL:-info}">
+        <appender-ref ref="FILE"/>
+        <appender-ref ref="STDOUT"/>
+    </root>
+</configuration>

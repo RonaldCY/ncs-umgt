@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+    <springProperty scope="context" name="applicationName" source="spring.application.name" defaultValue="localhost"/>
+    <appender name="STDOUT" class="ch.qos.logback.core.ConsoleAppender">
+        <encoder>
+            <pattern>%d [${applicationName},%X{traceId},%X{spanId}] %-5level [%thread] %logger{68} %line - %msg%n</pattern>
+        </encoder>
+    </appender>
+    <logger name="org.hkp" level="${LOG_LEVEL:-debug}"/>
+    <root level="${LOG_LEVEL:-debug}">
+        <appender-ref ref="STDOUT"/>
+    </root>
+</configuration>
