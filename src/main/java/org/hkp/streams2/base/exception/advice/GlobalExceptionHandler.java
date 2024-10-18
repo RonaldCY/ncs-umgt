@@ -6,11 +6,11 @@ import org.hkp.streams2.base.exception.SystemAccessDeniedException;
 import org.hkp.streams2.base.exception.SystemException;
 import org.hkp.streams2.base.response.ResponseWrapper;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseBody;
 
-//@Slf4j
-//@ControllerAdvice
+@ControllerAdvice
 @ResponseBody
 public class GlobalExceptionHandler {
 
@@ -20,13 +20,13 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(value = SystemException.class)
     public ResponseEntity<ResponseWrapper> bizExceptionHandler(SystemException e) {
-        logger.error("CATSLASException, msg: -> {}", e.getMessage());
+        logger.error("SystemException, msg: -> {}", e.getMessage());
         return ResponseEntity.status(530).body(new ResponseWrapper(e.getMessage(), e.getResult()));
     }
 
     @ExceptionHandler(value = SystemAccessDeniedException.class)
     public ResponseEntity<ResponseWrapper> accessDeniedExceptionHandler(SystemAccessDeniedException e) {
-        logger.error("CATSLASAccessDeniedException, msg: -> {}", e.getMessage());
+        logger.error("SystemAccessDeniedException, msg: -> {}", e.getMessage());
         return ResponseEntity.status(403).body(new ResponseWrapper(e.getMessage()));
     }
 }
