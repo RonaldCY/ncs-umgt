@@ -9,10 +9,10 @@
 		<relativePath/> <!-- lookup parent from repository -->
 	</parent>
 	<groupId>org.hkp</groupId>
-	<artifactId>streams2-p2-labelling-service</artifactId>
+	<artifactId>streams2-p2-base-service</artifactId>
 	<version>0.0.1-SNAPSHOT</version>
-	<name>streams2.p2.labelling.service</name>
-	<description>Streams2 labelling Service</description>
+	<name>streams2.p2.base.service</name>
+	<description>Streams2 Base Service</description>
 	<properties>
 		<java.version>17</java.version>
 		<spring-cloud.version>2021.0.4</spring-cloud.version>

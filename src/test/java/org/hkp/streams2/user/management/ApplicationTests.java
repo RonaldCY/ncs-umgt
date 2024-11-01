@@ -1,4 +1,4 @@
-package org.hkp.streams2.labelling;
+package org.hkp.streams2.base;
 
 import org.junit.jupiter.api.Test;
 import org.springframework.boot.test.context.SpringBootTest;

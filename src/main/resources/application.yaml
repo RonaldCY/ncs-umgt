@@ -1,8 +1,8 @@
 server:
-  port: 8099
+  port: 8093
 spring:
   application:
-    name: streams2-p2-labelling-service
+    name: streams2-p2-base-service
   datasource:
     url: jdbc:mariadb:sequential://localhost:3306/STREAMS202
     username: root
