@@ -12,15 +12,15 @@ import java.math.BigDecimal;
 public class UpdateRoleResponse {
     
         private Long id;
-    
-        private String roleId;
-    
+
         private String roleName;
     
         private String roleDesc;
     
         private String status;
-    
+
+        private String roleType;
+
         private LocalDateTime createTime;
     
         private String createBy;

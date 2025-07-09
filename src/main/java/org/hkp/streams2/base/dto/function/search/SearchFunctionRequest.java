@@ -22,5 +22,8 @@ public class SearchFunctionRequest extends Criteria {
     private String functionName;
     
     private String functionDesc;
-    
+
+    private String functionEditMode;
+
+    private String functionType;
 }

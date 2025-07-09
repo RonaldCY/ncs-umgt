@@ -17,12 +17,14 @@ public class SearchRoleRequest extends Criteria {
     
     private Long id;
     
-    private String roleId;
+    private Long roleId;;
     
     private String roleName;
     
     private String roleDesc;
     
     private String status;
+
+    private String roleType;
     
 }

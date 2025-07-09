@@ -17,7 +17,11 @@ public class CreateFunctionResponse {
         private String functionName;
     
         private String functionDesc;
-    
+
+        private String functionEditMode;
+
+        private String functionType;
+
         private LocalDateTime createTime;
     
         private String createBy;

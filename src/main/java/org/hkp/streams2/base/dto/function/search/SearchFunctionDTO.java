@@ -15,6 +15,10 @@ public class SearchFunctionDTO {
     private String functionName;
   
     private String functionDesc;
+
+    private String functionEditMode;
+
+    private String functionType;
   
     private LocalDateTime createTime;
   

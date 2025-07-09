@@ -5,34 +5,54 @@
 <!--connect to which mapper namespace-->
 <mapper namespace="RoleNS">
 
+    <resultMap id="RoleWithFunctionsMap" type="org.hkp.streams2.base.dto.role.search.SearchRoleDetailResult">
+        <result property="id" column="id"/>
+        <result property="roleName" column="role_name"/>
+        <result property="roleDesc" column="role_desc"/>
+        <result property="status" column="status"/>
+        <result property="roleType" column="role_type"/>
+        <result property="updateTime" column="update_time"/>
+
+        <collection property="functionList" ofType="org.hkp.streams2.base.dto.role.search.SearchRoleFunctionList">
+            <result property="id" column="funcRoleId"/>
+            <result property="functionId" column="function_id"/>
+            <result property="functionName" column="function_name"/>
+            <result property="functionEditMode" column="function_edit_mode"/>
+            <result property="functionType" column="function_type"/>
+            <result property="canView" column="can_view"/>
+            <result property="canCreate" column="can_create"/>
+            <result property="canEdit" column="can_edit"/>
+            <result property="canDelete" column="can_delete"/>
+        </collection>
+    </resultMap>
+
     <sql id="selectFields">
-        id, role_id, role_name, role_desc, status, 
-        create_time, create_by, update_time, update_by, deleted, 
-        delete_time, delete_by 
+        id, role_name, role_desc, status,role_type,
+        create_time, create_by, update_time, update_by, deleted,
+        delete_time, delete_by
     </sql>
 
     <sql id="insertFields">
-        role_id, role_name, role_desc, status, 
+        role_name, role_desc, status,role_type,
         create_time, create_by, update_time, update_by, deleted, delete_time, delete_by
     </sql>
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id" parameterType="Role" flushCache="true">
         insert into role(<include refid="insertFields"></include>)
-        values(
-        #{roleId}, #{roleName}, #{roleDesc}, #{status},
+        values(#{roleName}, #{roleDesc}, #{status},#{roleType},
         CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy})
     </insert>
 
     <update id="update" parameterType="Role">
         update role
-        set 
-            role_id = #{roleId},
-            role_name = #{roleName},
-            role_desc = #{roleDesc},
-            status = #{status},
+        set
+        role_name = #{roleName},
+        role_desc = #{roleDesc},
+        status = #{status},
+        role_type = #{roleType},
 
-            update_by = #{updateBy},
-            update_time = CURRENT_TIMESTAMP(6)
+        update_by = #{updateBy},
+        update_time = CURRENT_TIMESTAMP(6)
         where id = #{id}
         and update_time = #{updateTime}
         and deleted = 0
@@ -50,9 +70,6 @@
         <if test="id != null">
             and id = #{id}
         </if>
-        <if test="roleId != null">
-            and role_id = #{roleId}
-        </if>
         <if test="roleName != null">
             and role_name = #{roleName}
         </if>
@@ -61,6 +78,9 @@
         </if>
         <if test="status != null">
             and status = #{status}
+        </if>
+        <if test="roleType != null">
+            and role_type = #{roleType}
         </if>
         <if test="createTime != null">
             and create_time = #{createTime}
@@ -124,11 +144,103 @@
         insert into role(<include refid="insertFields"></include>)
         values
         <foreach collection="modelList" item="model" separator=",">
-        (
-                #{model.roleId}, #{model.roleName}, #{model.roleDesc}, #{model.status},
-                CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy}
-        )
+            ( #{model.roleName}, #{model.roleDesc}, #{model.status},#{model.roleType},
+            CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy}
+            )
         </foreach>
     </insert>
 
+    <select id="searchRoleList" resultType="SearchRoleResult">
+        select id as id,
+        role_name as roleName,
+        role_desc as roleDesc,
+        CASE
+        WHEN role_type = 'I' THEN 'Internal'
+        WHEN role_type = 'E' THEN 'External'
+        ELSE ''
+        END AS roleType,
+
+        CASE
+        WHEN status = 'A' THEN 'Active'
+        WHEN status = 'I' THEN 'Inactive'
+        ELSE status
+        END as status,
+        update_time as updateTime
+
+        from role
+        where deleted = 0
+
+        <include refid="criteria_role"></include>
+
+        <include refid="oder_fragment"/>
+
+        limit #{offset}, #{limit}
+    </select>
+
+    <select id="countSearchRole" resultType="int">
+        select count(1)
+        from role where deleted = 0
+        <include refid="criteria_role"></include>
+    </select>
+
+    <sql id="criteria_role">
+        <if test="roleName != null and roleName neq ''">
+            AND UPPER(TRIM(role_name)) LIKE CONCAT('%', UPPER(TRIM(#{roleName})), '%')
+        </if>
+        <if test="status != null and status neq ''">
+            and status = #{status}
+        </if>
+        <if test="roleType != null">
+            and role_type = #{roleType}
+        </if>
+    </sql>
+    <sql id="oder_fragment">
+        <choose>
+            <when test="orderBy != null and orderBy !='' and order != null and order != '' ">
+                order by ${orderBy} ${order}
+            </when>
+            <otherwise>
+                order by update_time desc
+            </otherwise>
+        </choose>
+    </sql>
+
+    <select id="getRoleDetail" resultMap="RoleWithFunctionsMap">
+        SELECT
+        ro.id,
+        ro.role_name,
+        ro.role_desc,
+        ro.role_type,
+        ro.`status`,
+        ro.`update_time`,
+        fun.function_name,
+        fun.function_edit_mode,
+        CASE
+        WHEN f.function_type = 'I' THEN 'Internal'
+        WHEN f.function_type = 'E' THEN 'External'
+        ELSE ''
+        END AS functionType,
+        fun.function_id,
+        roFunc.id as funcRoleId,
+        roFunc.can_view,
+        roFunc.can_create,
+        roFunc.can_edit,
+        roFunc.can_delete,
+        roFunc.update_time as roFunUpdateTime
+
+        FROM role AS ro
+        LEFT JOIN role_function AS roFunc
+        ON ro.id = roFunc.role_id AND roFunc.deleted = 0
+        LEFT JOIN function AS fun
+        ON roFunc.function_id = fun.function_id AND fun.deleted = 0
+        WHERE ro.deleted = 0 AND ro.id = #{id}
+    </select>
+    <select id="getRoleName" parameterType="CreateRoleAndFunctionRequest">
+        SELECT COUNT(1) FROM role WHERE deleted = 0
+
+        <if test="id != null">
+            AND id != #{id}
+        </if>
+        AND role_name = #{roleName}
+    </select>
 </mapper>

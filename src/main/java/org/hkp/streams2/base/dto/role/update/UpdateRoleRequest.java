@@ -15,14 +15,14 @@ public class UpdateRoleRequest {
     
         private Long id;
     
-        private String roleId;
-    
         private String roleName;
     
         private String roleDesc;
     
         private String status;
-    
+
+        private String roleType;
+
         private LocalDateTime updateTime;
     
 }

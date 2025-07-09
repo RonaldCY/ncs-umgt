@@ -25,6 +25,11 @@ public class FunctionController {
     @Autowired
     private FunctionService functionService;
 
+    @GetMapping("/api/v1/user-management-svc/function/get-function-map/{functionType}")
+    public ResponseEntity<ResponseWrapper> getFunction(@PathVariable("functionType") String functionType){
+        val result  = functionService.getFunction(functionType);
+        return SystemResponseHelper.ok("Search Function Map successfully", result);
+    }
 
     @PostMapping("/api/v1/user-management-svc/function")
     public ResponseEntity<ResponseWrapper> searchFunction(@RequestBody SearchFunctionRequest request){

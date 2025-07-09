@@ -13,5 +13,8 @@ public class Function extends Entity {
     private String functionName;
     
     private String functionDesc;
-    
+
+    private String functionEditMode;
+
+    private String functionType;
 }

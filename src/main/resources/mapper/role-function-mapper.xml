@@ -122,6 +122,18 @@
         and deleted = 0
     </update>
 
+    <update id="deleteByRoleId" parameterType="map">
+        update role_function
+
+        set
+        delete_by = #{deleteBy},
+        deleted = 1,
+        delete_time = CURRENT_TIMESTAMP(6)
+
+        where role_id = #{roleId}
+        and deleted = 0
+    </update>
+
     <select id="checkRightByCriteria" resultType="boolean">
         select 1 = 0
     </select>
@@ -141,5 +153,20 @@
         )
         </foreach>
     </insert>
+
+    <update id="updateRoleFunction">
+            UPDATE role_function
+
+            SET
+            can_view = #{canView},
+            can_create = #{canCreate},
+            can_edit = #{canEdit},
+            can_delete = #{canDelete},
+            update_time = CURRENT_TIMESTAMP(6),
+            update_by = #{updateBy}
+
+            WHERE id = #{id}
+            AND deleted = 0
+    </update>
 
 </mapper>

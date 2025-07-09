@@ -1,6 +1,7 @@
 //package org.hkp.streams2.intf.dao;
 package org.hkp.streams2.base.dao;
 
+import lombok.val;
 import org.apache.ibatis.session.SqlSession;
 import org.hkp.streams2.base.criteria.CriteriaMap;
 import org.hkp.streams2.base.exception.SystemAccessDeniedException;
@@ -90,4 +91,13 @@ public abstract class BaseDao<T extends Entity> {
         return this.sqlSession.selectList("%s.findAll".formatted(getNamespace()));
     }
 
+    public void batchInsert(List<T> modelList, String createBy) {
+        val param = CriteriaMap.create().add("modelList", modelList).add("createBy", createBy).toMap();
+        this.sqlSession.insert("%s.batchInsert".formatted(getNamespace()), param);
+    }
+
+    public void batchDelete(Object parentKey, List<Long> excludeIdList, String recBy){
+        val param = CriteriaMap.create().add("parentKey", parentKey).add("excludeIdList", excludeIdList).add("recBy", recBy).toMap();
+        this.sqlSession.insert("%s.batchDelete".formatted(getNamespace()), param);
+    }
 }

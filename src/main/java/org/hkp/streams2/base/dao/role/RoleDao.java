@@ -2,8 +2,14 @@ package org.hkp.streams2.base.dao.role;
 
 import org.apache.ibatis.session.SqlSession;
 import org.hkp.streams2.base.dao.BaseDao;
+import org.hkp.streams2.base.dto.role.create.CreateRoleAndFunctionRequest;
+import org.hkp.streams2.base.dto.role.search.SearchRole;
+import org.hkp.streams2.base.dto.role.search.SearchRoleDetailResult;
+import org.hkp.streams2.base.dto.role.search.SearchRoleResult;
 import org.hkp.streams2.base.model.Role;
 import org.springframework.stereotype.Component;
+
+import java.util.List;
 
 @Component
 public class RoleDao extends BaseDao<Role> {
@@ -14,5 +20,21 @@ public class RoleDao extends BaseDao<Role> {
     @Override
     protected String getNamespace() {
         return "RoleNS";
+    }
+
+    public List<SearchRoleResult> searchRole(SearchRole request) {
+        return super.sqlSession.selectList("%s.searchRoleList".formatted(getNamespace()),request);
+    }
+
+    public int countSearchRole(SearchRole request) {
+        return super.sqlSession.selectOne("%s.countSearchRole".formatted(getNamespace()),request);
+    }
+
+    public SearchRoleDetailResult getRoleDetailResult(Long id){
+        return super.sqlSession.selectOne("%s.getRoleDetail".formatted(getNamespace()),id);
+    }
+
+    public int getRoleName(CreateRoleAndFunctionRequest role) {
+        return super.sqlSession.selectOne("%s.getRoleName".formatted(getNamespace()),role);
     }
 }
