@@ -6,6 +6,7 @@ import org.hkp.streams2.base.dto.role.create.CreateRoleAndFunctionRequest;
 import org.hkp.streams2.base.dto.role.search.SearchRole;
 import org.hkp.streams2.base.dto.role.search.SearchRoleDetailResult;
 import org.hkp.streams2.base.dto.role.search.SearchRoleResult;
+import org.hkp.streams2.base.dto.role.update.UpdateRoleAndFunctionRequest;
 import org.hkp.streams2.base.model.Role;
 import org.springframework.stereotype.Component;
 
@@ -34,7 +35,11 @@ public class RoleDao extends BaseDao<Role> {
         return super.sqlSession.selectOne("%s.getRoleDetail".formatted(getNamespace()),id);
     }
 
-    public int getRoleName(CreateRoleAndFunctionRequest role) {
+    public int getRoleName(UpdateRoleAndFunctionRequest role) {
         return super.sqlSession.selectOne("%s.getRoleName".formatted(getNamespace()),role);
+    }
+
+    public int getRoleType(UpdateRoleAndFunctionRequest role) {
+        return super.sqlSession.selectOne("%s.getRoleType".formatted(getNamespace()),role);
     }
 }

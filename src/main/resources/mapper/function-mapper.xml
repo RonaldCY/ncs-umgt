@@ -140,15 +140,12 @@
         f.function_id as functionId,
         f.function_name as functionName,
         f.function_edit_mode as functionEditMode,
-        CASE
-        WHEN f.function_type = 'I' THEN 'Internal'
-        WHEN f.function_type = 'E' THEN 'External'
-        ELSE ''
-        END AS functionType,
-        SUBSTRING(f.function_edit_mode, 1, 1) = '1' AS isCanView,
-        SUBSTRING(f.function_edit_mode, 2, 1) = '1' AS isCanCreate,
-        SUBSTRING(f.function_edit_mode, 3, 1) = '1' AS isCanUpdate,
-        SUBSTRING(f.function_edit_mode, 4, 1) = '1' AS isCanDelete
+        f.function_type AS functionType,
+
+        SUBSTRING(f.function_edit_mode, 1, 1) = '1' AS hasViewPermission,
+        SUBSTRING(f.function_edit_mode, 2, 1) = '1' AS hasCreatePermission,
+        SUBSTRING(f.function_edit_mode, 3, 1) = '1' AS hasUpdatePermission,
+        SUBSTRING(f.function_edit_mode, 4, 1) = '1' AS hasDeletePermission
 
         FROM `function`  f
         WHERE f.deleted = 0 AND f.function_type = #{functionType}

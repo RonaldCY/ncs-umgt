@@ -27,4 +27,12 @@ public class SearchRoleFunctionList {
     private boolean canEdit;
 
     private boolean canDelete;
+
+    private boolean hasViewPermission;
+
+    private boolean hasCreatePermission;
+
+    private boolean hasUpdatePermission;
+
+    private boolean hasDeletePermission;
 }

@@ -2,6 +2,7 @@ package org.hkp.streams2.base.service;
 
 import lombok.val;
 import org.apache.commons.lang3.ObjectUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.hkp.streams2.base.dao.role_function.RoleFunctionDao;
@@ -110,7 +111,7 @@ public class RoleService {
     }
 
 
-    public String validationRoleName(CreateRoleAndFunctionRequest request){
+    public String validationRoleName(UpdateRoleAndFunctionRequest request){
         int roleName = dao.getRoleName(request);
         if(roleName > 0){
             return "The current input Role Name already exists";
@@ -151,8 +152,14 @@ public class RoleService {
         Role updated = dao.findById(role.getId());
 
         if(ObjectUtils.isNotEmpty(request) && ObjectUtils.isNotEmpty(request .getFunctionList())) {
+            if(dao.getRoleType(request) == 0){
+                roleFunctionDao.deleteByRoleId(userId,request.getId());
+            }
+
             for (RoleFunction update:request.getFunctionList()) {
-                roleFunctionDao.updateRoleFunction(update, userId);
+                if(ObjectUtils.isNotEmpty(update.getId())) {
+                    roleFunctionDao.updateRoleFunction(update, userId);
+                } else roleFunctionDao.insert(update,userId);
             }
         }
 

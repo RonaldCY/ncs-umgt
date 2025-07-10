@@ -13,17 +13,12 @@
         <result property="roleType" column="role_type"/>
         <result property="updateTime" column="update_time"/>
 
-        <collection property="functionList" ofType="org.hkp.streams2.base.dto.role.search.SearchRoleFunctionList">
-            <result property="id" column="funcRoleId"/>
-            <result property="functionId" column="function_id"/>
-            <result property="functionName" column="function_name"/>
-            <result property="functionEditMode" column="function_edit_mode"/>
-            <result property="functionType" column="function_type"/>
-            <result property="canView" column="can_view"/>
-            <result property="canCreate" column="can_create"/>
-            <result property="canEdit" column="can_edit"/>
-            <result property="canDelete" column="can_delete"/>
-        </collection>
+        <collection
+                property="functionList"
+                ofType="org.hkp.streams2.base.dto.role.search.SearchRoleFunctionList"
+                select="selectRoleFunctions"
+                column="id"
+        />
     </resultMap>
 
     <sql id="selectFields">
@@ -207,40 +202,64 @@
 
     <select id="getRoleDetail" resultMap="RoleWithFunctionsMap">
         SELECT
-        ro.id,
+        ro.id AS id,
         ro.role_name,
         ro.role_desc,
         ro.role_type,
         ro.`status`,
-        ro.`update_time`,
-        fun.function_name,
-        fun.function_edit_mode,
-        CASE
-        WHEN f.function_type = 'I' THEN 'Internal'
-        WHEN f.function_type = 'E' THEN 'External'
-        ELSE ''
-        END AS functionType,
-        fun.function_id,
-        roFunc.id as funcRoleId,
-        roFunc.can_view,
-        roFunc.can_create,
-        roFunc.can_edit,
-        roFunc.can_delete,
-        roFunc.update_time as roFunUpdateTime
-
-        FROM role AS ro
-        LEFT JOIN role_function AS roFunc
-        ON ro.id = roFunc.role_id AND roFunc.deleted = 0
-        LEFT JOIN function AS fun
-        ON roFunc.function_id = fun.function_id AND fun.deleted = 0
-        WHERE ro.deleted = 0 AND ro.id = #{id}
+        ro.`update_time`
+        FROM `role` AS ro
+        WHERE ro.deleted = 0
+        AND ro.id = #{id}
     </select>
-    <select id="getRoleName" parameterType="CreateRoleAndFunctionRequest">
+
+
+    <select id="selectRoleFunctions" resultType="org.hkp.streams2.base.dto.role.search.SearchRoleFunctionList">
+        SELECT
+        roFunc.id AS id,
+        fun.function_name as functionName,
+        fun.function_desc as functionDesc,
+        fun.function_edit_mode as functionEditMode,
+        fun.function_type as functionType,
+        fun.function_id as functionId,
+        roFunc.can_view as canView,
+        roFunc.can_create as canCreate,
+        roFunc.can_edit as canEdit,
+        roFunc.can_delete as canDelete,
+
+        SUBSTRING(fun.function_edit_mode, 1, 1) = '1' AS hasViewPermission,
+        SUBSTRING(fun.function_edit_mode, 2, 1) = '1' AS hasCreatePermission,
+        SUBSTRING(fun.function_edit_mode, 3, 1) = '1' AS hasUpdatePermission,
+        SUBSTRING(fun.function_edit_mode, 4, 1) = '1' AS hasDeletePermission,
+        roFunc.update_time AS updateTime
+
+        FROM
+        `function` AS fun
+        LEFT JOIN
+        role_function AS roFunc
+        ON fun.function_id = roFunc.function_id
+        AND roFunc.role_id = #{id}
+        AND roFunc.deleted = 0
+        WHERE
+        fun.deleted = 0
+        AND (
+            fun.function_type = (SELECT role_type FROM `role` WHERE id = #{id})
+        )
+    </select>
+
+    <select id="getRoleName" parameterType="UpdateRoleAndFunctionRequest" resultType="int">
         SELECT COUNT(1) FROM role WHERE deleted = 0
 
         <if test="id != null">
             AND id != #{id}
         </if>
         AND role_name = #{roleName}
+    </select>
+
+    <select id="getRoleType" parameterType="UpdateRoleAndFunctionRequest" resultType="int">
+        SELECT COUNT(1) FROM role WHERE deleted = 0
+
+        AND id = #{id}
+        AND role_name = #{roleType}
     </select>
 </mapper>

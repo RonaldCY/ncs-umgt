@@ -19,11 +19,21 @@ public class SearchRoleFunctionByTypeList {
 
     private String functionType;
 
-    private boolean isCanView;
+    private String functionDesc;
 
-    private boolean isCanCreate;
+    private boolean canView = false;
 
-    private boolean isCanEdit;
+    private boolean canCreate = false;
 
-    private boolean isCanDelete;
+    private boolean canEdit = false;
+
+    private boolean canDelete = false;
+
+    private boolean hasViewPermission;
+
+    private boolean hasCreatePermission;
+
+    private boolean hasUpdatePermission;
+
+    private boolean hasDeletePermission;
 }

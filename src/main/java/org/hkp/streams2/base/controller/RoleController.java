@@ -5,6 +5,7 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.hkp.streams2.base.dto.role.create.CreateRoleAndFunctionRequest;
+import org.hkp.streams2.base.dto.role.create.mapper.CreateRoleMapper;
 import org.hkp.streams2.base.dto.role.search.SearchRole;
 import org.hkp.streams2.base.dto.role.update.UpdateRoleAndFunctionRequest;
 import org.hkp.streams2.base.model.Role;
@@ -53,7 +54,7 @@ public class RoleController {
                                                       @RequestHeader(value="accUi") String accUi,
                                                       @RequestHeader(value="accId") String accId,
                                                       @RequestHeader(value="accName") String accName) throws SystemException {
-        String validationRoleName = roleService.validationRoleName(request);
+        String validationRoleName = roleService.validationRoleName(CreateRoleMapper.INSTANCE.dtoToUpdateModel(request));
         if (StringUtils.isNotBlank(validationRoleName)) throw new SystemException(validationRoleName);
 
         val result = roleService.createRoleFunction(request, accId);
@@ -65,6 +66,9 @@ public class RoleController {
                                                               @RequestHeader(value="accUi") String accUi,
                                                               @RequestHeader(value="accId") String accId,
                                                               @RequestHeader(value="accName") String accName) throws SystemException {
+        String validationRoleName = roleService.validationRoleName(request);
+        if (StringUtils.isNotBlank(validationRoleName)) throw new SystemException(validationRoleName);
+
         val result = roleService.updateRoleFunction(request, accId);
         return SystemResponseHelper.ok("Update Role successfully", result);
     }
