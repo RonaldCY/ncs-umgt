@@ -37,4 +37,8 @@ public interface Constant {
     String ENTITY_SHORT_FORM_ALIAS = "AS";
     String ENTITY_SHORT_FORM_POLICE_ACTION = "PA";
     String ENTITY_SHORT_FORM_INDEX = "IX";
+
+    //Internal User Type
+    String PICS_USER = "PS";
+    String NO_PICS_USER = "NP";
 }

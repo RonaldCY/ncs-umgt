@@ -10,9 +10,11 @@ import lombok.NoArgsConstructor;
 public class SearchRoleFunctionList {
     private Long id;
 
+    private Long roleId;
+
     private String functionId;
 
-    private String functionName;
+    private String functionCode;
 
     private String functionDesc;
 

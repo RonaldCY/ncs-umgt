@@ -17,9 +17,7 @@ public class SearchFunctionRequest extends Criteria {
     
     private Long id;
     
-    private String functionId;
-    
-    private String functionName;
+    private String functionCode;
     
     private String functionDesc;
 

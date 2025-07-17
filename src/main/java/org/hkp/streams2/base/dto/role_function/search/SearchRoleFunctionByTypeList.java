@@ -9,11 +9,8 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 public class SearchRoleFunctionByTypeList {
-    private Long id;
 
-    private String functionId;
-
-    private String functionName;
+    private String id;
 
     private String functionEditMode;
 

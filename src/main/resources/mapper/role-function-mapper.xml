@@ -165,7 +165,8 @@
             update_time = CURRENT_TIMESTAMP(6),
             update_by = #{updateBy}
 
-            WHERE id = #{id}
+            WHERE role_id = #{roleId}
+            AND function_id = #{functionId}
             AND deleted = 0
     </update>
 

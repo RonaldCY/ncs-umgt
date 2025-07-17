@@ -6,28 +6,27 @@
 <mapper namespace="FunctionNS">
 
     <sql id="selectFields">
-        id, function_id, function_name, function_desc,function_edit_mode,function_type, create_time,
+        id, function_code, function_desc,function_edit_mode,function_type, create_time,
         create_by, update_time, update_by, deleted, delete_time, 
         delete_by 
     </sql>
 
     <sql id="insertFields">
-        function_id, function_name, function_desc, function_edit_mode,function_type,
+        function_code, function_desc, function_edit_mode,function_type,
         create_time, create_by, update_time, update_by, deleted, delete_time, delete_by
     </sql>
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id" parameterType="Function" flushCache="true">
         insert into function(<include refid="insertFields"></include>)
         values(
-        #{functionId}, #{functionName}, #{functionDesc},#{functionEditMode},#{functionType},
+        #{functionCode}, #{functionDesc},#{functionEditMode},#{functionType},
         CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy})
     </insert>
 
     <update id="update" parameterType="Function">
         update function
-        set 
-            function_id = #{functionId},
-            function_name = #{functionName},
+        set
+            function_name = #{functionCode},
             function_desc = #{functionDesc},
             function_edit_mode = #{functionEditMode},
             function_type = #{functionType},
@@ -51,11 +50,8 @@
         <if test="id != null">
             and id = #{id}
         </if>
-        <if test="functionId != null">
-            and function_id = #{functionId}
-        </if>
-        <if test="functionName != null">
-            and function_name = #{functionName}
+        <if test="functionCode != null">
+            and function_code = #{functionCode}
         </if>
         <if test="functionDesc != null">
             and function_desc = #{functionDesc}
@@ -129,7 +125,7 @@
         values
         <foreach collection="modelList" item="model" separator=",">
         (
-                #{model.functionId}, #{model.functionName}, #{model.functionDesc},#{model.functionEditMode},#{model.functionType},
+                #{model.functionCode}, #{model.functionDesc},#{model.functionEditMode},#{model.functionType},
                 CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy}
         )
         </foreach>
@@ -137,8 +133,7 @@
 
     <select id="getFunctionList" resultType="SearchRoleFunctionByTypeList">
         SELECT f.id as id,
-        f.function_id as functionId,
-        f.function_name as functionName,
+        f.function_desc as functionDesc,
         f.function_edit_mode as functionEditMode,
         f.function_type AS functionType,
 

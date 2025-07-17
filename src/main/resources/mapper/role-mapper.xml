@@ -182,6 +182,9 @@
         <if test="roleName != null and roleName neq ''">
             AND UPPER(TRIM(role_name)) LIKE CONCAT('%', UPPER(TRIM(#{roleName})), '%')
         </if>
+        <if test="roleDesc != null and roleDesc neq ''">
+            AND UPPER(TRIM(role_desc)) LIKE CONCAT('%', UPPER(TRIM(#{roleDesc})), '%')
+        </if>
         <if test="status != null and status neq ''">
             and status = #{status}
         </if>
@@ -217,11 +220,15 @@
     <select id="selectRoleFunctions" resultType="org.hkp.streams2.base.dto.role.search.SearchRoleFunctionList">
         SELECT
         roFunc.id AS id,
-        fun.function_name as functionName,
+        CASE
+        WHEN roFunc.role_id IS NULL THEN #{id}
+        ELSE roFunc.role_id
+        END AS roleId,
+        fun.function_code as functionCode,
         fun.function_desc as functionDesc,
         fun.function_edit_mode as functionEditMode,
         fun.function_type as functionType,
-        fun.function_id as functionId,
+        fun.id as functionId,
         roFunc.can_view as canView,
         roFunc.can_create as canCreate,
         roFunc.can_edit as canEdit,
@@ -237,13 +244,13 @@
         `function` AS fun
         LEFT JOIN
         role_function AS roFunc
-        ON fun.function_id = roFunc.function_id
+        ON fun.id = roFunc.function_id
         AND roFunc.role_id = #{id}
         AND roFunc.deleted = 0
         WHERE
         fun.deleted = 0
         AND (
-            fun.function_type = (SELECT role_type FROM `role` WHERE id = #{id})
+        fun.function_type = (SELECT role_type FROM `role` WHERE id = #{id})
         )
     </select>
 
@@ -260,6 +267,49 @@
         SELECT COUNT(1) FROM role WHERE deleted = 0
 
         AND id = #{id}
-        AND role_name = #{roleType}
+        AND role_type != #{roleType}
+    </select>
+
+    <select id="searchSelectRoleList" resultType="Role">
+        SELECT
+        <include refid="selectFields"/>
+
+        FROM role WHERE deleted = 0
+        AND role_type = 'I' AND STATUS = 'A'
+
+        <if test="roleName != null and roleName neq ''">
+            AND UPPER(TRIM(role_name)) LIKE CONCAT('%', UPPER(TRIM(#{roleName})), '%')
+        </if>
+        <if test="roleDesc != null and roleDesc neq ''">
+            AND UPPER(TRIM(role_desc)) LIKE CONCAT('%', UPPER(TRIM(#{roleDesc})), '%')
+        </if>
+
+        <include refid="oder_fragment"/>
+
+        limit #{offset}, #{limit}
+    </select>
+
+    <select id="countSearchSelectRoleList" resultType="int">
+        select count(1)
+        from role where deleted = 0
+        AND role_type = 'I' AND STATUS = 'A'
+
+        <if test="roleName != null and roleName neq ''">
+            AND UPPER(TRIM(role_name)) LIKE CONCAT('%', UPPER(TRIM(#{roleName})), '%')
+        </if>
+        <if test="roleDesc != null and roleDesc neq ''">
+            AND UPPER(TRIM(role_desc)) LIKE CONCAT('%', UPPER(TRIM(#{roleDesc})), '%')
+        </if>
+    </select>
+
+    <select id="selectRolesByIds" resultType="String" parameterType="Map">
+        SELECT
+        id
+        FROM role
+        WHERE deleted = 0
+        AND id IN
+        <foreach collection="roleIds" item="roleId" open="(" separator="," close=")">
+            #{roleId}
+        </foreach>
     </select>
 </mapper>

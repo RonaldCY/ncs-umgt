@@ -1,0 +1,219 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--connect to which mapper namespace-->
+<mapper namespace="MasterDataNS">
+
+    <sql id="selectFields">
+        id, code, description, `type`, status,
+        conf_rank, `decimal`, belongs_cat, bank_emails, bank_short_name,
+        manager_account_allow, user_account_allow, create_time, create_by, update_time,
+        update_by, deleted, delete_time, delete_by, finest_user,
+        create_by_internal, update_by_internal, delete_by_internal, label
+    </sql>
+
+    <sql id="insertFields">
+        code, description, type, status, conf_rank,
+        `decimal`, belongs_cat, bank_emails, bank_short_name, manager_account_allow,
+        user_account_allow, finest_user, create_by_internal, update_by_internal, delete_by_internal,
+        label,
+        create_time, create_by, update_time, update_by, deleted, delete_time, delete_by
+    </sql>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" parameterType="MasterData" flushCache="true">
+        insert into master_data(<include refid="insertFields"></include>)
+        values(
+        #{code}, #{description}, #{type}, #{status}, #{confRank},
+        #{decimal}, #{belongsCat}, #{bankEmails}, #{bankShortName}, #{managerAccountAllow},
+        #{userAccountAllow}, #{finestUser}, #{createByInternal}, #{updateByInternal}, #{deleteByInternal},
+        #{label},
+        CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy})
+    </insert>
+
+    <update id="update" parameterType="MasterData">
+        update master_data
+        set
+        code = #{code},
+        description = #{description},
+        `type` = #{type},
+        `status` = #{status},
+        conf_rank = #{confRank},
+        `decimal` = #{decimal},
+        belongs_cat = #{belongsCat},
+        bank_emails = #{bankEmails},
+        bank_short_name = #{bankShortName},
+        manager_account_allow = #{managerAccountAllow},
+        user_account_allow = #{userAccountAllow},
+        finest_user = #{finestUser},
+        create_by_internal = #{createByInternal},
+        update_by_internal = #{updateByInternal},
+        delete_by_internal = #{deleteByInternal},
+        label = #{label},
+
+        update_by = #{updateBy},
+        update_time = CURRENT_TIMESTAMP(6)
+        where id = #{id}
+        and update_time = #{updateTime}
+        and deleted = 0
+    </update>
+
+    <select id="findById" resultType="MasterData">
+        select
+        <include refid="selectFields"></include>
+        from master_data
+        where id = #{id}
+        and deleted = 0
+    </select>
+
+    <sql id="criteria_fragment">
+        <if test="id != null">
+            and id = #{id}
+        </if>
+        <if test="code != null">
+            and code = #{code}
+        </if>
+        <if test="description != null">
+            and description = #{description}
+        </if>
+        <if test="type != null">
+            and type = #{type}
+        </if>
+        <if test="status != null">
+            and status = #{status}
+        </if>
+        <if test="confRank != null">
+            and conf_rank = #{confRank}
+        </if>
+        <if test="decimal != null">
+            and `decimal` = #{decimal}
+        </if>
+        <if test="belongsCat != null">
+            and belongs_cat = #{belongsCat}
+        </if>
+        <if test="bankEmails != null">
+            and bank_emails = #{bankEmails}
+        </if>
+        <if test="bankShortName != null">
+            and bank_short_name = #{bankShortName}
+        </if>
+        <if test="managerAccountAllow != null">
+            and manager_account_allow = #{managerAccountAllow}
+        </if>
+        <if test="userAccountAllow != null">
+            and user_account_allow = #{userAccountAllow}
+        </if>
+        <if test="createTime != null">
+            and create_time = #{createTime}
+        </if>
+        <if test="createBy != null">
+            and create_by = #{createBy}
+        </if>
+        <if test="updateTime != null">
+            and update_time = #{updateTime}
+        </if>
+        <if test="updateBy != null">
+            and update_by = #{updateBy}
+        </if>
+        <if test="deleted != null">
+            and deleted = #{deleted}
+        </if>
+        <if test="deleteTime != null">
+            and delete_time = #{deleteTime}
+        </if>
+        <if test="deleteBy != null">
+            and delete_by = #{deleteBy}
+        </if>
+        <if test="finestUser != null">
+            and finest_user = #{finestUser}
+        </if>
+        <if test="createByInternal != null">
+            and create_by_internal = #{createByInternal}
+        </if>
+        <if test="updateByInternal != null">
+            and update_by_internal = #{updateByInternal}
+        </if>
+        <if test="deleteByInternal != null">
+            and delete_by_internal = #{deleteByInternal}
+        </if>
+        <if test="label != null">
+            and label = #{label}
+        </if>
+    </sql>
+
+    <select id="findByCriteria" resultType="MasterData">
+        select
+        <include refid="selectFields"></include>
+        from master_data
+        where deleted = 0
+        <include refid="criteria_fragment"></include>
+        order by id asc
+    </select>
+
+    <select id="countByCriteria" resultType="int">
+        select count(1)
+        from master_data where deleted = 0
+        <include refid="criteria_fragment"></include>
+    </select>
+
+    <update id="delete" parameterType="MasterData">
+        update master_data
+
+        set
+        delete_by = #{deleteBy},
+        deleted = 1,
+        delete_time = CURRENT_TIMESTAMP(6)
+
+        where id = #{id}
+        and deleted = 0
+    </update>
+
+    <select id="checkRightByCriteria" resultType="boolean">
+        select 1 = 0
+    </select>
+
+    <select id="checkRightByEntityId" resultType="boolean">
+        select 1 = 0
+    </select>
+
+    <insert id="batchInsert">
+        insert into master_data(<include refid="insertFields"></include>)
+        values
+        <foreach collection="modelList" item="model" separator=",">
+            (
+            #{model.code}, #{model.description}, #{model.type}, #{model.status}, #{model.confRank},
+            #{model.decimal}, #{model.belongsCat}, #{model.bankEmails}, #{model.bankShortName},
+            #{model.managerAccountAllow},
+            #{model.userAccountAllow}, #{model.finestUser}, #{model.createByInternal}, #{model.updateByInternal},
+            #{model.deleteByInternal},
+            #{model.label},
+            CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy}
+            )
+        </foreach>
+    </insert>
+
+    <select id="selectMasterDataByCode" resultType="MasterData">
+        select
+        <include refid="selectFields"></include>
+        from master_data
+        where code = #{code}
+    </select>
+
+    <select id="getCorporateListByCorpId" resultType="MasterData">
+        select
+        manager_account_allow,
+        user_account_allow,
+        <include refid="selectFields"></include>
+
+
+        from master_data as data
+        where code = #{corpId}
+        and finest_user = 1
+        and data.deleted = 0
+    </select>
+
+    <select id="getBankMap" resultType="LabelValueBean">
+        SELECT data.code AS value,data.description AS label FROM  master_data AS data
+        WHERE data.deleted = 0 and data.TYPE = 'COUNTERPARTY_BANK'
+    </select>
+</mapper>

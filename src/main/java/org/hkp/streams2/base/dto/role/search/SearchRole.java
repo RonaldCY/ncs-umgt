@@ -15,6 +15,8 @@ public class SearchRole {
 
     private String roleType;
 
+    private String roleDesc;
+
     private String orderBy;
 
     private String order;

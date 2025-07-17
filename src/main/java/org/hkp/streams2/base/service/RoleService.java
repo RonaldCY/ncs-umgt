@@ -55,6 +55,16 @@ public class RoleService {
         return new SearchListResult<>(result, count);
     }
 
+    public SearchListResult<Role> searchSelectRoleList(SearchRole request){
+        logger.info("search user select role list");
+
+        val result = dao.searchSelectRoleList(request);
+        val count = dao.countSearchSelectRoleList(request);
+
+        logger.info("Done search user select role list");
+        return new SearchListResult<>(result, count);
+    }
+
     public SearchRoleDetailResult getRoleDetail(Long id){
         logger.info("search role detail");
 
@@ -145,6 +155,10 @@ public class RoleService {
 
     public UpdateRoleResponse updateRoleFunction(UpdateRoleAndFunctionRequest request, String userId) throws SystemException {
         logger.info("update role function");
+        int updateRoleType = dao.getRoleType(request);
+        if(updateRoleType > 0){
+            roleFunctionDao.deleteByRoleId(userId,request.getId());
+        }
 
         Role role = UpdateRoleMapper.INSTANCE.dtoToModel(request);
         dao.update(role, userId);
@@ -152,12 +166,9 @@ public class RoleService {
         Role updated = dao.findById(role.getId());
 
         if(ObjectUtils.isNotEmpty(request) && ObjectUtils.isNotEmpty(request .getFunctionList())) {
-            if(dao.getRoleType(request) == 0){
-                roleFunctionDao.deleteByRoleId(userId,request.getId());
-            }
 
             for (RoleFunction update:request.getFunctionList()) {
-                if(ObjectUtils.isNotEmpty(update.getId())) {
+                if(ObjectUtils.isNotEmpty(request.getId()) && updateRoleType == 0) {
                     roleFunctionDao.updateRoleFunction(update, userId);
                 } else roleFunctionDao.insert(update,userId);
             }

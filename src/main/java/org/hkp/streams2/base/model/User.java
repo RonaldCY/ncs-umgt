@@ -1,0 +1,54 @@
+package org.hkp.streams2.base.model;
+
+import lombok.Data;
+
+import java.time.LocalDateTime;
+
+@Data
+public class User extends Entity {
+    
+    private String institution;
+    
+    private String corpId;
+    
+    private String staffName;
+    
+    private String email;
+    
+    private String password;
+    
+    private String phoneNumber;
+    
+    private boolean locked;
+    
+    private Integer failedLoginAttempts;
+    
+    private String type;
+    
+    private String oneTimePwd;
+    
+    private LocalDateTime oneTimePwdExpireTime;
+    
+    private boolean disabled;
+    
+    private String accessToken;
+    
+    private LocalDateTime accessTokenExpireTime;
+    
+    private LocalDateTime lastLoginTime;
+    
+    private LocalDateTime currentLoginTime;
+    
+    private LocalDateTime pwdChangeTime;
+    
+    private boolean requirePwdChange;
+    
+    private boolean createByInternal;
+    
+    private boolean updateByInternal;
+    
+    private boolean deletedByInternal;
+    
+    private String captchaWord;
+    
+}

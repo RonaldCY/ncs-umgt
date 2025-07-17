@@ -13,9 +13,7 @@ public class UpdateFunctionResponse {
     
         private Long id;
     
-        private String functionId;
-    
-        private String functionName;
+        private String functionCode;
     
         private String functionDesc;
 

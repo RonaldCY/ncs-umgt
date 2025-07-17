@@ -10,7 +10,9 @@ import org.hkp.streams2.base.dto.role.update.UpdateRoleAndFunctionRequest;
 import org.hkp.streams2.base.model.Role;
 import org.springframework.stereotype.Component;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 @Component
 public class RoleDao extends BaseDao<Role> {
@@ -41,5 +43,19 @@ public class RoleDao extends BaseDao<Role> {
 
     public int getRoleType(UpdateRoleAndFunctionRequest role) {
         return super.sqlSession.selectOne("%s.getRoleType".formatted(getNamespace()),role);
+    }
+
+    public List<Role> searchSelectRoleList(SearchRole request) {
+        return super.sqlSession.selectList("%s.searchSelectRoleList".formatted(getNamespace()),request);
+    }
+
+    public int countSearchSelectRoleList(SearchRole request) {
+        return super.sqlSession.selectOne("%s.countSearchSelectRoleList".formatted(getNamespace()),request);
+    }
+
+    public List<String> selectRolesByRoleIds(List<String> roleIds){
+        Map<String, Object> map = new HashMap<>();
+        map.put("roleIds",roleIds);
+        return this.sqlSession.selectList("%s.selectRolesByIds".formatted(getNamespace()),map);
     }
 }
