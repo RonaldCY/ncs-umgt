@@ -7,9 +7,9 @@ import java.time.LocalDateTime;
 @Data
 public class CreateUserRequest {
     
-    private String institution;
+    private String institutionId;
     
-    private String corpId;
+    
     
     private String staffName;
     

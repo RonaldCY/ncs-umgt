@@ -109,8 +109,8 @@ public class UserController {
         //校驗驗證 返回錯誤消息
         if(ObjectUtils.isEmpty(request)) throw new SystemException("no user", null);
 
-        User editedUser = dao.findUserByIdIgnoreCheckingDisableAndDelete(request.getId());
-        if (editedUser != null && !request.getCorpId().equals(editedUser.getCorpId())) throw new SystemException("You do not have the right to update this user.", null);
+//        User editedUser = dao.findUserByIdIgnoreCheckingDisableAndDelete(request.getId());
+//        if (editedUser != null && !request.getCorpId().equals(editedUser.getCorpId())) throw new SystemException("You do not have the right to update this user.", null);
 
         boolean needUpdatePassword = request.getPassword() != null && !request.getPassword().trim().isEmpty();
         val validate = userService.validate(request, needUpdatePassword, "Update");
@@ -130,14 +130,14 @@ public class UserController {
         return SystemResponseHelper.ok("Search User List successfully", result);
     }
 
-    @PostMapping(path = "/api/v1/user-managements/user-counts")
-    public ResponseEntity<ResponseWrapper> getUserCounts(@RequestBody UserCountsRequest request,
-                                                         @RequestHeader(value="accUi") String accUi,
-                                                         @RequestHeader(value="accId") String accId,
-                                                         @RequestHeader(value="accName") String accName){
-        val result = userService.getUserCount(request.getCorpId());
-        return SystemResponseHelper.ok("Search User Counts successfully", result);
-    }
+//    @PostMapping(path = "/api/v1/user-managements/user-counts")
+//    public ResponseEntity<ResponseWrapper> getUserCounts(@RequestBody UserCountsRequest request,
+//                                                         @RequestHeader(value="accUi") String accUi,
+//                                                         @RequestHeader(value="accId") String accId,
+//                                                         @RequestHeader(value="accName") String accName){
+//        val result = userService.getUserCount(request.getCorpId());
+//        return SystemResponseHelper.ok("Search User Counts successfully", result);
+//    }
 
     @PostMapping(path = "/api/v1/user-managements/config")
     public ResponseEntity<ResponseWrapper> selectConfigTableDataByKeyAndType(@RequestBody ConfigTableResponse configTableResponse){

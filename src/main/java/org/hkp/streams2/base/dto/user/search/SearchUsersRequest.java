@@ -11,9 +11,9 @@ public class SearchUsersRequest extends Criteria {
     
     private Long id;
     
-    private String institution;
+    private String institutionId;
     
-    private String corpId;
+    
     
     private String staffName;
     

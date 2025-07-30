@@ -14,7 +14,7 @@ public class SearchUserListRequest {
 
     private String email;
 
-    private String institution;
+    private String institutionId;
 
     private String orderBy;
 
@@ -34,7 +34,7 @@ public class SearchUserListRequest {
             case "staffName" -> "staff_name";
             case "staffEmail" -> "email";
             case "staffPhoneNo" -> "phone_number";
-            case "institution" -> "institution";
+            case "institutionId" -> "institution_id";
             default -> "";
         };
     }

@@ -22,19 +22,19 @@
     </resultMap>
 
     <sql id="selectFields">
-        id, role_name, role_desc, status,role_type,
+        id, role_name, role_desc, status,role_type,role_type,staff_ind,
         create_time, create_by, update_time, update_by, deleted,
         delete_time, delete_by
     </sql>
 
     <sql id="insertFields">
-        role_name, role_desc, status,role_type,
+        role_name, role_desc, status,role_type,staff_ind,
         create_time, create_by, update_time, update_by, deleted, delete_time, delete_by
     </sql>
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id" parameterType="Role" flushCache="true">
         insert into role(<include refid="insertFields"></include>)
-        values(#{roleName}, #{roleDesc}, #{status},#{roleType},
+        values(#{roleName}, #{roleDesc}, #{status},#{roleType},#{staffInd},
         CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy})
     </insert>
 
@@ -45,7 +45,7 @@
         role_desc = #{roleDesc},
         status = #{status},
         role_type = #{roleType},
-
+        staff_ind = #{staffInd},
         update_by = #{updateBy},
         update_time = CURRENT_TIMESTAMP(6)
         where id = #{id}
@@ -76,6 +76,9 @@
         </if>
         <if test="roleType != null">
             and role_type = #{roleType}
+        </if>
+        <if test="staffInd != null">
+            staff_ind = #{staffInd}
         </if>
         <if test="createTime != null">
             and create_time = #{createTime}
@@ -139,7 +142,7 @@
         insert into role(<include refid="insertFields"></include>)
         values
         <foreach collection="modelList" item="model" separator=",">
-            ( #{model.roleName}, #{model.roleDesc}, #{model.status},#{model.roleType},
+            ( #{model.roleName}, #{model.roleDesc}, #{model.status},#{model.roleType},#{model.staff_ind},
             CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy}
             )
         </foreach>
@@ -188,7 +191,7 @@
         <if test="status != null and status neq ''">
             and status = #{status}
         </if>
-        <if test="roleType != null">
+        <if test="roleType != null and status neq ''">
             and role_type = #{roleType}
         </if>
     </sql>
@@ -274,25 +277,26 @@
         SELECT
         <include refid="selectFields"/>
 
-        FROM role WHERE deleted = 0
-        AND role_type = 'I' AND STATUS = 'A'
+        FROM role
 
-        <if test="roleName != null and roleName neq ''">
-            AND UPPER(TRIM(role_name)) LIKE CONCAT('%', UPPER(TRIM(#{roleName})), '%')
-        </if>
-        <if test="roleDesc != null and roleDesc neq ''">
-            AND UPPER(TRIM(role_desc)) LIKE CONCAT('%', UPPER(TRIM(#{roleDesc})), '%')
-        </if>
+        <include refid="role_criteria"/>
 
         <include refid="oder_fragment"/>
 
         limit #{offset}, #{limit}
     </select>
 
-    <select id="countSearchSelectRoleList" resultType="int">
-        select count(1)
-        from role where deleted = 0
-        AND role_type = 'I' AND STATUS = 'A'
+    <sql id="role_criteria">
+        WHERE deleted = 0
+        AND STATUS = 'A'
+
+        <if test="roleType != null and roleType neq ''">
+            AND role_type = #{roleType}
+        </if>
+
+        <if test="staffInd != null and staffInd neq ''">
+            AND staff_ind = #{staffInd}
+        </if>
 
         <if test="roleName != null and roleName neq ''">
             AND UPPER(TRIM(role_name)) LIKE CONCAT('%', UPPER(TRIM(#{roleName})), '%')
@@ -300,6 +304,21 @@
         <if test="roleDesc != null and roleDesc neq ''">
             AND UPPER(TRIM(role_desc)) LIKE CONCAT('%', UPPER(TRIM(#{roleDesc})), '%')
         </if>
+
+        <if test="roleIdList != null and roleIdList.size > 0">
+            and id NOT IN (
+            <foreach collection="roleIdList" item="id" separator=",">
+                #{id}
+            </foreach>
+            )
+        </if>
+    </sql>
+
+    <select id="countSearchSelectRoleList" resultType="int">
+        select count(1)
+        from role
+
+        <include refid="role_criteria"/>
     </select>
 
     <select id="selectRolesByIds" resultType="String" parameterType="Map">

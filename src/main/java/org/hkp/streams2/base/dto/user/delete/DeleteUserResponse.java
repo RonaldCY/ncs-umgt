@@ -9,9 +9,9 @@ public class DeleteUserResponse {
     
         private Long id;
     
-        private String institution;
+        private String institutionId;
     
-        private String corpId;
+        
     
         private String staffName;
     

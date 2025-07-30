@@ -1,13 +1,14 @@
 package org.hkp.streams2.base.service;
 
 import lombok.val;
+import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.hkp.streams2.base.dao.config_table.ConfigTableDao;
-import org.hkp.streams2.base.dao.master_data.MasterDataDao;
 import org.hkp.streams2.base.dao.password_history.PasswordHistoryDao;
+import org.hkp.streams2.base.dao.staff_user_role.StaffUserRoleDao;
 import org.hkp.streams2.base.dao.user.UserDao;
 import org.hkp.streams2.base.dao.user_group.UserGroupDao;
 import org.hkp.streams2.base.dao.user_group_assignment.UserGroupAssignmentDao;
@@ -70,10 +71,10 @@ public class UserService {
     private ConfigTableDao configTableDao;
 
     @Autowired
-    private MasterDataDao masterDataDao;
+    private UserRoleDao userRoleDao;
 
     @Autowired
-    private UserRoleDao userRoleDao;
+    private StaffUserRoleDao staffUserRoleDao;
 
     @Autowired
     LDAPAuthentication authentication;
@@ -209,12 +210,12 @@ public class UserService {
             errorMap.put("password", new ArrayList<>(List.of(passwordConfigData.getRemark1())));
         }
 
-        val userCountResponse = getUserCount(corporateUserResponse.getCorpId());
+//        val userCountResponse = getUserCount(corporateUserResponse.getCorpId());
 
-        MasterData masterData = masterDataDao.selectMasterDataByCode(corporateUserResponse.getCorpId());
-        if (ObjectUtils.isEmpty(ObjectUtils.isNotEmpty(masterData) && ObjectUtils.isNotEmpty(masterData.getUserAccountAllow()) && userCountResponse.getActiveUserCount() >= masterData.getUserAccountAllow())) {
-            errorMap.put("quota", new ArrayList<>(List.of("You cannot create new user now. Max quota of user: " + masterData.getUserAccountAllow())));
-        }
+//        MasterData masterData = masterDataDao.selectMasterDataByCode(corporateUserResponse.getCorpId());
+//        if (ObjectUtils.isEmpty(ObjectUtils.isNotEmpty(masterData) && ObjectUtils.isNotEmpty(masterData.getUserAccountAllow()) && userCountResponse.getActiveUserCount() >= masterData.getUserAccountAllow())) {
+//            errorMap.put("quota", new ArrayList<>(List.of("You cannot create new user now. Max quota of user: " + masterData.getUserAccountAllow())));
+//        }
 
         if (!errorMap.isEmpty()) {
             return errorMap;
@@ -265,11 +266,10 @@ public class UserService {
         }
 
         // prepare update object
-        editedUser.setInstitution(corporateUserResponse.getInstitution());
+        editedUser.setInstitutionId(corporateUserResponse.getInstitutionId());
         editedUser.setStaffName(corporateUserResponse.getStaffName());
         editedUser.setEmail(corporateUserResponse.getEmail());
         editedUser.setPhoneNumber(corporateUserResponse.getPhoneNumber());
-        editedUser.setCorpId(corporateUserResponse.getInstitution());
         editedUser.setType(corporateUserResponse.getType());
 
         if (corporateUserResponse.getPassword() != null) {
@@ -319,27 +319,75 @@ public class UserService {
 //            auditLogMapper.insertAuditLog(new AuditLog(now, String.valueOf(loginUser.getId()), loginUser.getStaffName(),
 //                    Constant.AUDIT_TYPE_DESCRIPTION_BNK_USER, Constant.AUDIT_ACTION_DESCRIPTION_BNK_CHANGE_PASSWORD, corporateUserResponse.getUserName(), logDetails));
 //        }
-        val userRoleIdList = userRoleDao.getUserRoleIdList(corporateUserResponse.getId());
 
-        if(ObjectUtils.isNotEmpty(corporateUserResponse.getUserRoleList())){
-            List<Long> roleIdsToAdd = corporateUserResponse.getUserRoleList().stream()
-                    .filter(roleId -> !userRoleIdList.contains(roleId))
-                    .toList();
+        syncUserRoleList(corporateUserResponse,userId);
 
-             createUserRoleList(roleIdsToAdd,corporateUserResponse.getId(),userId);
+        syncStaffUserRoleList(corporateUserResponse,userId);
 
-             if(ObjectUtils.isNotEmpty(userRoleIdList)) {
-                 List<Long> roleIdsToDelete = userRoleIdList.stream()
-                         .filter(roleId -> !corporateUserResponse.getUserRoleList().contains(roleId))
-                         .toList();
-
-                 userRoleDao.batchDelete(corporateUserResponse.getId(),roleIdsToDelete,userId);
-             }
-        }
 //        updateUserGroupAssignment(corporateUserResponse, userId);
         return dao.findById(corporateUserResponse.getId());
     }
 
+    /**
+     * 同步用户角色列表
+     * @param corporateUserResponse 用户响应对象，包含新的角色列表
+     * @param userId 操作用户ID
+     */
+    public void syncUserRoleList(CreateCorporateUserRequest corporateUserResponse, String userId) {
+        val userRoleIdList = userRoleDao.getUserRoleIdList(corporateUserResponse.getId());
+
+        if (ObjectUtils.isNotEmpty(corporateUserResponse.getUserRoleList())) {
+            List<Long> roleIdsToAdd = corporateUserResponse.getUserRoleList().stream()
+                    .filter(roleId -> !userRoleIdList.contains(roleId))
+                    .collect(Collectors.toList());
+
+            if (CollectionUtils.isNotEmpty(roleIdsToAdd)) {
+                createUserRoleList(roleIdsToAdd, corporateUserResponse.getId(), userId);
+            }
+
+            if (ObjectUtils.isNotEmpty(userRoleIdList)) {
+                List<Long> roleIdsToDelete = userRoleIdList.stream()
+                        .filter(roleId -> !corporateUserResponse.getUserRoleList().contains(roleId))
+                        .collect(Collectors.toList());
+
+                if (CollectionUtils.isNotEmpty(roleIdsToDelete)) {
+                    userRoleDao.batchDelete(corporateUserResponse.getId(), roleIdsToDelete, userId);
+                }
+            }
+        } else {
+            if (ObjectUtils.isNotEmpty(userRoleIdList)) {
+                userRoleDao.batchDelete(corporateUserResponse.getId(), userRoleIdList, userId);
+            }
+        }
+    }
+
+    public void syncStaffUserRoleList(CreateCorporateUserRequest corporateUserResponse, String userId) {
+        val staffUserRole = staffUserRoleDao.getStaffUserRole(corporateUserResponse.getId());
+
+        if (ObjectUtils.isNotEmpty(corporateUserResponse.getStaffUserRoleList())) {
+            List<Long> roleIdsToAdd = corporateUserResponse.getStaffUserRoleList().stream()
+                    .filter(roleId -> !staffUserRole.contains(roleId))
+                    .collect(Collectors.toList());
+
+            if (CollectionUtils.isNotEmpty(roleIdsToAdd)) {
+                createStaffUserRoleList(roleIdsToAdd, corporateUserResponse.getId(), userId);
+            }
+
+            if (ObjectUtils.isNotEmpty(staffUserRole)) {
+                List<Long> roleIdsToDelete = staffUserRole.stream()
+                        .filter(roleId -> !corporateUserResponse.getStaffUserRoleList().contains(roleId))
+                        .collect(Collectors.toList());
+
+                if (CollectionUtils.isNotEmpty(roleIdsToDelete)) {
+                    staffUserRoleDao.batchDelete(corporateUserResponse.getId(), roleIdsToDelete, userId);
+                }
+            }
+        } else {
+            if (ObjectUtils.isNotEmpty(staffUserRole)) {
+                staffUserRoleDao.batchDelete(corporateUserResponse.getId(), staffUserRole, userId);
+            }
+        }
+    }
 
     public CreateUserResponse createCorporateUser(CreateCorporateUserRequest corporateUserRequest, String userId) {
         corporateUserRequest.encodePasswordAndSetChangeFlag();
@@ -375,6 +423,8 @@ public class UserService {
 
             corporateUserRequest.setId(createUserResponse.getId());
             createUserRoleList(corporateUserRequest.getUserRoleList(),corporateUserRequest.getId(),userId);
+
+            createStaffUserRoleList(corporateUserRequest.getStaffUserRoleList(),corporateUserRequest.getId(),userId);
 //            createUserGroupAssignment(corporateUserRequest, userId);
         }
         return createUserResponse;
@@ -391,6 +441,20 @@ public class UserService {
                     })
                     .toList();
             userRoleDao.batchInsert(roleList, accId);
+        }
+    }
+
+    public void createStaffUserRoleList(List<Long> roleIdList,Long userId, String accId) {
+        if(ObjectUtils.isNotEmpty(roleIdList)) {
+            List<StaffUserRole> roleList = roleIdList.stream()
+                    .map(roleId -> {
+                        StaffUserRole userRole = new StaffUserRole();
+                        userRole.setRoleId(roleId);
+                        userRole.setUserId(userId);
+                        return userRole;
+                    })
+                    .toList();
+            staffUserRoleDao.batchInsert(roleList, accId);
         }
     }
 
@@ -446,6 +510,7 @@ public class UserService {
         if (ObjectUtils.isNotEmpty(user)) {
             BeanUtils.copyProperties(user, corporateUserRequest);
             corporateUserRequest.setUserRoleList(userRoleDao.getUserRoleIdList(user.getId()));
+            corporateUserRequest.setStaffUserRoleList(staffUserRoleDao.getStaffUserRole(user.getId()));
             return corporateUserRequest;
         }
         return null;
@@ -456,10 +521,10 @@ public class UserService {
             return "no user";
         }
 
-        User editedUser = dao.findUserByIdIgnoreCheckingDisableAndDelete(corporateUserResponse.getId());
-        if (editedUser != null && !corporateUserResponse.getCorpId().equals(editedUser.getCorpId())) {
-            return "You do not have the right to update this user.";
-        }
+//        User editedUser = dao.findUserByIdIgnoreCheckingDisableAndDelete(corporateUserResponse.getId());
+//        if (editedUser != null && !corporateUserResponse.getCorpId().equals(editedUser.getCorpId())) {
+//            return "You do not have the right to update this user.";
+//        }
         return null;
     }
 
@@ -468,8 +533,11 @@ public class UserService {
         dao.deleteUser(editedUser, userId);
 
         val userRoleIdList = userRoleDao.getUserRoleIdList(corporateUserResponse.getId());
+        val staffUserRoleList = staffUserRoleDao.getStaffUserRole(corporateUserResponse.getId());
 
         userRoleDao.batchDelete(corporateUserResponse.getId(),userRoleIdList,userId);
+
+        staffUserRoleDao.batchDelete(corporateUserResponse.getId(),staffUserRoleList,userId);
 
 //        User loginUser = dao.findUserByIdIgnoreCheckingDisableAndDelete(Long.valueOf(userId));
 //            if (result.getStatusCodeValue() == 200) {

@@ -4,6 +4,8 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
@@ -15,7 +17,11 @@ public class SearchRole {
 
     private String roleType;
 
+    private String staffInd;
+
     private String roleDesc;
+
+    private List<Long> roleIdList;
 
     private String orderBy;
 

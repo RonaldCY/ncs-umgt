@@ -15,8 +15,8 @@ import java.util.List;
 @NoArgsConstructor
 public class CreateCorporateUserRequest {
     private Long id;
-    private String institution;
-    private String corpId;
+    private String institutionId;
+
     private String staffName;
     private String email;
 
@@ -41,7 +41,7 @@ public class CreateCorporateUserRequest {
     private String loginId;
 
     private List<Long> userRoleList;
-
+    private List<Long> staffUserRoleList;
     // add three flag to distinct a action done by internal/external
     private Boolean createByInternal;
     private Boolean updateByInternal;

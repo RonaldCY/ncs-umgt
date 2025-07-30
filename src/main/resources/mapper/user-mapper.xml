@@ -6,7 +6,7 @@
 <mapper namespace="UserNS">
 
     <sql id="selectFields">
-        id, institution, corp_id, staff_name, email, 
+        id, institution_id, staff_name, email,
         password, phone_number, locked, failed_login_attempts, type, 
         one_time_pwd, one_time_pwd_expire_time, disabled, access_token, access_token_expire_time, 
         last_login_time, current_login_time, pwd_change_time, require_pwd_change, create_time, 
@@ -15,7 +15,7 @@
     </sql>
 
     <sql id="insertFields">
-        institution, corp_id, staff_name, email, password, 
+        institution_id, staff_name, email, password,
         phone_number, locked, failed_login_attempts, type, one_time_pwd, 
         one_time_pwd_expire_time, disabled, access_token, access_token_expire_time, last_login_time, 
         current_login_time, pwd_change_time, require_pwd_change, create_by_internal, update_by_internal, 
@@ -26,7 +26,7 @@
     <insert id="insert" useGeneratedKeys="true" keyProperty="id" parameterType="User" flushCache="true">
         insert into user(<include refid="insertFields"></include>)
         values(
-        #{institution}, #{corpId}, #{staffName}, #{email}, #{password},
+        #{institutionId}, #{staffName}, #{email}, #{password},
         #{phoneNumber}, #{locked}, #{failedLoginAttempts}, #{type}, #{oneTimePwd},
         #{oneTimePwdExpireTime}, #{disabled}, #{accessToken}, #{accessTokenExpireTime}, #{lastLoginTime},
         #{currentLoginTime}, #{pwdChangeTime}, #{requirePwdChange}, #{createByInternal}, #{updateByInternal},
@@ -37,8 +37,7 @@
     <update id="update" parameterType="User">
         update user
         set 
-            institution = #{institution},
-            corp_id = #{corpId},
+            institution_id = #{institutionId},
             staff_name = #{staffName},
             email = #{email},
             password = #{password},
@@ -79,11 +78,8 @@
         <if test="id != null">
             and id = #{id}
         </if>
-        <if test="institution != null">
-            and institution = #{institution}
-        </if>
-        <if test="corpId != null">
-            and corp_id = #{corpId}
+        <if test="institutionId != null">
+            and institution_id = #{institutionId}
         </if>
         <if test="staffName != null">
             and staff_name = #{staffName}
@@ -217,7 +213,7 @@
         values
         <foreach collection="modelList" item="model" separator=",">
         (
-                #{model.institution}, #{model.corpId}, #{model.staffName}, #{model.email}, #{model.password},
+                #{model.institution_id}, #{model.staffName}, #{model.email}, #{model.password},
                 #{model.phoneNumber}, #{model.locked}, #{model.failedLoginAttempts}, #{model.type}, #{model.oneTimePwd},
                 #{model.oneTimePwdExpireTime}, #{model.disabled}, #{model.accessToken}, #{model.accessTokenExpireTime}, #{model.lastLoginTime},
                 #{model.currentLoginTime}, #{model.pwdChangeTime}, #{model.requirePwdChange}, #{model.createByInternal}, #{model.updateByInternal},
@@ -229,7 +225,7 @@
 
     <update id="updateUser" parameterType="User">
         update user
-        set institution = #{institution}, staff_name = #{staffName}, email = #{email}, phone_number = #{phoneNumber}, corp_id = #{corpId}, type = #{type}
+        set institution_id = #{institutionId}, staff_name = #{staffName}, email = #{email}, phone_number = #{phoneNumber}, type = #{type}
         <if test="password!=null">
             , password = #{password}
         </if>
@@ -250,7 +246,6 @@
         select u.type, count(*) as count
         from user u
         where u.disabled = 0 and u.deleted = 0
-        and u.corp_id = #{corpId}
         group by u.type
     </select>
 
@@ -263,14 +258,14 @@
     <sql id="search_user">
         where 1=1
 
-        <if test="staffName !=null and institution != ''">
+        <if test="staffName !=null and staffName != ''">
             and staff_name like CONCAT('%',#{staffName},'%')
         </if>
-        <if test="email !=null and institution != ''">
+        <if test="email !=null and email != ''">
             and email like CONCAT('%',#{email},'%')
         </if>
-        <if test="institution !=null and institution != ''">
-            and corp_id = #{institution}
+        <if test="institutionId !=null and institutionId != ''">
+            and institution_id = #{institutionId}
         </if>
 <!--todo 是否需要只查User的数据？-->
 <!--        and type = 'User'-->

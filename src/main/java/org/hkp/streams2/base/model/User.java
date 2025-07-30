@@ -7,9 +7,9 @@ import java.time.LocalDateTime;
 @Data
 public class User extends Entity {
     
-    private String institution;
+    private String institutionId;
     
-    private String corpId;
+    
     
     private String staffName;
     
