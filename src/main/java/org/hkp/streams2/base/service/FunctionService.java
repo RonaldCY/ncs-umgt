@@ -3,6 +3,7 @@ package org.hkp.streams2.base.service;
 import lombok.val;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.hkp.streams2.base.dto.LabelValueBean;
 import org.hkp.streams2.base.dto.function.create.CreateFunctionRequest;
 import org.hkp.streams2.base.dto.function.create.CreateFunctionResponse;
 import org.hkp.streams2.base.dto.function.create.mapper.CreateFunctionMapper;
@@ -15,6 +16,7 @@ import org.hkp.streams2.base.dto.function.update.mapper.UpdateFunctionMapper;
 import org.hkp.streams2.base.dto.function.delete.DeleteFunctionRequest;
 import org.hkp.streams2.base.dto.function.delete.DeleteFunctionResponse;
 import org.hkp.streams2.base.dto.function.delete.mapper.DeleteFunctionMapper;
+import org.hkp.streams2.base.dto.role_function.search.SearchRoleFunctionByTypeList;
 import org.hkp.streams2.base.model.Function;
 import org.hkp.streams2.base.dao.function.FunctionDao;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -34,6 +36,15 @@ public class FunctionService {
 
     @Autowired
     private FunctionDao dao;
+
+    public List<SearchRoleFunctionByTypeList> getFunction(String functionType){
+        logger.info("search function map");
+
+        val result = dao.getFunctionList(functionType);
+
+        logger.info("Done search function map");
+        return result;
+    }
 
     public SearchFunctionResponse searchQuery(SearchFunctionRequest request){
         logger.info("search function");

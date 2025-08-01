@@ -13,12 +13,11 @@ import java.math.BigDecimal;
 @Data
 public class CreateRoleRequest {
     
-    private String roleId;
-    
     private String roleName;
     
     private String roleDesc;
     
     private String status;
-    
+
+    private String roleType;
 }

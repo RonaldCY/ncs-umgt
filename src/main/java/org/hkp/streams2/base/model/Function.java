@@ -8,10 +8,11 @@ import java.math.BigDecimal;
 @Data
 public class Function extends Entity {
     
-    private String functionId;
-    
-    private String functionName;
+    private String functionCode;
     
     private String functionDesc;
-    
+
+    private String functionEditMode;
+
+    private String functionType;
 }

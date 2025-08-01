@@ -1,14 +1,19 @@
 package org.hkp.streams2.base.service;
 
 import lombok.val;
+import org.apache.commons.lang3.ObjectUtils;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.hkp.streams2.base.dao.role_function.RoleFunctionDao;
+import org.hkp.streams2.base.dto.SearchListResult;
+import org.hkp.streams2.base.dto.role.create.CreateRoleAndFunctionRequest;
 import org.hkp.streams2.base.dto.role.create.CreateRoleRequest;
 import org.hkp.streams2.base.dto.role.create.CreateRoleResponse;
 import org.hkp.streams2.base.dto.role.create.mapper.CreateRoleMapper;
-import org.hkp.streams2.base.dto.role.search.SearchRoleRequest;
-import org.hkp.streams2.base.dto.role.search.SearchRoleResponse;
+import org.hkp.streams2.base.dto.role.search.*;
 import org.hkp.streams2.base.dto.role.search.mapper.SearchRoleMapper;
+import org.hkp.streams2.base.dto.role.update.UpdateRoleAndFunctionRequest;
 import org.hkp.streams2.base.dto.role.update.UpdateRoleRequest;
 import org.hkp.streams2.base.dto.role.update.UpdateRoleResponse;
 import org.hkp.streams2.base.dto.role.update.mapper.UpdateRoleMapper;
@@ -17,6 +22,8 @@ import org.hkp.streams2.base.dto.role.delete.DeleteRoleResponse;
 import org.hkp.streams2.base.dto.role.delete.mapper.DeleteRoleMapper;
 import org.hkp.streams2.base.model.Role;
 import org.hkp.streams2.base.dao.role.RoleDao;
+import org.hkp.streams2.base.model.RoleFunction;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -34,6 +41,38 @@ public class RoleService {
 
     @Autowired
     private RoleDao dao;
+
+    @Autowired
+    private RoleFunctionDao roleFunctionDao;
+
+    public SearchListResult<SearchRoleResult> searchRoleList(SearchRole request){
+        logger.info("search role list");
+
+        val result = dao.searchRole(request);
+        val count = dao.countSearchRole(request);
+
+        logger.info("Done search role list");
+        return new SearchListResult<>(result, count);
+    }
+
+    public SearchListResult<Role> searchSelectRoleList(SearchRole request){
+        logger.info("search user select role list");
+
+        val result = dao.searchSelectRoleList(request);
+        val count = dao.countSearchSelectRoleList(request);
+
+        logger.info("Done search user select role list");
+        return new SearchListResult<>(result, count);
+    }
+
+    public SearchRoleDetailResult getRoleDetail(Long id){
+        logger.info("search role detail");
+
+        val result = dao.getRoleDetailResult(id);
+
+        logger.info("Done search role detail");
+        return result;
+    }
 
     public SearchRoleResponse searchQuery(SearchRoleRequest request){
         logger.info("search role");
@@ -81,4 +120,71 @@ public class RoleService {
         return DeleteRoleMapper.INSTANCE.modelToResponse(role);
     }
 
+
+    public String validationRoleName(UpdateRoleAndFunctionRequest request){
+        int roleName = dao.getRoleName(request);
+        if(roleName > 0){
+            return "The current input Role Name already exists";
+        }
+        return null;
+    }
+
+    public CreateRoleResponse createRoleFunction(CreateRoleAndFunctionRequest request, String userId){
+        logger.info("create role function");
+
+        Role role = CreateRoleMapper.INSTANCE.dtoToModel(request);
+        dao.insert(role, userId);
+
+        Role updated = dao.findById(role.getId());
+
+        if(ObjectUtils.isNotEmpty(request) && ObjectUtils.isNotEmpty(request.getFunctionList())) {
+            List<RoleFunction> createRoleFunction = request.getFunctionList().stream()
+                    .map(func -> {
+                        RoleFunction createFunction = new RoleFunction();
+                        BeanUtils.copyProperties(func, createFunction);
+                        createFunction.setRoleId(role.getId());
+                        return createFunction;
+                    })
+                    .collect(Collectors.toList());
+            roleFunctionDao.batchInsert(createRoleFunction,userId);
+        }
+
+        logger.info("Done create role function");
+        return CreateRoleMapper.INSTANCE.modelToResponse(updated);
+    }
+
+    public UpdateRoleResponse updateRoleFunction(UpdateRoleAndFunctionRequest request, String userId) throws SystemException {
+        logger.info("update role function");
+        int updateRoleType = dao.getRoleType(request);
+        if(updateRoleType > 0){
+            roleFunctionDao.deleteByRoleId(userId,request.getId());
+        }
+
+        Role role = UpdateRoleMapper.INSTANCE.dtoToModel(request);
+        dao.update(role, userId);
+
+        Role updated = dao.findById(role.getId());
+
+        if(ObjectUtils.isNotEmpty(request) && ObjectUtils.isNotEmpty(request .getFunctionList())) {
+
+            for (RoleFunction update:request.getFunctionList()) {
+                if(ObjectUtils.isNotEmpty(request.getId()) && updateRoleType == 0) {
+                    roleFunctionDao.updateRoleFunction(update, userId);
+                } else roleFunctionDao.insert(update,userId);
+            }
+        }
+
+        logger.info("Done update role function");
+        return UpdateRoleMapper.INSTANCE.modelToResponse(updated);
+    }
+
+    public void deleteRoleFunction(Role request, String userId){
+        logger.info("delete role function");
+
+        dao.delete(request, userId);
+
+        roleFunctionDao.deleteByRoleId(userId,request.getId());
+
+        logger.info("Done delete role function");
+    }
 }

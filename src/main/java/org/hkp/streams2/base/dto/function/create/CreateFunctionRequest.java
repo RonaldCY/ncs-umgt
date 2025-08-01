@@ -13,10 +13,12 @@ import java.math.BigDecimal;
 @Data
 public class CreateFunctionRequest {
     
-    private String functionId;
-    
-    private String functionName;
+    private String functionCode;
     
     private String functionDesc;
+
+    private String functionEditMode;
+
+    private String functionType;
     
 }

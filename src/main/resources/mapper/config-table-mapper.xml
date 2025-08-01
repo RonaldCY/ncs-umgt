@@ -1,0 +1,155 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--connect to which mapper namespace-->
+<mapper namespace="ConfigTableNS">
+
+    <sql id="selectFields">
+        config_key, config_type, config_value, remark1, remark2, 
+        remark3, remark4, remark5, create_time, create_by, 
+        update_time, update_by, deleted, delete_time, delete_by 
+    </sql>
+
+    <sql id="insertFields">
+        config_key, config_type, config_value, remark1, remark2, 
+        remark3, remark4, remark5, 
+        create_time, create_by, update_time, update_by, deleted, delete_time, delete_by
+    </sql>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" parameterType="ConfigTable" flushCache="true">
+        insert into config_table(<include refid="insertFields"></include>)
+        values(
+        #{configKey}, #{configType}, #{configValue}, #{remark1}, #{remark2},
+        #{remark3}, #{remark4}, #{remark5},
+        CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy})
+    </insert>
+
+    <update id="update" parameterType="ConfigTable">
+        update config_table
+        set 
+            config_key = #{configKey},
+            config_type = #{configType},
+            config_value = #{configValue},
+            remark1 = #{remark1},
+            remark2 = #{remark2},
+            remark3 = #{remark3},
+            remark4 = #{remark4},
+            remark5 = #{remark5},
+
+            update_by = #{updateBy},
+            update_time = CURRENT_TIMESTAMP(6)
+        where id = #{id}
+        and update_time = #{updateTime}
+        and deleted = 0
+    </update>
+
+    <select id="findById" resultType="ConfigTable">
+        select
+        <include refid="selectFields"></include>
+        from config_table
+        where id = #{id}
+        and deleted = 0
+    </select>
+
+    <sql id="criteria_fragment">
+        <if test="configKey != null">
+            and config_key = #{configKey}
+        </if>
+        <if test="configType != null">
+            and config_type = #{configType}
+        </if>
+        <if test="configValue != null">
+            and config_value = #{configValue}
+        </if>
+        <if test="remark1 != null">
+            and remark1 = #{remark1}
+        </if>
+        <if test="remark2 != null">
+            and remark2 = #{remark2}
+        </if>
+        <if test="remark3 != null">
+            and remark3 = #{remark3}
+        </if>
+        <if test="remark4 != null">
+            and remark4 = #{remark4}
+        </if>
+        <if test="remark5 != null">
+            and remark5 = #{remark5}
+        </if>
+        <if test="createTime != null">
+            and create_time = #{createTime}
+        </if>
+        <if test="createBy != null">
+            and create_by = #{createBy}
+        </if>
+        <if test="updateTime != null">
+            and update_time = #{updateTime}
+        </if>
+        <if test="updateBy != null">
+            and update_by = #{updateBy}
+        </if>
+        <if test="deleted != null">
+            and deleted = #{deleted}
+        </if>
+        <if test="deleteTime != null">
+            and delete_time = #{deleteTime}
+        </if>
+        <if test="deleteBy != null">
+            and delete_by = #{deleteBy}
+        </if>
+    </sql>
+
+    <select id="findByCriteria" resultType="ConfigTable">
+        select
+        <include refid="selectFields"></include>
+        from config_table
+        where deleted = 0
+        <include refid="criteria_fragment"></include>
+        order by id asc
+    </select>
+
+    <select id="countByCriteria" resultType="int">
+        select count(1)
+        from config_table where deleted = 0
+        <include refid="criteria_fragment"></include>
+    </select>
+
+    <update id="delete" parameterType="ConfigTable">
+        update config_table
+
+        set
+        delete_by = #{deleteBy},
+        deleted = 1,
+        delete_time = CURRENT_TIMESTAMP(6)
+
+        where id = #{id}
+        and deleted = 0
+    </update>
+
+    <select id="checkRightByCriteria" resultType="boolean">
+        select 1 = 0
+    </select>
+
+    <select id="checkRightByEntityId" resultType="boolean">
+        select 1 = 0
+    </select>
+
+    <insert id="batchInsert">
+        insert into config_table(<include refid="insertFields"></include>)
+        values
+        <foreach collection="modelList" item="model" separator=",">
+        (
+                #{model.configKey}, #{model.configType}, #{model.configValue}, #{model.remark1}, #{model.remark2},
+                #{model.remark3}, #{model.remark4}, #{model.remark5},
+                CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy}
+        )
+        </foreach>
+    </insert>
+
+    <select id="selectConfigTableDataByKeyAndType" resultType="ConfigTable">
+        select <include refid="selectFields"></include>
+        from config_table
+        where config_key = #{configKey} and config_type = #{configType}
+    </select>
+</mapper>

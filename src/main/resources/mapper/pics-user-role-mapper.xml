@@ -1,0 +1,244 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--connect to which mapper namespace-->
+<mapper namespace="PicsUserRoleNS">
+
+    <sql id="selectFields">
+        id, location, post_type, designation, seq_no, 
+        role_id, create_time, create_by, update_time, update_by, 
+        deleted, delete_time, delete_by 
+    </sql>
+
+    <sql id="insertFields">
+        location, post_type, designation, seq_no, role_id, 
+        create_time, create_by, update_time, update_by, deleted, delete_time, delete_by
+    </sql>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" parameterType="PicsUserRole" flushCache="true">
+        insert into pics_user_role(<include refid="insertFields"></include>)
+        values(
+        #{location}, #{postType}, #{designation}, #{seqNo}, #{roleId},
+        CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy})
+    </insert>
+
+    <update id="update" parameterType="PicsUserRole">
+        update pics_user_role
+        set 
+            location = #{location},
+            post_type = #{postType},
+            designation = #{designation},
+            seq_no = #{seqNo},
+            role_id = #{roleId},
+
+            update_by = #{updateBy},
+            update_time = CURRENT_TIMESTAMP(6)
+        where id = #{id}
+        and update_time = #{updateTime}
+        and deleted = 0
+    </update>
+
+    <select id="findById" resultType="PicsUserRole">
+        select
+        <include refid="selectFields"></include>
+        from pics_user_role
+        where id = #{id}
+        and deleted = 0
+    </select>
+
+    <sql id="criteria_fragment">
+        <if test="id != null">
+            and id = #{id}
+        </if>
+        <if test="location != null">
+            and location = #{location}
+        </if>
+        <if test="postType != null">
+            and post_type = #{postType}
+        </if>
+        <if test="designation != null">
+            and designation = #{designation}
+        </if>
+        <if test="seqNo != null">
+            and seq_no = #{seqNo}
+        </if>
+        <if test="roleId != null">
+            and role_id = #{roleId}
+        </if>
+        <if test="createTime != null">
+            and create_time = #{createTime}
+        </if>
+        <if test="createBy != null">
+            and create_by = #{createBy}
+        </if>
+        <if test="updateTime != null">
+            and update_time = #{updateTime}
+        </if>
+        <if test="updateBy != null">
+            and update_by = #{updateBy}
+        </if>
+        <if test="deleted != null">
+            and deleted = #{deleted}
+        </if>
+        <if test="deleteTime != null">
+            and delete_time = #{deleteTime}
+        </if>
+        <if test="deleteBy != null">
+            and delete_by = #{deleteBy}
+        </if>
+    </sql>
+
+    <select id="findByCriteria" resultType="PicsUserRole">
+        select
+        <include refid="selectFields"></include>
+        from pics_user_role
+        where deleted = 0
+        <include refid="criteria_fragment"></include>
+        order by id asc
+    </select>
+
+    <select id="countByCriteria" resultType="int">
+        select count(1)
+        from pics_user_role where deleted = 0
+        <include refid="criteria_fragment"></include>
+    </select>
+
+    <update id="delete" parameterType="PicsUserRole">
+        update pics_user_role
+
+        set
+        delete_by = #{deleteBy},
+        deleted = 1,
+        delete_time = CURRENT_TIMESTAMP(6)
+
+        where id = #{id}
+        and deleted = 0
+    </update>
+
+    <select id="checkRightByCriteria" resultType="boolean">
+        select 1 = 0
+    </select>
+
+    <select id="checkRightByEntityId" resultType="boolean">
+        select 1 = 0
+    </select>
+
+    <insert id="batchInsert">
+        insert into pics_user_role(<include refid="insertFields"></include>)
+        values
+        <foreach collection="modelList" item="model" separator=",">
+        (
+                #{model.location}, #{model.postType}, #{model.designation}, #{model.seqNo}, #{model.roleId},
+                CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy}
+        )
+        </foreach>
+    </insert>
+
+    <sql id="addFields">
+        location, post_type, designation, seq_no, role_id,
+        create_time, create_by, update_time, update_by, deleted
+    </sql>
+
+    <insert id="batchInsertPicsUserRole"  parameterType="Map">
+        insert into pics_user_role(<include refid="addFields"></include>)
+        values
+        <foreach collection="roleIdList" item="roleId" separator=",">
+            (
+            #{userInfo.location}, #{userInfo.postType}, #{userInfo.designation}, #{userInfo.seqNo}, #{roleId},
+            CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE
+            )
+        </foreach>
+    </insert>
+
+    <select id="findPicsUserRoles" parameterType="InternalUserInfo" resultType="String">
+        SELECT
+        role_id
+        FROM pics_user_role
+        WHERE deleted = 0
+        AND location = #{location}
+        AND post_type = #{postType}
+        AND designation = #{designation}
+        AND seq_no = #{seqNo}
+        GROUP BY role_id
+    </select>
+
+    <select id="getPicsUserRolesByAkPost" parameterType="Map" resultType="PicsUserRole">
+        SELECT *
+        FROM pics_user_role
+        WHERE deleted = 0
+        AND location = #{userInfo.location}
+        AND post_type = #{userInfo.postType}
+        AND designation = #{userInfo.designation}
+        AND seq_no = #{userInfo.seqNo}
+        AND role_id in
+        <foreach collection="roleIdList" item="roleId" open="(" separator="," close=")">
+            #{roleId}
+        </foreach>
+    </select>
+
+    <update id="delPicsUserRoles" parameterType="Map">
+        update pics_user_role
+
+        set
+        delete_by = #{deleteBy},
+        deleted = 1,
+        delete_time = CURRENT_TIMESTAMP(6)
+
+        where role_id in
+        <foreach collection="roleIdList" item="roleId" open="(" separator="," close=")">
+            #{roleId}
+        </foreach>
+        and location = #{userInfo.location}
+        and post_type = #{userInfo.postType}
+        and designation = #{userInfo.designation}
+        and seq_no = #{userInfo.seqNo}
+        and deleted = 0
+    </update>
+
+    <update id="updatePicsUserRoles" parameterType="Map">
+            update pics_user_role
+            set
+            location = #{userInfo.location},
+            post_type = #{userInfo.postType},
+            designation = #{userInfo.designation},
+            seq_no = #{userInfo.seqNo},
+
+            update_by = #{updateBy},
+            update_time = CURRENT_TIMESTAMP(6)
+
+           where (id, update_time) in
+           <foreach collection="picsUserRoles" item="role" open="(" separator="," close=")">
+            (#{role.id}, #{role.updateTime})
+           </foreach>
+
+            and deleted = 0
+
+    </update>
+
+    <insert id="addPicsUserRoles" useGeneratedKeys="true" keyProperty="id" parameterType="CreateUserProfileReq" flushCache="true">
+        insert into pics_user_role(<include refid="addFields"></include>)
+        <foreach collection="roleIdList" item="roleId" separator=",">
+            (
+            #{userInfo.location}, #{userInfo.postType}, #{userInfo.designation}, #{userInfo.seqNo}, #{roleId},
+            CURRENT_TIMESTAMP(6),#{userInfo.createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE
+            )
+        </foreach>
+    </insert>
+
+    <update id="moveAllRolesOfPicsUser" parameterType="Map">
+        update pics_user_role
+
+        set
+        delete_by = #{deleteBy},
+        deleted = 1,
+        delete_time = CURRENT_TIMESTAMP(6)
+
+        where location = #{userInfo.location}
+        and post_type = #{userInfo.postType}
+        and designation = #{userInfo.designation}
+        and seq_no = #{userInfo.seqNo}
+        and deleted = 0
+    </update>
+
+</mapper>
