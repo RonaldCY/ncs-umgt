@@ -86,6 +86,45 @@ public class LoginController {
         return ResponseEntity.ok(token);
     }
 
+    @PostMapping("/api/v1/internal/authorization/dpToken/generate/proxy")
+    public ResponseEntity<ResponseWrapper> generateDPTokenForLoginPage(
+            @RequestBody GenerateDPTokenRequest request,
+            HttpServletResponse response){
+
+        logger.info("----- Internal Login - Generate DP Token for ui : %s -----".formatted(request.getUi()));
+
+        if(StringUtils.isBlank(request.getUi())){
+            return ResponseEntity.status(401).body(new ResponseWrapper("Unauthorized"));
+        }
+
+        val postingList = picsPostHistoryService.findActivePostingByUi(request.getUi());
+
+        if(CollectionUtils.isEmpty(postingList)){
+            return ResponseEntity.status(530).body(new ResponseWrapper("Invalid Login"));
+        }
+
+        val token = JwtUtil.generateTokenForDp(request.getUi());
+
+        val cookie =
+                ResponseCookie.from("dp_token", token).maxAge(5 * 3600)
+                        .path("/")
+                        .httpOnly(true)
+                        .sameSite("lax")
+                        .secure(cookieSecure)
+                        .build();
+        response.setHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+
+        Date now = new Date();
+        StringBuffer sb = new StringBuffer();
+        sb.append("Success");
+        String logDetails = sb.toString();
+//        auditLogMapper.insertAuditLog(new AuditLog(now, "", ui,
+//                Constant.AUDIT_TYPE_DESCRIPTION_ADM, Constant.AUDIT_ACTION_DESCRIPTION_GENERATE_DP_TOKEN, "", logDetails));
+
+        return SystemResponseHelper.ok("Generate Token Success", null);
+    }
+
+
     @PostMapping(value = "/api/v1/internal/authorization/dp-login")
     public ResponseEntity<Object> loginForDP(
             @CookieValue("dp_token") String dpToken,
