@@ -6,29 +6,30 @@
 <mapper namespace="FunctionNS">
 
     <sql id="selectFields">
-        id, function_id, function_name, function_desc, create_time, 
+        id, function_code, function_desc,function_edit_mode,function_type, create_time,
         create_by, update_time, update_by, deleted, delete_time, 
         delete_by 
     </sql>
 
     <sql id="insertFields">
-        function_id, function_name, function_desc, 
+        function_code, function_desc, function_edit_mode,function_type,
         create_time, create_by, update_time, update_by, deleted, delete_time, delete_by
     </sql>
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id" parameterType="Function" flushCache="true">
         insert into function(<include refid="insertFields"></include>)
         values(
-        #{functionId}, #{functionName}, #{functionDesc},
+        #{functionCode}, #{functionDesc},#{functionEditMode},#{functionType},
         CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy})
     </insert>
 
     <update id="update" parameterType="Function">
         update function
-        set 
-            function_id = #{functionId},
-            function_name = #{functionName},
+        set
+            function_name = #{functionCode},
             function_desc = #{functionDesc},
+            function_edit_mode = #{functionEditMode},
+            function_type = #{functionType},
 
             update_by = #{updateBy},
             update_time = CURRENT_TIMESTAMP(6)
@@ -49,14 +50,17 @@
         <if test="id != null">
             and id = #{id}
         </if>
-        <if test="functionId != null">
-            and function_id = #{functionId}
-        </if>
-        <if test="functionName != null">
-            and function_name = #{functionName}
+        <if test="functionCode != null">
+            and function_code = #{functionCode}
         </if>
         <if test="functionDesc != null">
             and function_desc = #{functionDesc}
+        </if>
+        <if test="functionEditMode!= null">
+            and function_edit_mode = #{functionEditMode}
+        </if>
+        <if test="functionType != null">
+            and function_type = #{functionType}
         </if>
         <if test="createTime != null">
             and create_time = #{createTime}
@@ -121,10 +125,25 @@
         values
         <foreach collection="modelList" item="model" separator=",">
         (
-                #{model.functionId}, #{model.functionName}, #{model.functionDesc},
+                #{model.functionCode}, #{model.functionDesc},#{model.functionEditMode},#{model.functionType},
                 CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy}
         )
         </foreach>
     </insert>
+
+    <select id="getFunctionList" resultType="SearchRoleFunctionByTypeList">
+        SELECT f.id as id,
+        f.function_desc as functionDesc,
+        f.function_edit_mode as functionEditMode,
+        f.function_type AS functionType,
+
+        SUBSTRING(f.function_edit_mode, 1, 1) = '1' AS hasViewPermission,
+        SUBSTRING(f.function_edit_mode, 2, 1) = '1' AS hasCreatePermission,
+        SUBSTRING(f.function_edit_mode, 3, 1) = '1' AS hasUpdatePermission,
+        SUBSTRING(f.function_edit_mode, 4, 1) = '1' AS hasDeletePermission
+
+        FROM `function`  f
+        WHERE f.deleted = 0 AND f.function_type = #{functionType}
+    </select>
 
 </mapper>

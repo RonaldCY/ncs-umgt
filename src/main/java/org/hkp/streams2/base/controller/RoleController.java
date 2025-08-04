@@ -1,8 +1,14 @@
 package org.hkp.streams2.base.controller;
 
 import lombok.val;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.hkp.streams2.base.dto.role.create.CreateRoleAndFunctionRequest;
+import org.hkp.streams2.base.dto.role.create.mapper.CreateRoleMapper;
+import org.hkp.streams2.base.dto.role.search.SearchRole;
+import org.hkp.streams2.base.dto.role.update.UpdateRoleAndFunctionRequest;
+import org.hkp.streams2.base.model.Role;
 import org.hkp.streams2.base.response.ResponseWrapper;
 import org.hkp.streams2.base.dto.role.create.CreateRoleRequest;
 import org.hkp.streams2.base.dto.role.search.SearchRoleRequest;
@@ -25,9 +31,61 @@ public class RoleController {
     @Autowired
     private RoleService roleService;
 
+    @GetMapping("/api/v1/user-management-svc/role/search-detail/{id}")
+    public ResponseEntity<ResponseWrapper> getRoleDetail(@PathVariable("id") Long id,
+                                                          @RequestHeader(value="accUi") String accUi,
+                                                          @RequestHeader(value="accId") String accId,
+                                                          @RequestHeader(value="accName") String accName){
+        val result  = roleService.getRoleDetail(id);
+        return SystemResponseHelper.ok("Search Role Detail successfully", result);
+    }
+
+    @PostMapping("/api/v1/user-management-svc/role/search-role-list")
+    public ResponseEntity<ResponseWrapper> searchRoleList(@RequestBody SearchRole request,
+                                                          @RequestHeader(value="accUi") String accUi,
+                                                          @RequestHeader(value="accId") String accId,
+                                                          @RequestHeader(value="accName") String accName){
+        val result  = roleService.searchRoleList(request);
+        return SystemResponseHelper.ok("Search Role List successfully", result);
+    }
+
+    @PostMapping("/api/v1/user-management-svc/role/create-role")
+    public ResponseEntity<ResponseWrapper> createRoleFunction(@RequestBody CreateRoleAndFunctionRequest request,
+                                                      @RequestHeader(value="accUi") String accUi,
+                                                      @RequestHeader(value="accId") String accId,
+                                                      @RequestHeader(value="accName") String accName) throws SystemException {
+        String validationRoleName = roleService.validationRoleName(CreateRoleMapper.INSTANCE.dtoToUpdateModel(request));
+        if (StringUtils.isNotBlank(validationRoleName)) throw new SystemException(validationRoleName);
+
+        val result = roleService.createRoleFunction(request, accId);
+        return SystemResponseHelper.ok("Create Role successfully", result);
+    }
+
+    @PostMapping("/api/v1/user-management-svc/role/update-role")
+    public ResponseEntity<ResponseWrapper> updateRoleFunction(@RequestBody UpdateRoleAndFunctionRequest request,
+                                                              @RequestHeader(value="accUi") String accUi,
+                                                              @RequestHeader(value="accId") String accId,
+                                                              @RequestHeader(value="accName") String accName) throws SystemException {
+        String validationRoleName = roleService.validationRoleName(request);
+        if (StringUtils.isNotBlank(validationRoleName)) throw new SystemException(validationRoleName);
+
+        val result = roleService.updateRoleFunction(request, accId);
+        return SystemResponseHelper.ok("Update Role successfully", result);
+    }
+
+    @PostMapping("/api/v1/user-management-svc/role/delete-role")
+    public void deleteRole(@RequestBody Role id,
+                                                         @RequestHeader(value="accUi") String accUi,
+                                                         @RequestHeader(value="accId") String accId,
+                                                         @RequestHeader(value="accName") String accName){
+        roleService.deleteRoleFunction(id,accId);
+    }
 
     @PostMapping("/api/v1/user-management-svc/role")
-    public ResponseEntity<ResponseWrapper> searchRole(@RequestBody SearchRoleRequest request){
+    public ResponseEntity<ResponseWrapper> searchRole(@RequestBody SearchRoleRequest request,
+                                                      @RequestHeader(value="accUi") String accUi,
+                                                      @RequestHeader(value="accId") String accId,
+                                                      @RequestHeader(value="accName") String accName){
         val result  = roleService.searchQuery(request);
         return SystemResponseHelper.ok("Search Role successfully", result);
     }

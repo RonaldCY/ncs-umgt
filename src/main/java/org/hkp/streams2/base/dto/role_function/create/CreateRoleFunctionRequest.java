@@ -13,7 +13,7 @@ import java.math.BigDecimal;
 @Data
 public class CreateRoleFunctionRequest {
     
-    private String roleId;
+    private Long roleId;;
     
     private String functionId;
     

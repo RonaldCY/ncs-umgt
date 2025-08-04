@@ -5,34 +5,49 @@
 <!--connect to which mapper namespace-->
 <mapper namespace="RoleNS">
 
+    <resultMap id="RoleWithFunctionsMap" type="org.hkp.streams2.base.dto.role.search.SearchRoleDetailResult">
+        <result property="id" column="id"/>
+        <result property="roleName" column="role_name"/>
+        <result property="roleDesc" column="role_desc"/>
+        <result property="status" column="status"/>
+        <result property="roleType" column="role_type"/>
+        <result property="updateTime" column="update_time"/>
+
+        <collection
+                property="functionList"
+                ofType="org.hkp.streams2.base.dto.role.search.SearchRoleFunctionList"
+                select="selectRoleFunctions"
+                column="id"
+        />
+    </resultMap>
+
     <sql id="selectFields">
-        id, role_id, role_name, role_desc, status, 
-        create_time, create_by, update_time, update_by, deleted, 
-        delete_time, delete_by 
+        id, role_name, role_desc, status,role_type,role_type,staff_ind,
+        create_time, create_by, update_time, update_by, deleted,
+        delete_time, delete_by
     </sql>
 
     <sql id="insertFields">
-        role_id, role_name, role_desc, status, 
+        role_name, role_desc, status,role_type,staff_ind,
         create_time, create_by, update_time, update_by, deleted, delete_time, delete_by
     </sql>
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id" parameterType="Role" flushCache="true">
         insert into role(<include refid="insertFields"></include>)
-        values(
-        #{roleId}, #{roleName}, #{roleDesc}, #{status},
+        values(#{roleName}, #{roleDesc}, #{status},#{roleType},#{staffInd},
         CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy})
     </insert>
 
     <update id="update" parameterType="Role">
         update role
-        set 
-            role_id = #{roleId},
-            role_name = #{roleName},
-            role_desc = #{roleDesc},
-            status = #{status},
-
-            update_by = #{updateBy},
-            update_time = CURRENT_TIMESTAMP(6)
+        set
+        role_name = #{roleName},
+        role_desc = #{roleDesc},
+        status = #{status},
+        role_type = #{roleType},
+        staff_ind = #{staffInd},
+        update_by = #{updateBy},
+        update_time = CURRENT_TIMESTAMP(6)
         where id = #{id}
         and update_time = #{updateTime}
         and deleted = 0
@@ -50,9 +65,6 @@
         <if test="id != null">
             and id = #{id}
         </if>
-        <if test="roleId != null">
-            and role_id = #{roleId}
-        </if>
         <if test="roleName != null">
             and role_name = #{roleName}
         </if>
@@ -61,6 +73,12 @@
         </if>
         <if test="status != null">
             and status = #{status}
+        </if>
+        <if test="roleType != null">
+            and role_type = #{roleType}
+        </if>
+        <if test="staffInd != null">
+            staff_ind = #{staffInd}
         </if>
         <if test="createTime != null">
             and create_time = #{createTime}
@@ -124,11 +142,193 @@
         insert into role(<include refid="insertFields"></include>)
         values
         <foreach collection="modelList" item="model" separator=",">
-        (
-                #{model.roleId}, #{model.roleName}, #{model.roleDesc}, #{model.status},
-                CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy}
-        )
+            ( #{model.roleName}, #{model.roleDesc}, #{model.status},#{model.roleType},#{model.staff_ind},
+            CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy}
+            )
         </foreach>
     </insert>
 
+    <select id="searchRoleList" resultType="SearchRoleResult">
+        select id as id,
+        role_name as roleName,
+        role_desc as roleDesc,
+        CASE
+        WHEN role_type = 'I' THEN 'Internal'
+        WHEN role_type = 'E' THEN 'External'
+        ELSE ''
+        END AS roleType,
+
+        CASE
+        WHEN status = 'A' THEN 'Active'
+        WHEN status = 'I' THEN 'Inactive'
+        ELSE status
+        END as status,
+        update_time as updateTime
+
+        from role
+        where deleted = 0
+
+        <include refid="criteria_role"></include>
+
+        <include refid="oder_fragment"/>
+
+        limit #{offset}, #{limit}
+    </select>
+
+    <select id="countSearchRole" resultType="int">
+        select count(1)
+        from role where deleted = 0
+        <include refid="criteria_role"></include>
+    </select>
+
+    <sql id="criteria_role">
+        <if test="roleName != null and roleName neq ''">
+            AND UPPER(TRIM(role_name)) LIKE CONCAT('%', UPPER(TRIM(#{roleName})), '%')
+        </if>
+        <if test="roleDesc != null and roleDesc neq ''">
+            AND UPPER(TRIM(role_desc)) LIKE CONCAT('%', UPPER(TRIM(#{roleDesc})), '%')
+        </if>
+        <if test="status != null and status neq ''">
+            and status = #{status}
+        </if>
+        <if test="roleType != null and status neq ''">
+            and role_type = #{roleType}
+        </if>
+    </sql>
+    <sql id="oder_fragment">
+        <choose>
+            <when test="orderBy != null and orderBy !='' and order != null and order != '' ">
+                order by ${orderBy} ${order}
+            </when>
+            <otherwise>
+                order by update_time desc
+            </otherwise>
+        </choose>
+    </sql>
+
+    <select id="getRoleDetail" resultMap="RoleWithFunctionsMap">
+        SELECT
+        ro.id AS id,
+        ro.role_name,
+        ro.role_desc,
+        ro.role_type,
+        ro.`status`,
+        ro.`update_time`
+        FROM `role` AS ro
+        WHERE ro.deleted = 0
+        AND ro.id = #{id}
+    </select>
+
+
+    <select id="selectRoleFunctions" resultType="org.hkp.streams2.base.dto.role.search.SearchRoleFunctionList">
+        SELECT
+        roFunc.id AS id,
+        CASE
+        WHEN roFunc.role_id IS NULL THEN #{id}
+        ELSE roFunc.role_id
+        END AS roleId,
+        fun.function_code as functionCode,
+        fun.function_desc as functionDesc,
+        fun.function_edit_mode as functionEditMode,
+        fun.function_type as functionType,
+        fun.id as functionId,
+        roFunc.can_view as canView,
+        roFunc.can_create as canCreate,
+        roFunc.can_edit as canEdit,
+        roFunc.can_delete as canDelete,
+
+        SUBSTRING(fun.function_edit_mode, 1, 1) = '1' AS hasViewPermission,
+        SUBSTRING(fun.function_edit_mode, 2, 1) = '1' AS hasCreatePermission,
+        SUBSTRING(fun.function_edit_mode, 3, 1) = '1' AS hasUpdatePermission,
+        SUBSTRING(fun.function_edit_mode, 4, 1) = '1' AS hasDeletePermission,
+        roFunc.update_time AS updateTime
+
+        FROM
+        `function` AS fun
+        LEFT JOIN
+        role_function AS roFunc
+        ON fun.id = roFunc.function_id
+        AND roFunc.role_id = #{id}
+        AND roFunc.deleted = 0
+        WHERE
+        fun.deleted = 0
+        AND (
+        fun.function_type = (SELECT role_type FROM `role` WHERE id = #{id})
+        )
+    </select>
+
+    <select id="getRoleName" parameterType="UpdateRoleAndFunctionRequest" resultType="int">
+        SELECT COUNT(1) FROM role WHERE deleted = 0
+
+        <if test="id != null">
+            AND id != #{id}
+        </if>
+        AND role_name = #{roleName}
+    </select>
+
+    <select id="getRoleType" parameterType="UpdateRoleAndFunctionRequest" resultType="int">
+        SELECT COUNT(1) FROM role WHERE deleted = 0
+
+        AND id = #{id}
+        AND role_type != #{roleType}
+    </select>
+
+    <select id="searchSelectRoleList" resultType="Role">
+        SELECT
+        <include refid="selectFields"/>
+
+        FROM role
+
+        <include refid="role_criteria"/>
+
+        <include refid="oder_fragment"/>
+
+        limit #{offset}, #{limit}
+    </select>
+
+    <sql id="role_criteria">
+        WHERE deleted = 0
+        AND STATUS = 'A'
+
+        <if test="roleType != null and roleType neq ''">
+            AND role_type = #{roleType}
+        </if>
+
+        <if test="staffInd != null and staffInd neq ''">
+            AND staff_ind = #{staffInd}
+        </if>
+
+        <if test="roleName != null and roleName neq ''">
+            AND UPPER(TRIM(role_name)) LIKE CONCAT('%', UPPER(TRIM(#{roleName})), '%')
+        </if>
+        <if test="roleDesc != null and roleDesc neq ''">
+            AND UPPER(TRIM(role_desc)) LIKE CONCAT('%', UPPER(TRIM(#{roleDesc})), '%')
+        </if>
+
+        <if test="roleIdList != null and roleIdList.size > 0">
+            and id NOT IN (
+            <foreach collection="roleIdList" item="id" separator=",">
+                #{id}
+            </foreach>
+            )
+        </if>
+    </sql>
+
+    <select id="countSearchSelectRoleList" resultType="int">
+        select count(1)
+        from role
+
+        <include refid="role_criteria"/>
+    </select>
+
+    <select id="selectRolesByIds" resultType="String" parameterType="Map">
+        SELECT
+        id
+        FROM role
+        WHERE deleted = 0
+        AND id IN
+        <foreach collection="roleIds" item="roleId" open="(" separator="," close=")">
+            #{roleId}
+        </foreach>
+    </select>
 </mapper>

@@ -1,0 +1,315 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--connect to which mapper namespace-->
+<mapper namespace="UserNS">
+
+    <sql id="selectFields">
+        id, institution_id, staff_name, email,
+        password, phone_number, locked, failed_login_attempts, type, 
+        one_time_pwd, one_time_pwd_expire_time, disabled, access_token, access_token_expire_time, 
+        last_login_time, current_login_time, pwd_change_time, require_pwd_change, create_time, 
+        create_by, create_by_internal, update_time, update_by, update_by_internal, 
+        deleted, delete_time, delete_by, deleted_by_internal, captcha_word 
+    </sql>
+
+    <sql id="insertFields">
+        institution_id, staff_name, email, password,
+        phone_number, locked, failed_login_attempts, type, one_time_pwd, 
+        one_time_pwd_expire_time, disabled, access_token, access_token_expire_time, last_login_time, 
+        current_login_time, pwd_change_time, require_pwd_change, create_by_internal, update_by_internal, 
+        deleted_by_internal, captcha_word, 
+        create_time, create_by, update_time, update_by, deleted, delete_time, delete_by
+    </sql>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" parameterType="User" flushCache="true">
+        insert into user(<include refid="insertFields"></include>)
+        values(
+        #{institutionId}, #{staffName}, #{email}, #{password},
+        #{phoneNumber}, #{locked}, #{failedLoginAttempts}, #{type}, #{oneTimePwd},
+        #{oneTimePwdExpireTime}, #{disabled}, #{accessToken}, #{accessTokenExpireTime}, #{lastLoginTime},
+        #{currentLoginTime}, #{pwdChangeTime}, #{requirePwdChange}, #{createByInternal}, #{updateByInternal},
+        #{deletedByInternal}, #{captchaWord},
+        CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy})
+    </insert>
+
+    <update id="update" parameterType="User">
+        update user
+        set 
+            institution_id = #{institutionId},
+            staff_name = #{staffName},
+            email = #{email},
+            password = #{password},
+            phone_number = #{phoneNumber},
+            locked = #{locked},
+            failed_login_attempts = #{failedLoginAttempts},
+            type = #{type},
+            one_time_pwd = #{oneTimePwd},
+            one_time_pwd_expire_time = #{oneTimePwdExpireTime},
+            disabled = #{disabled},
+            access_token = #{accessToken},
+            access_token_expire_time = #{accessTokenExpireTime},
+            last_login_time = #{lastLoginTime},
+            current_login_time = #{currentLoginTime},
+            pwd_change_time = #{pwdChangeTime},
+            require_pwd_change = #{requirePwdChange},
+            create_by_internal = #{createByInternal},
+            update_by_internal = #{updateByInternal},
+            deleted_by_internal = #{deletedByInternal},
+            captcha_word = #{captchaWord},
+
+            update_by = #{updateBy},
+            update_time = CURRENT_TIMESTAMP(6)
+        where id = #{id}
+        and update_time = #{updateTime}
+        and deleted = 0
+    </update>
+
+    <select id="findById" resultType="User">
+        select
+        <include refid="selectFields"></include>
+        from user
+        where id = #{id}
+        and deleted = 0
+    </select>
+
+    <sql id="criteria_fragment">
+        <if test="id != null">
+            and id = #{id}
+        </if>
+        <if test="institutionId != null">
+            and institution_id = #{institutionId}
+        </if>
+        <if test="staffName != null">
+            and staff_name = #{staffName}
+        </if>
+        <if test="email != null">
+            and email = #{email}
+        </if>
+        <if test="password != null">
+            and password = #{password}
+        </if>
+        <if test="phoneNumber != null">
+            and phone_number = #{phoneNumber}
+        </if>
+        <if test="locked != null">
+            and locked = #{locked}
+        </if>
+        <if test="failedLoginAttempts != null">
+            and failed_login_attempts = #{failedLoginAttempts}
+        </if>
+        <if test="type != null">
+            and type = #{type}
+        </if>
+        <if test="oneTimePwd != null">
+            and one_time_pwd = #{oneTimePwd}
+        </if>
+        <if test="oneTimePwdExpireTime != null">
+            and one_time_pwd_expire_time = #{oneTimePwdExpireTime}
+        </if>
+        <if test="disabled != null">
+            and disabled = #{disabled}
+        </if>
+        <if test="accessToken != null">
+            and access_token = #{accessToken}
+        </if>
+        <if test="accessTokenExpireTime != null">
+            and access_token_expire_time = #{accessTokenExpireTime}
+        </if>
+        <if test="lastLoginTime != null">
+            and last_login_time = #{lastLoginTime}
+        </if>
+        <if test="currentLoginTime != null">
+            and current_login_time = #{currentLoginTime}
+        </if>
+        <if test="pwdChangeTime != null">
+            and pwd_change_time = #{pwdChangeTime}
+        </if>
+        <if test="requirePwdChange != null">
+            and require_pwd_change = #{requirePwdChange}
+        </if>
+        <if test="createTime != null">
+            and create_time = #{createTime}
+        </if>
+        <if test="createBy != null">
+            and create_by = #{createBy}
+        </if>
+        <if test="createByInternal != null">
+            and create_by_internal = #{createByInternal}
+        </if>
+        <if test="updateTime != null">
+            and update_time = #{updateTime}
+        </if>
+        <if test="updateBy != null">
+            and update_by = #{updateBy}
+        </if>
+        <if test="updateByInternal != null">
+            and update_by_internal = #{updateByInternal}
+        </if>
+        <if test="deleted != null">
+            and deleted = #{deleted}
+        </if>
+        <if test="deleteTime != null">
+            and delete_time = #{deleteTime}
+        </if>
+        <if test="deleteBy != null">
+            and delete_by = #{deleteBy}
+        </if>
+        <if test="deletedByInternal != null">
+            and deleted_by_internal = #{deletedByInternal}
+        </if>
+        <if test="captchaWord != null">
+            and captcha_word = #{captchaWord}
+        </if>
+    </sql>
+
+    <select id="findByCriteria" resultType="User">
+        select
+        <include refid="selectFields"></include>
+        from user
+        where deleted = 0
+        <include refid="criteria_fragment"></include>
+        order by id asc
+    </select>
+
+    <select id="countByCriteria" resultType="int">
+        select count(1)
+        from user where deleted = 0
+        <include refid="criteria_fragment"></include>
+    </select>
+
+    <update id="delete" parameterType="User">
+        update user
+
+        set
+        delete_by = #{deleteBy},
+        deleted = 1,
+        delete_time = CURRENT_TIMESTAMP(6)
+
+        where id = #{id}
+        and deleted = 0
+    </update>
+
+    <update id="deleteUser" parameterType="User">
+        update user
+        set disabled = 1, update_time = CURRENT_TIMESTAMP, update_by = #{updateBy},
+        update_by_internal = FALSE
+        where id = #{id}
+        and disabled = 0
+        and deleted = 0
+    </update>
+
+    <select id="checkRightByCriteria" resultType="boolean">
+        select 1 = 0
+    </select>
+
+    <select id="checkRightByEntityId" resultType="boolean">
+        select 1 = 0
+    </select>
+
+    <insert id="batchInsert">
+        insert into user(<include refid="insertFields"></include>)
+        values
+        <foreach collection="modelList" item="model" separator=",">
+        (
+                #{model.institution_id}, #{model.staffName}, #{model.email}, #{model.password},
+                #{model.phoneNumber}, #{model.locked}, #{model.failedLoginAttempts}, #{model.type}, #{model.oneTimePwd},
+                #{model.oneTimePwdExpireTime}, #{model.disabled}, #{model.accessToken}, #{model.accessTokenExpireTime}, #{model.lastLoginTime},
+                #{model.currentLoginTime}, #{model.pwdChangeTime}, #{model.requirePwdChange}, #{model.createByInternal}, #{model.updateByInternal},
+                #{model.deletedByInternal}, #{model.captchaWord},
+                CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy}
+        )
+        </foreach>
+    </insert>
+
+    <update id="updateUser" parameterType="User">
+        update user
+        set institution_id = #{institutionId}, staff_name = #{staffName}, email = #{email}, phone_number = #{phoneNumber}, type = #{type}
+        <if test="password!=null">
+            , password = #{password}
+        </if>
+        <if test="requirePwdChange!=null">
+            , require_pwd_change = #{requirePwdChange}
+        </if>
+        <if test="pwdChangeTime!=null">
+            , pwd_change_time = #{pwdChangeTime}
+        </if>
+        , update_time = CURRENT_TIMESTAMP, update_by = #{updateBy},
+        update_by_internal = FALSE
+        where id = #{id}
+        and disabled = 0
+        and deleted = 0
+    </update>
+
+    <select id="getUserCountsForInternal" resultType="UserCountResult">
+        select u.type, count(*) as count
+        from user u
+        where u.disabled = 0 and u.deleted = 0
+        group by u.type
+    </select>
+
+    <select id="countSearchUser" resultType="int">
+        select count(1)
+        from user
+        <include refid="search_user"></include>
+    </select>
+
+    <sql id="search_user">
+        where 1=1
+
+        <if test="staffName !=null and staffName != ''">
+            and staff_name like CONCAT('%',#{staffName},'%')
+        </if>
+        <if test="email !=null and email != ''">
+            and email like CONCAT('%',#{email},'%')
+        </if>
+        <if test="institutionId !=null and institutionId != ''">
+            and institution_id = #{institutionId}
+        </if>
+<!--todo 是否需要只查User的数据？-->
+<!--        and type = 'User'-->
+        and disabled = 0
+        and deleted = 0
+    </sql>
+
+    <select id="findUsers" resultType="User" parameterType="SearchUserListRequest">
+        select
+        <include refid="selectFields"></include>
+
+        from user
+
+        <include refid="search_user"></include>
+
+        <include refid="oder_fragment"></include>
+
+        limit #{offset}, #{limit}
+    </select>
+
+    <sql id="oder_fragment">
+        <choose>
+            <when test="orderBy != null and orderBy !='' and order != null and order != '' ">
+                order by ${orderBy} ${order}
+            </when>
+            <otherwise>
+                order by update_time desc
+            </otherwise>
+        </choose>
+    </sql>
+
+    <select id="findUserByIdIgnoreCheckingDisableAndDelete" resultType="User">
+        select
+        <include refid="selectFields"></include>
+        from user U
+        where id = #{id}
+    </select>
+
+    <select id="findUserByEmail" resultType="User">
+        select
+        <include refid="selectFields"></include>
+        from user U
+        where email = #{email}
+        and disabled = 0
+        and deleted = 0
+    </select>
+</mapper>

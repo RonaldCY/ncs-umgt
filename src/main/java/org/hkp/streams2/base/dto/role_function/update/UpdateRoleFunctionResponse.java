@@ -13,7 +13,7 @@ public class UpdateRoleFunctionResponse {
     
         private Long id;
     
-        private String roleId;
+        private Long roleId;
     
         private String functionId;
     

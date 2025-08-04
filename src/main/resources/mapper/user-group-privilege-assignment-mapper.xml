@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--connect to which mapper namespace-->
+<mapper namespace="UserGroupPrivilegeAssignmentNS">
+
+    <sql id="selectFields">
+        id, privilege_code, user_group_id, can_update, can_view, 
+        can_create, can_delete, create_time, create_by, update_time, 
+        update_by, deleted, delete_time, delete_by 
+    </sql>
+
+    <sql id="insertFields">
+        privilege_code, user_group_id, can_update, can_view, can_create, 
+        can_delete, 
+        create_time, create_by, update_time, update_by, deleted, delete_time, delete_by
+    </sql>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" parameterType="UserGroupPrivilegeAssignment" flushCache="true">
+        insert into user_group_privilege_assignment(<include refid="insertFields"></include>)
+        values(
+        #{privilegeCode}, #{userGroupId}, #{canUpdate}, #{canView}, #{canCreate},
+        #{canDelete},
+        CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy})
+    </insert>
+
+    <update id="update" parameterType="UserGroupPrivilegeAssignment">
+        update user_group_privilege_assignment
+        set 
+            privilege_code = #{privilegeCode},
+            user_group_id = #{userGroupId},
+            can_update = #{canUpdate},
+            can_view = #{canView},
+            can_create = #{canCreate},
+            can_delete = #{canDelete},
+
+            update_by = #{updateBy},
+            update_time = CURRENT_TIMESTAMP(6)
+        where id = #{id}
+        and update_time = #{updateTime}
+        and deleted = 0
+    </update>
+
+    <select id="findById" resultType="UserGroupPrivilegeAssignment">
+        select
+        <include refid="selectFields"></include>
+        from user_group_privilege_assignment
+        where id = #{id}
+        and deleted = 0
+    </select>
+
+    <sql id="criteria_fragment">
+        <if test="id != null">
+            and id = #{id}
+        </if>
+        <if test="privilegeCode != null">
+            and privilege_code = #{privilegeCode}
+        </if>
+        <if test="userGroupId != null">
+            and user_group_id = #{userGroupId}
+        </if>
+        <if test="canUpdate != null">
+            and can_update = #{canUpdate}
+        </if>
+        <if test="canView != null">
+            and can_view = #{canView}
+        </if>
+        <if test="canCreate != null">
+            and can_create = #{canCreate}
+        </if>
+        <if test="canDelete != null">
+            and can_delete = #{canDelete}
+        </if>
+        <if test="createTime != null">
+            and create_time = #{createTime}
+        </if>
+        <if test="createBy != null">
+            and create_by = #{createBy}
+        </if>
+        <if test="updateTime != null">
+            and update_time = #{updateTime}
+        </if>
+        <if test="updateBy != null">
+            and update_by = #{updateBy}
+        </if>
+        <if test="deleted != null">
+            and deleted = #{deleted}
+        </if>
+        <if test="deleteTime != null">
+            and delete_time = #{deleteTime}
+        </if>
+        <if test="deleteBy != null">
+            and delete_by = #{deleteBy}
+        </if>
+    </sql>
+
+    <select id="findByCriteria" resultType="UserGroupPrivilegeAssignment">
+        select
+        <include refid="selectFields"></include>
+        from user_group_privilege_assignment
+        where deleted = 0
+        <include refid="criteria_fragment"></include>
+        order by id asc
+    </select>
+
+    <select id="countByCriteria" resultType="int">
+        select count(1)
+        from user_group_privilege_assignment where deleted = 0
+        <include refid="criteria_fragment"></include>
+    </select>
+
+    <update id="delete" parameterType="UserGroupPrivilegeAssignment">
+        update user_group_privilege_assignment
+
+        set
+        delete_by = #{deleteBy},
+        deleted = 1,
+        delete_time = CURRENT_TIMESTAMP(6)
+
+        where id = #{id}
+        and deleted = 0
+    </update>
+
+    <select id="checkRightByCriteria" resultType="boolean">
+        select 1 = 0
+    </select>
+
+    <select id="checkRightByEntityId" resultType="boolean">
+        select 1 = 0
+    </select>
+
+    <insert id="batchInsert">
+        insert into user_group_privilege_assignment(<include refid="insertFields"></include>)
+        values
+        <foreach collection="modelList" item="model" separator=",">
+        (
+                #{model.privilegeCode}, #{model.userGroupId}, #{model.canUpdate}, #{model.canView}, #{model.canCreate},
+                #{model.canDelete},
+                CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy}
+        )
+        </foreach>
+    </insert>
+
+</mapper>

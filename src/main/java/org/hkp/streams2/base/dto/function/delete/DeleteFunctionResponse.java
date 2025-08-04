@@ -13,11 +13,13 @@ public class DeleteFunctionResponse {
     
         private Long id;
     
-        private String functionId;
-    
-        private String functionName;
+        private String functionCode;
     
         private String functionDesc;
+
+        private String functionEditMode;
+
+        private String functionType;
     
         private LocalDateTime createTime;
     

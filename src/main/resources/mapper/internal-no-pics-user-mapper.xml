@@ -1,0 +1,252 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--connect to which mapper namespace-->
+<mapper namespace="InternalNoPicsUserNS">
+
+    <sql id="selectFields">
+        id, officer_ui, officer_name, location, post_type, 
+        designation, seq_no, rank, user_type, family_name, 
+        given_name, middle_name, status, email, security_level, 
+        create_time, create_by, update_time, update_by, deleted, 
+        delete_time, delete_by 
+    </sql>
+
+    <sql id="insertFields">
+        officer_ui, officer_name, location, post_type, designation,
+        seq_no, rank, user_type, family_name, given_name,
+        middle_name, status, email, security_level,
+        create_time, create_by, update_time, update_by, deleted, delete_time, delete_by
+    </sql>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" parameterType="InternalNoPicsUser" flushCache="true">
+        insert into internal_no_pics_user(<include refid="insertFields"></include>)
+        values(
+        #{officerUi}, #{officerName}, #{location}, #{postType}, #{designation},
+        #{seqNo}, #{rank}, #{userType}, #{familyName}, #{givenName},
+        #{middleName}, #{status}, #{email}, #{securityLevel},
+        CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy})
+    </insert>
+
+    <update id="update" parameterType="InternalNoPicsUser">
+        update internal_no_pics_user
+        set 
+            officer_ui = #{officerUi},
+            officer_name = #{officerName},
+            location = #{location},
+            post_type = #{postType},
+            designation = #{designation},
+            seq_no = #{seqNo},
+            rank = #{rank},
+            user_type = #{userType},
+            family_name = #{familyName},
+            given_name = #{givenName},
+            middle_name = #{middleName},
+            status = #{status},
+            email = #{email},
+            security_level = #{securityLevel},
+
+            update_by = #{updateBy},
+            update_time = CURRENT_TIMESTAMP(6)
+        where id = #{id}
+        and update_time = #{updateTime}
+        and deleted = 0
+    </update>
+
+    <select id="findById" resultType="InternalNoPicsUser">
+        select
+        <include refid="selectFields"></include>
+        from internal_no_pics_user
+        where id = #{id}
+        and deleted = 0
+    </select>
+
+    <sql id="criteria_fragment">
+        <if test="id != null">
+            and id = #{id}
+        </if>
+        <if test="officerUi != null">
+            and officer_ui = #{officerUi}
+        </if>
+        <if test="officerName != null">
+            and officer_name = #{officerName}
+        </if>
+        <if test="location != null">
+            and location = #{location}
+        </if>
+        <if test="postType != null">
+            and post_type = #{postType}
+        </if>
+        <if test="designation != null">
+            and designation = #{designation}
+        </if>
+        <if test="seqNo != null">
+            and seq_no = #{seqNo}
+        </if>
+        <if test="rank != null">
+            and rank = #{rank}
+        </if>
+        <if test="userType != null">
+            and user_type = #{userType}
+        </if>
+        <if test="familyName != null">
+            and family_name = #{familyName}
+        </if>
+        <if test="givenName != null">
+            and given_name = #{givenName}
+        </if>
+        <if test="middleName != null">
+            and middle_name = #{middleName}
+        </if>
+        <if test="status != null">
+            and status = #{status}
+        </if>
+        <if test="email != null">
+            and email = #{email}
+        </if>
+        <if test="securityLevel != null">
+            and security_level = #{securityLevel}
+        </if>
+        <if test="createTime != null">
+            and create_time = #{createTime}
+        </if>
+        <if test="createBy != null">
+            and create_by = #{createBy}
+        </if>
+        <if test="updateTime != null">
+            and update_time = #{updateTime}
+        </if>
+        <if test="updateBy != null">
+            and update_by = #{updateBy}
+        </if>
+        <if test="deleted != null">
+            and deleted = #{deleted}
+        </if>
+        <if test="deleteTime != null">
+            and delete_time = #{deleteTime}
+        </if>
+        <if test="deleteBy != null">
+            and delete_by = #{deleteBy}
+        </if>
+    </sql>
+
+    <select id="findByCriteria" resultType="InternalNoPicsUser">
+        select
+        <include refid="selectFields"></include>
+        from internal_no_pics_user
+        where deleted = 0
+        <include refid="criteria_fragment"></include>
+        order by id asc
+    </select>
+
+    <select id="countByCriteria" resultType="int">
+        select count(1)
+        from internal_no_pics_user where deleted = 0
+        <include refid="criteria_fragment"></include>
+    </select>
+
+    <update id="delete" parameterType="InternalNoPicsUser">
+        update internal_no_pics_user
+
+        set
+        delete_by = #{deleteBy},
+        deleted = 1,
+        delete_time = CURRENT_TIMESTAMP(6)
+
+        where id = #{id}
+        and deleted = 0
+    </update>
+
+    <select id="checkRightByCriteria" resultType="boolean">
+        select 1 = 0
+    </select>
+
+    <select id="checkRightByEntityId" resultType="boolean">
+        select 1 = 0
+    </select>
+
+    <insert id="batchInsert">
+        insert into internal_no_pics_user(<include refid="insertFields"></include>)
+        values
+        <foreach collection="modelList" item="model" separator=",">
+        (
+                #{model.officerUi}, #{model.officerName}, #{model.location}, #{model.postType}, #{model.designation},
+                #{model.seqNo}, #{model.rank}, #{model.userType}, #{model.familyName}, #{model.givenName},
+                #{model.middleName}, #{model.status}, #{model.email}, #{model.securityLevel},
+                CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy}
+        )
+        </foreach>
+    </insert>
+
+    <sql id="addFields">
+        officer_ui, officer_name, location, post_type, designation,
+        seq_no, rank, user_type, family_name, given_name,
+        middle_name, status, security_level,
+        create_time, create_by, update_time, update_by, deleted
+    </sql>
+
+    <insert id="createNoPicsUser" parameterType="CreateUserProfile">
+        insert into internal_no_pics_user(<include refid="addFields"></include>)
+        values(
+        #{officerUi}, #{officerName},#{location},#{postType},#{designation},
+        #{seqNo},#{rank}, #{userType}, #{familyName}, #{givenName},
+        #{middleName}, #{status}, #{securityLevel},
+        CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE)
+    </insert>
+
+    <select id="getNextSeqValue" resultType="Integer">
+        select NEXTVAL(seq_no_pics_user)
+    </select>
+
+    <sql id="findFields">
+        id, officer_ui, officer_name, location, post_type,
+        designation, seq_no, rank, user_type, family_name,
+        given_name, middle_name, status, security_level,
+        update_time
+    </sql>
+
+    <select id="findNoPicsUserById" resultType="InternalUserInfo">
+        select
+        <include refid="findFields"></include>
+        from internal_no_pics_user
+        where id = #{id}
+        and deleted = 0
+    </select>
+
+    <update id="updNoPicsUserById" parameterType="InternalUserInfo">
+        update internal_no_pics_user
+        set
+<!--        officer_ui = #{officerUi},-->
+        officer_name = #{officerName},
+        location = #{location},
+        post_type = #{postType},
+        designation = #{designation},
+        rank = #{rank},
+<!--        user_type = #{userType},-->
+        family_name = #{familyName},
+        given_name = #{givenName},
+        middle_name = #{middleName},
+        status = #{status},
+        security_level = #{securityLevel},
+
+        update_by = #{updateBy},
+        update_time = CURRENT_TIMESTAMP(6)
+        where id = #{id}
+        and update_time = #{updateTime}
+        and deleted = 0
+    </update>
+
+    <update id="delNoPicsUser" parameterType="Map">
+        update internal_no_pics_user
+
+        set
+        delete_by = #{deleteBy},
+        deleted = 1,
+        delete_time = CURRENT_TIMESTAMP(6)
+
+        where id = #{id}
+        and deleted = 0
+    </update>
+
+</mapper>
