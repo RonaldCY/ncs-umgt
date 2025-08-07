@@ -21,6 +21,7 @@ import org.hkp.streams2.base.dto.internal_pics_user.delete.DeleteInternalPicsUse
 import org.hkp.streams2.base.dto.internal_pics_user.delete.mapper.DeleteInternalPicsUserMapper;
 import org.hkp.streams2.base.dto.internal_pics_user.search.*;
 import org.hkp.streams2.base.dto.internal_pics_user.search.mapper.SearchInternalPicsUserMapper;
+import org.hkp.streams2.base.dto.internal_pics_user.update.UpdCaseRefReq;
 import org.hkp.streams2.base.dto.internal_pics_user.update.UpdateInternalPicsUserRequest;
 import org.hkp.streams2.base.dto.internal_pics_user.update.UpdateInternalPicsUserResponse;
 import org.hkp.streams2.base.dto.internal_pics_user.update.mapper.UpdateInternalPicsUserMapper;
@@ -28,6 +29,7 @@ import org.hkp.streams2.base.exception.SystemException;
 import org.hkp.streams2.base.model.InternalPicsUser;
 import org.hkp.streams2.base.model.PicsUserRole;
 import org.hkp.streams2.base.util.Constant;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -290,6 +292,26 @@ public class InternalPicsUserService {
                 return false;
         }
         return true;
+    }
+
+    public InternalPicsUser updCaseRefByUserId(UpdCaseRefReq request, String accId)throws SystemException{
+        if (ObjectUtils.isEmpty(request)){
+            throw  new SystemException("Invalid request");
+        }
+
+        InternalPicsUser sourcePicsUser = dao.fetchPicsUserByOfficerUi(accId);
+
+        if (ObjectUtils.isEmpty(sourcePicsUser)){
+            throw  new SystemException("User is not found in database");
+        }
+
+        InternalPicsUser targetPicsUser = new InternalPicsUser();
+        BeanUtils.copyProperties(sourcePicsUser,targetPicsUser);
+        BeanUtils.copyProperties(request,targetPicsUser);
+
+        dao.updCaseRefByUserId(targetPicsUser);
+
+        return dao.fetchPicsUserByOfficerUi(accId);
     }
 
 }

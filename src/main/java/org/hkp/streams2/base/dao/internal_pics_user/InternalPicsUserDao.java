@@ -58,4 +58,12 @@ public class InternalPicsUserDao extends BaseDao<InternalPicsUser> {
     public Boolean checkIsUiExists(String officerUi){
        return this.sqlSession.selectOne("%s.isUsernameExists".formatted(getNamespace()),officerUi);
     }
+
+    public void updCaseRefByUserId(InternalPicsUser request){
+        this.sqlSession.update("%s.updCaseRefByUserId".formatted(getNamespace()),request);
+    }
+
+    public InternalPicsUser fetchPicsUserByOfficerUi(String officerUi){
+        return this.sqlSession.selectOne("%s.fetchPicsUserByOfficerUi".formatted(getNamespace()),officerUi);
+    }
 }

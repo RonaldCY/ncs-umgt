@@ -356,4 +356,24 @@
         ) AS user_exists
     </select>
 
+    <update id="updCaseRefByUserId" parameterType="String">
+        update internal_pics_user
+        set
+
+        case_reference = #{caseReference}
+        update_by = #{updateBy},
+        update_time = CURRENT_TIMESTAMP(6)
+
+        where officer_ui = #{officerUi}
+        and update_time = #{updateTime}
+        and deleted = 0
+    </update>
+
+    <select id="fetchPicsUserByOfficerUi" parameterType="String" resultType="InternalPicsUser">
+        select *
+        from internal_pics_user
+        where officer_ui = #{officerUi}
+        and deleted = 0
+    </select>
+
 </mapper>

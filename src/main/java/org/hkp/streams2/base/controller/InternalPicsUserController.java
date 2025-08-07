@@ -10,6 +10,7 @@ import org.hkp.streams2.base.dto.internal_pics_user.search.InternalUserDetails;
 import org.hkp.streams2.base.dto.internal_pics_user.search.SearchInternalPicsUserRequest;
 import org.hkp.streams2.base.dto.internal_pics_user.search.SearchUserRequest;
 import org.hkp.streams2.base.dto.internal_pics_user.search.SrchAllUserResult;
+import org.hkp.streams2.base.dto.internal_pics_user.update.UpdCaseRefReq;
 import org.hkp.streams2.base.dto.internal_pics_user.update.UpdateInternalPicsUserRequest;
 import org.hkp.streams2.base.dto.role.search.SearchRole;
 import org.hkp.streams2.base.exception.SystemException;
@@ -122,6 +123,15 @@ public class InternalPicsUserController {
                                                            @RequestHeader(value="accName") String accName){
         val result = internalPicsUserService.deletedUserProfile(request,accId);
         return SystemResponseHelper.ok("delete InternalPicsUser successfully", result);
+    }
+
+    @PostMapping("/api/v1/internal-usr-mgmt-svc/internal-pics-user/chg-case-ref")
+    public ResponseEntity<ResponseWrapper> updCaseRefByUserId(@RequestBody UpdCaseRefReq request,
+                                                              @RequestHeader(value="accUi") String accUi,
+                                                              @RequestHeader(value="accId") String accId,
+                                                              @RequestHeader(value="accName") String accName)throws SystemException{
+        val result = internalPicsUserService.updCaseRefByUserId(request,accId);
+        return SystemResponseHelper.ok("Change Case Reference successfully", result);
     }
 
 }

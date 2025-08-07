@@ -16,6 +16,8 @@ public class InternalPicsUser extends Entity {
     private String designation;
     
     private String seqNo;
+
+    private String caseReference;
     
     private String rank;
     
