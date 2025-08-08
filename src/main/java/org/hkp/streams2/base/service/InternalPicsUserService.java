@@ -314,4 +314,8 @@ public class InternalPicsUserService {
         return dao.fetchPicsUserByOfficerUi(accId);
     }
 
+    public InternalPicsUser loadCaseRefByUserId(String accId){
+        return dao.fetchPicsUserByOfficerUi(accId);
+    }
+
 }

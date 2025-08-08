@@ -134,4 +134,12 @@ public class InternalPicsUserController {
         return SystemResponseHelper.ok("Change Case Reference successfully", result);
     }
 
+    @GetMapping("/api/v1/internal-usr-mgmt-svc/internal-pics-user/load-case-ref")
+    public ResponseEntity<ResponseWrapper> updCaseRefByUserId(@RequestHeader(value="accUi") String accUi,
+                                                              @RequestHeader(value="accId") String accId,
+                                                              @RequestHeader(value="accName") String accName)throws SystemException{
+        val result = internalPicsUserService.loadCaseRefByUserId(accId);
+        return SystemResponseHelper.ok("Load Case Reference successfully", result);
+    }
+
 }

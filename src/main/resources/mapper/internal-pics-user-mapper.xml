@@ -356,11 +356,11 @@
         ) AS user_exists
     </select>
 
-    <update id="updCaseRefByUserId" parameterType="String">
+    <update id="updCaseRefByUserId" parameterType="InternalPicsUser">
         update internal_pics_user
         set
 
-        case_reference = #{caseReference}
+        case_reference = #{caseReference},
         update_by = #{updateBy},
         update_time = CURRENT_TIMESTAMP(6)
 
