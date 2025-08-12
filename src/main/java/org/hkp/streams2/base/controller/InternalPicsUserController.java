@@ -97,7 +97,7 @@ public class InternalPicsUserController {
         return SystemResponseHelper.ok("Create successfully", result);
     }
 
-    @PostMapping("/api/v1/internal-usr-mgmt-svc/internal-pics-user/load-user-profile")
+    /*@PostMapping("/api/v1/internal-usr-mgmt-svc/internal-pics-user/load-user-profile")
     public ResponseEntity<ResponseWrapper> loadUserProfile(@RequestBody SrchAllUserResult request,
                                                              @RequestHeader(value="accUi") String accUi,
                                                              @RequestHeader(value="accId") String accId,
@@ -113,7 +113,7 @@ public class InternalPicsUserController {
                                                            @RequestHeader(value="accName") String accName){
         val result = internalPicsUserService.updateUserProfile(request,accId);
         return SystemResponseHelper.ok("update InternalPicsUser successfully", result);
-    }
+    }*/
 
     @PostMapping("/api/v1/internal-usr-mgmt-svc/internal-pics-user/delete-user-profile")
     public ResponseEntity<ResponseWrapper> deletedUserProfile(@RequestBody SrchAllUserResult request,

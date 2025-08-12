@@ -1,0 +1,42 @@
+package org.hkp.streams2.base.service;
+
+import org.hkp.streams2.base.dao.pics_fda_posting.InternalUserDao;
+import org.hkp.streams2.base.dto.internal_pics_user.InternalUserPrivilege;
+import org.hkp.streams2.base.dao.pics_fda_posting.PicsFdaPostingDao;
+import org.hkp.streams2.base.dto.internal_pics_user.PrivilegeItem;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+@Service
+@Transactional(rollbackFor = Exception.class)
+public class InternalUserService {
+
+    @Autowired
+    private PicsFdaPostingDao picsFdaPostingDao;
+
+    @Autowired
+    private InternalUserDao internalUserDao;
+
+    public Map<String, PrivilegeItem> findUserPrivilegesByAkPost(Long akPost){
+        Map<String, PrivilegeItem> privilegesMap = new HashMap<>();
+
+        List<InternalUserPrivilege> userPrivilegeList = internalUserDao.getUserPrivilegeByAkPost(akPost);
+
+        for (InternalUserPrivilege privilege: userPrivilegeList) {
+            PrivilegeItem privilegeItem = new PrivilegeItem();
+            privilegeItem.setCanCreate(privilege.isCanCreate());
+            privilegeItem.setCanDelete(privilege.isCanCreate());
+            privilegeItem.setCanView(privilege.isCanView());
+            privilegeItem.setCanEdit(privilege.isCanEdit());
+
+            privilegesMap.put(privilege.getFunctionCode(), privilegeItem);
+        }
+        return privilegesMap;
+    }
+
+}

@@ -15,10 +15,7 @@
         <include refid="selectFields"></include>
         from pics_fda_posting_history pph
         inner join pics_fda_posting pp on pp.ak_post = pph.ak_post
-        inner join internal_pics_user ipu
-        on ipu.officer_ui =  pph.ui
-        and ipu.status = 'A'
-        and ipu.deleted = 0
+        inner join internal_pics_user ipu ON deleted = 0 and ipu.ak_post = pph.ak_post and ipu.status = 'A'
         where 1=1
         and pph.ui = #{ui}
         and pph.date_start <![CDATA[ <= ]]>  CURRENT_TIMESTAMP
@@ -31,15 +28,18 @@
         <include refid="selectFields"></include>
         from pics_fda_posting_history pph
         inner join pics_fda_posting pp on pp.ak_post = pph.ak_post
-        inner join internal_pics_user ipu
-        on ipu.officer_ui =  pph.ui
-        and ipu.status = 'A'
-        and ipu.deleted = 0
         where 1=1
         and pph.ui = #{ui}
-        and pph.ak_post = #{akPost}
         and pph.date_start <![CDATA[ <= ]]>  CURRENT_TIMESTAMP
         and (pph.date_end is null or pph.date_end <![CDATA[ >= ]]>  CURRENT_TIMESTAMP)
+        and exists (
+            select 1 from internal_pics_user ipu
+            inner join pics_user_role pur on pur.deleted = 0 and pur.internal_pics_user_id = ipu.id
+            inner join role_function rf on rf.deleted = 0 and rf.role_id = pur.role_id
+            where ipu.deleted = 0
+            and ipu.status = 'A'
+            and ipu.ak_post = pph.ak_post
+        )
         order by date_end desc
     </select>
 
