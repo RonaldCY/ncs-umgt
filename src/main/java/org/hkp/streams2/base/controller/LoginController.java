@@ -192,6 +192,7 @@ public class LoginController {
         userInfo.setPostingDesc(posting.getPostingDesc());
         userInfo.setPrivilegeMap(privilegeMap);
         userInfo.setAkPost(Long.valueOf(akPost));
+        userInfo.setUi(ui);
         //Map<String, PrivilegeItem> privilegesMap = userService.getUserPrivilegesForInternal(Integer.parseInt(akPost));
         //userInfo.privilegesMap = privilegesMap;
 

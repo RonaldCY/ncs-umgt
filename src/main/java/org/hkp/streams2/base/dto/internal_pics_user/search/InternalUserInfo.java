@@ -21,4 +21,6 @@ public class InternalUserInfo {
 
     private Map<String, PrivilegeItem> privilegeMap;
 
+    private String ui;
+
 }
