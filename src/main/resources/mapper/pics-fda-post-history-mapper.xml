@@ -7,7 +7,13 @@
 
     <sql id="selectFields">
         pph.c_officer_type, pph.ui, pph.ak_post, pph.c_location, pph.c_post_type, pph.designation, pph.seq_no, pph.date_start, pph.date_end,
-        pph.ind_acting, pph.c_acting, pph.ind_action
+        pph.ind_acting, pph.c_acting, pph.ind_action,
+        concat(pp.c_post_type, ' ', pp.seq_no,
+        case
+        when (pp.designation is null or pp.designation = ' ') then ''
+        else concat(' ', pp.designation)
+        end, ' ',
+        pp.c_location) as posting_desc
     </sql>
 
     <select id="findActivePostingByUi" resultType="PicsFdaPostHistoryDisplay">
