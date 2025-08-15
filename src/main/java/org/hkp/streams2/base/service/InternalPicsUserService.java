@@ -1,16 +1,18 @@
 package org.hkp.streams2.base.service;
 
 import lombok.val;
-import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.hkp.streams2.base.dao.internal_no_pics_user.InternalNoPicsUserDao;
 import org.hkp.streams2.base.dao.internal_pics_user.InternalPicsUserDao;
 import org.hkp.streams2.base.dao.no_pics_user_role.NoPicsUserRoleDao;
+import org.hkp.streams2.base.dao.pics_fda_posting.InternalUserDao;
+import org.hkp.streams2.base.dto.internal_pics_user.InternalUserPrivilege;
 import org.hkp.streams2.base.dao.pics_user_role.PicsUserRoleDao;
 import org.hkp.streams2.base.dao.role.RoleDao;
 import org.hkp.streams2.base.dto.SearchResponse;
+import org.hkp.streams2.base.dto.internal_pics_user.PrivilegeItem;
 import org.hkp.streams2.base.dto.internal_pics_user.create.CreateInternalPicsUserRequest;
 import org.hkp.streams2.base.dto.internal_pics_user.create.CreateInternalPicsUserResponse;
 import org.hkp.streams2.base.dto.internal_pics_user.create.CreateUserProfile;
@@ -27,15 +29,15 @@ import org.hkp.streams2.base.dto.internal_pics_user.update.mapper.UpdateInternal
 import org.hkp.streams2.base.dto.user.create.mapper.CreateUserMapper;
 import org.hkp.streams2.base.exception.SystemException;
 import org.hkp.streams2.base.model.InternalPicsUser;
-import org.hkp.streams2.base.model.PicsUserRole;
 import org.hkp.streams2.base.util.Constant;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
-import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
@@ -58,6 +60,9 @@ public class InternalPicsUserService {
 
     @Autowired
     private RoleDao roleDao;
+
+    @Autowired
+    private InternalUserDao internalUserDao;
 
     public SearchInternalPicsUserResponse searchQuery(SearchInternalPicsUserRequest request) {
         logger.info("search internalPicsUser");
@@ -160,7 +165,7 @@ public class InternalPicsUserService {
         return "Create successfully";
     }
 
-    public InternalUserDetails loadUserProfile(SrchAllUserResult request) {
+  /*  public InternalUserDetails loadUserProfile(SrchAllUserResult request) {
         InternalUserDetails internalUserDetails = new InternalUserDetails();
         if (request == null || request.getId() == null) {
             logger.info("Invalid request: missing user info");
@@ -197,9 +202,9 @@ public class InternalPicsUserService {
             internalUserDetails.setRoleResultList(roleResultList);
         }
         return internalUserDetails;
-    }
+    }*/
 
-    public Boolean updateUserProfile(InternalUserDetails request, String userId) {
+    /*public Boolean updateUserProfile(InternalUserDetails request, String userId) {
         if (request == null || request.getInternalUserInfo() == null || StringUtils.isEmpty(userId)) {
             logger.info("Invalid request");
             return false;
@@ -286,7 +291,7 @@ public class InternalPicsUserService {
 //            internalNoPicsUserDao.updNoPicsUserById(userInfo);
 //        }
         return true;
-    }
+    }*/
 
     public Boolean deletedUserProfile(SrchAllUserResult request, String userId) {
         if (request == null || request.getId() == null) {
@@ -331,6 +336,27 @@ public class InternalPicsUserService {
 //                return false;
 //        }
         return true;
+    }
+
+    public Map<String, PrivilegeItem> findUserPrivilegesByAkPost(Long akPost){
+        Map<String, PrivilegeItem> privilegesMap = new HashMap<>();
+
+        List<InternalUserPrivilege> userPrivilegeList = internalUserDao.getUserPrivilegeByAkPost(akPost);
+
+        for (InternalUserPrivilege privilege: userPrivilegeList) {
+            PrivilegeItem privilegeItem = new PrivilegeItem();
+            privilegeItem.setCanCreate(privilege.isCanCreate());
+            privilegeItem.setCanDelete(privilege.isCanCreate());
+            privilegeItem.setCanView(privilege.isCanView());
+            privilegeItem.setCanEdit(privilege.isCanEdit());
+
+            privilegesMap.put(privilege.getFunctionCode(), privilegeItem);
+        }
+        return privilegesMap;
+    }
+
+    public InternalPicsUser findActiveUserByAPost(Long akPost){
+        return dao.findActiveUserByAPost(akPost);
     }
 
 }

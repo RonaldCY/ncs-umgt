@@ -1,8 +1,10 @@
 package org.hkp.streams2.base.dto.internal_pics_user.search;
 
 import lombok.Data;
+import org.hkp.streams2.base.dto.internal_pics_user.PrivilegeItem;
 
 import java.time.LocalDateTime;
+import java.util.Map;
 
 /**
  * @author P1344351
@@ -10,15 +12,17 @@ import java.time.LocalDateTime;
  */
 @Data
 public class InternalUserInfo {
-    private Long id;
 
-    private String akPost;
+    private Long akPost;
 
     private String status;
 
+    private String postingDesc;
+
     private Integer securityLevel;
 
-    private LocalDateTime updateTime;
+    private Map<String, PrivilegeItem> privilegeMap;
 
-    private String updateBy;
+    private String ui;
+
 }

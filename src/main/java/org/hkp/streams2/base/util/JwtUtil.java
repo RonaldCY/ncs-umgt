@@ -72,11 +72,11 @@ public class JwtUtil implements Serializable {
     }
 
     public static Claims getAllClaimsFromDPToken(String token) {
-        return Jwts.parser().setSigningKey(dpTokenSecret).parseClaimsJws(token).getBody();
+        return Jwts.parser().setSigningKey(dpTokenSecret).build().parseClaimsJws(token).getBody();
     }
 
     public static Claims getAllClaimsFromOTPToken(String token) {
-        return Jwts.parser().setSigningKey(otpTokenSecret).parseClaimsJws(token).getBody();
+        return Jwts.parser().setSigningKey(otpTokenSecret).build().parseClaimsJws(token).getBody();
     }
 
     //retrieve username from jwt token
@@ -96,7 +96,7 @@ public class JwtUtil implements Serializable {
     }
     //for retrieveing any information from token we will need the secret key
     public static Claims getAllClaimsFromToken(String token) {
-        return Jwts.parser().setSigningKey(secret).parseClaimsJws(token).getBody();
+        return Jwts.parser().setSigningKey(secret).build().parseClaimsJws(token).getBody();
     }
 
     //check if the token has expired
@@ -115,11 +115,11 @@ public class JwtUtil implements Serializable {
     }
 
     //generate token for user
-    public static String generateTokenForInternal(String accId, String accUi){
+    public static String generateTokenForInternal(String akPost, String ui){
         logger.info("xxxxxxxxxxxxxxx generate token");
         Map<String, Object> claims = new HashMap<>();
-        claims.put("accUi", accUi);
-        return Jwts.builder().setClaims(claims).setSubject(accId).setIssuedAt(new Date(System.currentTimeMillis()))
+        claims.put("ui", ui);
+        return Jwts.builder().setClaims(claims).setSubject(akPost).setIssuedAt(new Date(System.currentTimeMillis()))
                 .setExpiration(new Date(System.currentTimeMillis() + JWT_TOKEN_VALIDITY * 1000))
                 .signWith(SignatureAlgorithm.HS512, secret).compact();
     }

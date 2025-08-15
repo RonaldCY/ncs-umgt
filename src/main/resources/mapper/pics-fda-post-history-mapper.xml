@@ -1,0 +1,52 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--connect to which mapper namespace-->
+<mapper namespace="PicsFdaPostHistoryNS">
+
+    <sql id="selectFields">
+        pph.c_officer_type, pph.ui, pph.ak_post, pph.c_location, pph.c_post_type, pph.designation, pph.seq_no, pph.date_start, pph.date_end,
+        pph.ind_acting, pph.c_acting, pph.ind_action,
+        concat(pp.c_post_type, ' ', pp.seq_no,
+        case
+        when (pp.designation is null or pp.designation = ' ') then ''
+        else concat(' ', pp.designation)
+        end, ' ',
+        pp.c_location) as posting_desc
+    </sql>
+
+    <select id="findActivePostingByUi" resultType="PicsFdaPostHistoryDisplay">
+        select
+        <include refid="selectFields"></include>
+        from pics_fda_posting_history pph
+        inner join pics_fda_posting pp on pp.ak_post = pph.ak_post
+        inner join internal_pics_user ipu ON deleted = 0 and ipu.ak_post = pph.ak_post and ipu.status = 'A'
+        where 1=1
+        and pph.ui = #{ui}
+        and pph.date_start <![CDATA[ <= ]]>  CURRENT_TIMESTAMP
+        and (pph.date_end is null or pph.date_end <![CDATA[ >= ]]>  CURRENT_TIMESTAMP)
+        order by date_end desc
+    </select>
+
+    <select id="findActivePostingByUiAkPost" resultType="PicsFdaPostHistoryDisplay">
+        select
+        <include refid="selectFields"></include>
+        from pics_fda_posting_history pph
+        inner join pics_fda_posting pp on pp.ak_post = pph.ak_post
+        where 1=1
+        and pph.ui = #{ui}
+        and pph.date_start <![CDATA[ <= ]]>  CURRENT_TIMESTAMP
+        and (pph.date_end is null or pph.date_end <![CDATA[ >= ]]>  CURRENT_TIMESTAMP)
+        and exists (
+            select 1 from internal_pics_user ipu
+            inner join pics_user_role pur on pur.deleted = 0 and pur.internal_pics_user_id = ipu.id
+            inner join role_function rf on rf.deleted = 0 and rf.role_id = pur.role_id
+            where ipu.deleted = 0
+            and ipu.status = 'A'
+            and ipu.ak_post = pph.ak_post
+        )
+        order by date_end desc
+    </select>
+
+</mapper>

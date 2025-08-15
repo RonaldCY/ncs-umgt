@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--connect to which mapper namespace-->
+<mapper namespace="PicsFdaPostingNS">
+
+    <sql id="selectFields">
+        ak_post, c_location, c_post_type, designation, seq_no, c_officer_type, c_nature_of_posting, c_rank,
+        ui, sec_post, sec_location, ind_post_group, ak_post_group, post_group,
+        ind_action,
+        concat(pp.c_post_type, ' ', pp.seq_no,
+        case
+        when (pp.designation is null or pp.designation = ' ') then ''
+        else concat(' ', pp.designation)
+        end, ' ',
+        pp.c_location) as posting_desc
+    </sql>
+
+    <select id="getPostingByAkPost" resultType="Posting">
+        select
+        <include refid="selectFields"></include>
+        from pics_fda_posting pp
+        where ak_post = #{akPost}
+    </select>
+
+</mapper>
