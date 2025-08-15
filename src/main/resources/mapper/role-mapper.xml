@@ -321,7 +321,7 @@
         <include refid="role_criteria"/>
     </select>
 
-    <select id="selectRolesByIds" resultType="String" parameterType="Map">
+    <select id="selectRolesByIds" resultType="Long" parameterType="Map">
         SELECT
         id
         FROM role

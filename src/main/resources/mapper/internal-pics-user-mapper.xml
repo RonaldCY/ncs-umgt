@@ -6,45 +6,28 @@
 <mapper namespace="InternalPicsUserNS">
 
     <sql id="selectFields">
-        id, officer_ui, officer_name, location, post_type, 
-        designation, seq_no, rank, user_type, family_name, 
-        given_name, middle_name, status, email, security_level, 
+        id, akPost, status, security_level,
         create_time, create_by, update_time, update_by, deleted, 
         delete_time, delete_by 
     </sql>
 
     <sql id="insertFields">
-        officer_ui, officer_name, location, post_type, designation, 
-        seq_no, rank, user_type, family_name, given_name, 
-        middle_name, status, email, security_level, 
+        akPost, status, security_level,
         create_time, create_by, update_time, update_by, deleted, delete_time, delete_by
     </sql>
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id" parameterType="InternalPicsUser" flushCache="true">
         insert into internal_pics_user(<include refid="insertFields"></include>)
         values(
-        #{officerUi}, #{officerName}, #{location}, #{postType}, #{designation},
-        #{seqNo}, #{rank}, #{userType}, #{familyName}, #{givenName},
-        #{middleName}, #{status}, #{email}, #{securityLevel},
+        #{akPost}, #{status}, #{securityLevel},
         CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy})
     </insert>
 
     <update id="update" parameterType="InternalPicsUser">
         update internal_pics_user
-        set 
-            officer_ui = #{officerUi},
-            officer_name = #{officerName},
-            location = #{location},
-            post_type = #{postType},
-            designation = #{designation},
-            seq_no = #{seqNo},
-            rank = #{rank},
-            user_type = #{userType},
-            family_name = #{familyName},
-            given_name = #{givenName},
-            middle_name = #{middleName},
+        set
+            ak_post = #{akPost},
             status = #{status},
-            email = #{email},
             security_level = #{securityLevel},
 
             update_by = #{updateBy},
@@ -66,44 +49,11 @@
         <if test="id != null">
             and id = #{id}
         </if>
-        <if test="officerUi != null">
-            and officer_ui = #{officerUi}
-        </if>
-        <if test="officerName != null">
-            and officer_name = #{officerName}
-        </if>
-        <if test="location != null">
-            and location = #{location}
-        </if>
-        <if test="postType != null">
-            and post_type = #{postType}
-        </if>
-        <if test="designation != null">
-            and designation = #{designation}
-        </if>
-        <if test="seqNo != null">
-            and seq_no = #{seqNo}
-        </if>
-        <if test="rank != null">
-            and rank = #{rank}
-        </if>
-        <if test="userType != null">
-            and user_type = #{userType}
-        </if>
-        <if test="familyName != null">
-            and family_name = #{familyName}
-        </if>
-        <if test="givenName != null">
-            and given_name = #{givenName}
-        </if>
-        <if test="middleName != null">
-            and middle_name = #{middleName}
+        <if test="akPost != null">
+            and ak_post = #{akPost}
         </if>
         <if test="status != null">
             and status = #{status}
-        </if>
-        <if test="email != null">
-            and email = #{email}
         </if>
         <if test="securityLevel != null">
             and security_level = #{securityLevel}
@@ -171,9 +121,7 @@
         values
         <foreach collection="modelList" item="model" separator=",">
         (
-                #{model.officerUi}, #{model.officerName}, #{model.location}, #{model.postType}, #{model.designation},
-                #{model.seqNo}, #{model.rank}, #{model.userType}, #{model.familyName}, #{model.givenName},
-                #{model.middleName}, #{model.status}, #{model.email}, #{model.securityLevel},
+                #{model.akPost}, #{model.status}, #{model.securityLevel},
                 CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy}
         )
         </foreach>
@@ -185,7 +133,7 @@
                 order by ${orderBy} ${order}
             </when>
             <otherwise>
-                order by create_time desc
+                order by picsUser.update_time desc
             </otherwise>
         </choose>
     </sql>
@@ -195,70 +143,68 @@
     </sql>
 
     <sql id="fetch_fragment">
-        <if test="searchFields.officerUi != null and searchFields.officerUi != ''">
-            and officer_ui LIKE CONCAT('%', #{searchFields.officerUi}, '%')
+        <if test="searchFields.akPost != null and searchFields.akPost != ''">
+            and picsUser.ak_post LIKE CONCAT('%', #{searchFields.akPost}, '%')
         </if>
-        <if test="searchFields.officerName != null and searchFields.officerName != ''">
-            and LOWER(officer_name) LIKE LOWER(CONCAT('%', #{searchFields.officerName}, '%'))
-        </if>
+
         <if test="searchFields.location != null and searchFields.location != ''">
-            and LOWER(location) LIKE LOWER(CONCAT('%', #{searchFields.location}, '%'))
+            and picsPosting.c_location LIKE CONCAT('%', #{searchFields.location}, '%')
         </if>
         <if test="searchFields.postType != null and searchFields.postType != ''">
-            and post_type = #{searchFields.postType}
+            and picsPosting.c_post_type LIKE CONCAT('%', #{searchFields.postType}, '%')
         </if>
         <if test="searchFields.designation != null and searchFields.designation != ''">
-            and LOWER(designation) LIKE LOWER(CONCAT('%', #{searchFields.designation}, '%'))
+            and picsPosting.designation LIKE CONCAT('%', #{searchFields.designation}, '%')
         </if>
-<!--        <if test="searchFields.seqNo != null and searchFields.seqNo != ''">-->
-<!--            and seq_no = #{searchFields.seqNo}-->
-<!--        </if>-->
-        <if test="searchFields.rank != null and searchFields.rank != ''">
-            and rank = #{searchFields.rank}
+        <if test="searchFields.seqNo != null and searchFields.seqNo != ''">
+            and picsPosting.seq_no = #{searchFields.seqNo}
+        </if>
+        <if test="searchFields.chineseName != null and searchFields.chineseName != ''">
+            and picsOfficer.chinese_name LIKE CONCAT('%', #{searchFields.chineseName}, '%')
         </if>
         <if test="searchFields.familyName != null and searchFields.familyName != ''">
-            and LOWER(family_name) LIKE LOWER(CONCAT('%', #{searchFields.familyName}, '%'))
+            and picsOfficer.family_name LIKE CONCAT('%', #{searchFields.familyName}, '%')
+        </if>
+        <if test="searchFields.middleName != null and searchFields.middleName != ''">
+            and picsOfficer.middle_name LIKE CONCAT('%', #{searchFields.middleName}, '%')
         </if>
         <if test="searchFields.givenName != null and searchFields.givenName != ''">
-            and LOWER(given_name) LIKE LOWER(CONCAT('%', #{searchFields.givenName}, '%'))
+            and picsOfficer.last_name LIKE CONCAT('%', #{searchFields.givenName}, '%')
         </if>
-<!--        <if test="searchFields.middleName != null and searchFields.middleName != ''">-->
-<!--            and LOWER(middle_name) LIKE LOWER(CONCAT('%', #{searchFields.middleName}, '%'))-->
-<!--        </if>-->
-        <if test="searchFields.userType != null and searchFields.userType != ''">
-            and user_type = #{searchFields.userType}
+        <if test="searchFields.rank != null and searchFields.rank != ''">
+            and picsOfficer.c_rank = #{searchFields.rank}
         </if>
         <if test="searchFields.securityLevel != null and searchFields.securityLevel != ''">
-            and security_level = #{searchFields.securityLevel}
+            and picsUser.security_level = #{searchFields.securityLevel}
         </if>
         <if test="searchFields.status != null and searchFields.status != ''">
-            and status = #{searchFields.status}
+            and picsUser.status = #{searchFields.status}
         </if>
     </sql>
 
     <select id="fetchAllUsers" parameterType="SearchUserRequest" resultType="SrchAllUserResult">
         SELECT
-        id,
-        officer_ui as officerUi,
-        officer_name as officerName,
-        family_name as familyName,
-        given_name as givenName,
-<!--        middle_name as middleName,-->
-        post_type as postType,
-<!--        seq_no as seqNo,-->
-        designation,
-        location,
-        rank,
-        status,
-        user_type as userType,
-        security_level as securityLevel,
-        deleted
-        FROM (
-        SELECT * FROM internal_pics_user
-        UNION ALL
-        SELECT * FROM internal_no_pics_user
-        ) AS combined_users
+        picsUser.id AS id,
+        picsUser.ak_post as akPost,
+        picsUser.status AS status,
+        picsUser.security_level as securityLevel,
+        picsPosting.c_location AS location,
+        picsPosting.c_post_type AS postType,
+        picsPosting.designation AS designation,
+        picsPosting.seq_no AS seqNo,
+        picsOfficer.chinese_name AS chineseName,
+        picsOfficer.family_name AS familyName,
+        picsOfficer.middle_name AS middleName,
+        picsOfficer.last_name AS givenName,
+        picsOfficer.c_rank AS rank
+
+        FROM internal_pics_user AS picsUser
+        LEFT JOIN pics_fda_posting AS picsPosting
+        ON picsUser.ak_post = picsPosting.ak_post
+        LEFT JOIN pics_fda_officer AS picsOfficer
+        ON picsPosting.ui = picsOfficer.ui
         WHERE deleted = 0
+
         <include refid="fetch_fragment"/>
         <include refid="oder_fragment"/>
         <include refid="page_fragment"/>
@@ -266,28 +212,24 @@
 
     <select id="countFetchAllUsers" parameterType="SearchUserRequest" resultType="Integer">
         SELECT COUNT(*)
-        FROM (
-        SELECT * FROM internal_pics_user
-        UNION ALL
-        SELECT * FROM internal_no_pics_user
-        ) AS combined_users
+        FROM internal_pics_user AS picsUser
+        LEFT JOIN pics_fda_posting AS picsPosting
+        ON picsUser.ak_post = picsPosting.ak_post
+        LEFT JOIN pics_fda_officer AS picsOfficer
+        ON picsPosting.ui = picsOfficer.ui
         WHERE deleted = 0
         <include refid="fetch_fragment"/>
     </select>
 
     <sql id="addFields">
-        officer_ui, officer_name, location, post_type, designation,
-        seq_no, rank, user_type, family_name, given_name,
-        middle_name, status, security_level,
+        ak_post,status, security_level,
         create_time, create_by, update_time, update_by, deleted
     </sql>
 
     <insert id="createPicsUser" parameterType="CreateUserProfile">
         insert into internal_pics_user(<include refid="addFields"></include>)
         values(
-        #{officerUi}, #{officerName}, #{location}, #{postType}, #{designation},
-        #{seqNo}, #{rank}, #{userType}, #{familyName}, #{givenName},
-        #{middleName}, #{status}, #{securityLevel},
+        #{akPost}, #{status}, #{securityLevel},
         CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE)
     </insert>
 
@@ -296,9 +238,7 @@
     </select>
 
     <sql id="findFields">
-        id, officer_ui, officer_name, location, post_type,
-        designation, seq_no, rank, user_type, family_name,
-        given_name, middle_name, status, security_level,
+        id, ak_post,status, security_level,
         update_time
     </sql>
 
@@ -314,15 +254,6 @@
         update internal_pics_user
         set
 <!--        officer_ui = #{officerUi},-->
-        officer_name = #{officerName},
-        location = #{location},
-        post_type = #{postType},
-        designation = #{designation},
-        rank = #{rank},
-<!--        user_type = #{userType},-->
-        family_name = #{familyName},
-        given_name = #{givenName},
-        middle_name = #{middleName},
         status = #{status},
         security_level = #{securityLevel},
 
@@ -344,16 +275,5 @@
         where id = #{id}
         and deleted = 0
     </update>
-
-    <select id="isUsernameExists" parameterType="String" resultType="java.lang.Boolean">
-        SELECT EXISTS (
-        SELECT 1 FROM (
-        SELECT officer_ui FROM internal_pics_user WHERE deleted = 0
-        UNION ALL
-        SELECT officer_ui FROM internal_no_pics_user WHERE deleted = 0
-        ) AS combined_users
-        WHERE officer_ui = #{officerUi}
-        ) AS user_exists
-    </select>
 
 </mapper>

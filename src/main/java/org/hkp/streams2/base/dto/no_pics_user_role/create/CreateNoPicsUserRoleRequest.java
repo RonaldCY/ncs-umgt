@@ -5,8 +5,8 @@ import lombok.Data;
 @Data
 public class CreateNoPicsUserRoleRequest {
     
-    private String roleId;
+    private Long roleId;
     
-    private Long seqNo;
+    private Long internalNoPicsUserId;
     
 }

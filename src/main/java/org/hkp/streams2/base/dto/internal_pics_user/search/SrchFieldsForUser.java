@@ -8,27 +8,25 @@ import lombok.Data;
  */
 @Data
 public class SrchFieldsForUser {
-    private String officerUi;
-
-    private String officerName;
-
-    private String familyName;
-
-    private String givenName;
-
-    private String middleName;
-
-    private String postType;
-
-    private String seqNo;
-
-    private String designation;
+    private String akPost;
 
     private String location;
 
-    private String rank;
+    private String postType;
 
-    private String userType;
+    private String designation;
+
+    private String seqNo;
+
+    private String chineseName;
+
+    private String familyName;
+
+    private String middleName;
+
+    private String givenName;
+
+    private String rank;
 
     private String securityLevel;
 

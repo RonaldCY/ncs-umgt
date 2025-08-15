@@ -1,28 +1,37 @@
 package org.hkp.streams2.base.service;
 
 import lombok.val;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.hkp.streams2.base.dao.internal_no_pics_user.InternalNoPicsUserDao;
+import org.hkp.streams2.base.dao.internal_pics_user.InternalPicsUserDao;
 import org.hkp.streams2.base.dao.no_pics_user_role.NoPicsUserRoleDao;
+import org.hkp.streams2.base.dao.role.RoleDao;
+import org.hkp.streams2.base.dto.SearchResponse;
+import org.hkp.streams2.base.dto.internal_no_pics_user.create.CreateInternalNoPicsUserReq;
 import org.hkp.streams2.base.dto.internal_no_pics_user.create.CreateInternalNoPicsUserRequest;
 import org.hkp.streams2.base.dto.internal_no_pics_user.create.CreateInternalNoPicsUserResponse;
 import org.hkp.streams2.base.dto.internal_no_pics_user.create.mapper.CreateInternalNoPicsUserMapper;
 import org.hkp.streams2.base.dto.internal_no_pics_user.delete.DeleteInternalNoPicsUserRequest;
 import org.hkp.streams2.base.dto.internal_no_pics_user.delete.DeleteInternalNoPicsUserResponse;
 import org.hkp.streams2.base.dto.internal_no_pics_user.delete.mapper.DeleteInternalNoPicsUserMapper;
-import org.hkp.streams2.base.dto.internal_no_pics_user.search.SearchInternalNoPicsUserRequest;
-import org.hkp.streams2.base.dto.internal_no_pics_user.search.SearchInternalNoPicsUserResponse;
+import org.hkp.streams2.base.dto.internal_no_pics_user.search.*;
 import org.hkp.streams2.base.dto.internal_no_pics_user.search.mapper.SearchInternalNoPicsUserMapper;
 import org.hkp.streams2.base.dto.internal_no_pics_user.update.UpdateInternalNoPicsUserRequest;
 import org.hkp.streams2.base.dto.internal_no_pics_user.update.UpdateInternalNoPicsUserResponse;
 import org.hkp.streams2.base.dto.internal_no_pics_user.update.mapper.UpdateInternalNoPicsUserMapper;
+import org.hkp.streams2.base.dto.internal_pics_user.search.SrchAllUserResult;
 import org.hkp.streams2.base.exception.SystemException;
 import org.hkp.streams2.base.model.InternalNoPicsUser;
+import org.hkp.streams2.base.model.NoPicsUserRole;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.util.CollectionUtils;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
@@ -35,7 +44,23 @@ public class InternalNoPicsUserService {
     private InternalNoPicsUserDao dao;
 
     @Autowired
+    private InternalPicsUserDao picsUserDao;
+
+    @Autowired
     private NoPicsUserRoleDao noPicsUserRoleDao;
+
+    @Autowired
+    private RoleDao roleDao;
+
+    public SearchResponse<SearchNoPicsUserResponse> searchInternalNoPics(SearchNoPicsUserRequest request) {
+        logger.info("search internal No Pics User");
+
+        val result = dao.searchInternalNoPics(request);
+        val count = dao.countInternalNoPics(request);
+
+        logger.info("Done search internal No Pics User");
+        return new SearchResponse<SearchNoPicsUserResponse>(result, count);
+    }
 
     public SearchInternalNoPicsUserResponse searchQuery(SearchInternalNoPicsUserRequest request){
         logger.info("search internalNoPicsUser");
@@ -81,5 +106,101 @@ public class InternalNoPicsUserService {
 
         logger.info("Done delete internalNoPicsUser");
         return DeleteInternalNoPicsUserMapper.INSTANCE.modelToResponse(internalNoPicsUser);
+    }
+
+    public String createInternalNoPics(CreateInternalNoPicsUserReq request, String userId) {
+        if (request == null || request.getUserInfo() == null || StringUtils.isEmpty(userId)) {
+            return "Invalid request: missing user info";
+        }
+
+        Boolean exists = dao.checkIsUiExists(request.getUserInfo().getOfficerUi());
+        if (exists){
+            return "The current UI already exists and cannot be added";
+        }
+
+        val internalNoPicsUser = dao.insert(request.getUserInfo(), userId);
+
+        if (!CollectionUtils.isEmpty(request.getRoleIdList())) {
+            logger.info("add internalPicsUser role");
+            request.getUserInfo().setId(internalNoPicsUser.getId());
+            noPicsUserRoleDao.batchInsertNoPicsUserRoles(request,userId);
+        }
+
+        return "Create successfully";
+    }
+
+    public InternalNoPicsUserDetails loadInternalNoPicsUser(SrchAllUserResult request) {
+        InternalNoPicsUserDetails internalNoPicsUserDetails = new InternalNoPicsUserDetails();
+        if (request == null || request.getId() == null) {
+            return internalNoPicsUserDetails;
+        }
+
+        val userInfo = dao.findById(request.getId());
+        internalNoPicsUserDetails.setInternalNoPicsUserInfo(userInfo);
+
+        val  userRoles = noPicsUserRoleDao.findNoPicsUserRoles(request.getId());
+
+        // setUserRoles
+        if (!CollectionUtils.isEmpty(userRoles)) {
+            List<Long> roleResultList = roleDao.selectRolesByRoleIds(userRoles);
+            internalNoPicsUserDetails.setRoleResultList(roleResultList);
+        }
+        return internalNoPicsUserDetails;
+    }
+
+    public Boolean updateInternalNoPics(InternalNoPicsUserDetails request, String userId) {
+        if (request == null || request.getInternalNoPicsUserInfo() == null || StringUtils.isEmpty(userId)) {
+            logger.info("Invalid request");
+            return false;
+        }
+
+        InternalNoPicsUser userInfo = request.getInternalNoPicsUserInfo();
+        userInfo.setUpdateBy(userId);
+
+        List<Long> roleList = request.getRoleResultList();
+
+        InternalNoPicsUser oldPicsUserInfo = dao.findNoPicsUserById(userInfo.getId());
+        List<Long> oldUserRoles = noPicsUserRoleDao.findNoPicsUserRoles(userInfo.getId());
+
+        List<Long> addRoles = new ArrayList<>(roleList);
+        addRoles.removeAll(oldUserRoles);
+
+        List<Long> delRoles = new ArrayList<>(oldUserRoles);
+        delRoles.removeAll(roleList);
+
+        List<Long> updRoles = new ArrayList<>(roleList);
+        updRoles.retainAll(oldUserRoles);
+
+        // 执行对应的数据库操作
+        if (!addRoles.isEmpty()) {
+            noPicsUserRoleDao.addNoPicsUserRoles(addRoles, userInfo.getId(), userId);
+        }
+        if (!updRoles.isEmpty()) {
+            List<NoPicsUserRole> noPicsUserRoles = noPicsUserRoleDao.getNoPicsUserRolesByAkPost(updRoles, oldPicsUserInfo);
+            noPicsUserRoleDao.updateNoPicsUserRoles(noPicsUserRoles, userInfo, userId);
+        }
+        if (!delRoles.isEmpty()) {
+            noPicsUserRoleDao.delNoPicsUserRoles(delRoles, oldPicsUserInfo.getId(), userId);
+        }
+
+        dao.updNoPicsUserById(userInfo);
+        return true;
+    }
+
+    public Boolean deletedInternalNoPics(SrchAllUserResult request, String userId) {
+        if (request == null || request.getId() == null) {
+            logger.info("Invalid request: missing user info");
+            return false;
+        }
+
+        val picsUser = dao.findNoPicsUserById(request.getId());
+        if (picsUser == null) {
+            return false;
+        }
+
+        noPicsUserRoleDao.moveAllRolesOfNoPicsUser(picsUser, userId);
+        dao.delNoPicsUser(request.getId(), userId);
+
+        return true;
     }
 }

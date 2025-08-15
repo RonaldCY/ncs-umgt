@@ -8,15 +8,10 @@ import lombok.Data;
  */
 @Data
 public class AddPicsUserRole {
-    private String location;
 
-    private String postType;
+    private Long internalPicsUserId;
 
-    private String designation;
-
-    private String seqNo;
-
-    private String roleId;
+    private Long roleId;
 
     private String createBy;
 }

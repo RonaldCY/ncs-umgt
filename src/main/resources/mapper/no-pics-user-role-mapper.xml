@@ -6,19 +6,19 @@
 <mapper namespace="NoPicsUserRoleNS">
 
     <sql id="selectFields">
-        id, role_id, seq_no, create_time, create_by, 
+        id, role_id, internal_no_pics_user_id, create_time, create_by,
         update_time, update_by, deleted, delete_time, delete_by 
     </sql>
 
     <sql id="insertFields">
-        role_id, seq_no, 
+        role_id, internal_no_pics_user_id,
         create_time, create_by, update_time, update_by, deleted, delete_time, delete_by
     </sql>
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id" parameterType="NoPicsUserRole" flushCache="true">
         insert into no_pics_user_role(<include refid="insertFields"></include>)
         values(
-        #{roleId}, #{seqNo},
+        #{roleId}, #{internalNoPicsUserId},
         CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy})
     </insert>
 
@@ -26,7 +26,7 @@
         update no_pics_user_role
         set 
             role_id = #{roleId},
-            seq_no = #{seqNo},
+            internal_no_pics_user_id = #{internalNoPicsUserId},
 
             update_by = #{updateBy},
             update_time = CURRENT_TIMESTAMP(6)
@@ -50,8 +50,8 @@
         <if test="roleId != null">
             and role_id = #{roleId}
         </if>
-        <if test="seqNo != null">
-            and seq_no = #{seqNo}
+        <if test="internalNoPicsUserId != null">
+            and internal_no_pics_user_id = #{internalNoPicsUserId}
         </if>
         <if test="createTime != null">
             and create_time = #{createTime}
@@ -116,14 +116,14 @@
         values
         <foreach collection="modelList" item="model" separator=",">
         (
-                #{model.roleId}, #{model.seqNo},
+                #{model.roleId}, #{model.internalNoPicsUserId},
                 CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy}
         )
         </foreach>
     </insert>
 
     <sql id="addFields">
-        role_id, seq_no,
+        role_id, internal_no_pics_user_id,
         create_time, create_by, update_time, update_by, deleted
     </sql>
 
@@ -132,27 +132,27 @@
         values
         <foreach collection="roleIdList" item="roleId" separator=",">
             (
-            #{roleId}, #{userInfo.seqNo},
+            #{roleId}, #{userInfo.id},
             CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE
             )
         </foreach>
     </insert>
 
-    <select id="findNoPicsUserRoles" parameterType="Integer" resultType="String">
+    <select id="findNoPicsUserRoles" parameterType="Long" resultType="Long">
         SELECT
         role_id
         FROM no_pics_user_role
         WHERE deleted = 0
-        AND seq_no = #{seqNo}
+        AND internal_no_pics_user_id = #{internalNoPicsUserId}
         GROUP BY role_id
     </select>
 
-    <select id="getIdsByUserRoleInfo" parameterType="Map" resultType="Integer">
+    <select id="getIdsByUserRoleInfo" parameterType="Map" resultType="Long">
         SELECT
         id
         FROM no_pics_user_role
         WHERE deleted = 0
-        AND seq_no = #{seqNo}
+        AND internal_no_pics_user_id = #{internalNoPicsUserId}
         AND role_id in
         <foreach collection="roleIdList" item="roleId" open="(" separator="," close=")">
             #{roleId}
@@ -172,7 +172,7 @@
             #{roleId}
         </foreach>
         and deleted = 0
-        and seq_no = #{seqNo}
+        and internal_no_pics_user_id = #{internalNoPicsUserId}
     </update>
 
     <insert id="addNoPicsUserRoles" useGeneratedKeys="true" keyProperty="id" parameterType="Map" flushCache="true">
@@ -180,7 +180,7 @@
         values
         <foreach collection="roleIdList" item="roleId" separator=",">
             (
-            #{roleId}, #{seqNo},
+            #{roleId}, #{internalNoPicsUserId},
             CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE
             )
         </foreach>
@@ -195,7 +195,36 @@
         delete_time = CURRENT_TIMESTAMP(6)
 
         where deleted = 0
-        and seq_no = #{noPicsUser.seqNo}
+        and internal_no_pics_user_id = #{noPicsUser.id}
     </update>
 
+
+    <select id="getNoPicsUserRolesByAkPost" parameterType="Map" resultType="NoPicsUserRole">
+        SELECT *
+        FROM no_pics_user_role
+        WHERE deleted = 0
+        AND internal_no_pics_user_id = #{userInfo.id}
+
+        AND role_id in
+        <foreach collection="roleIdList" item="roleId" open="(" separator="," close=")">
+            #{roleId}
+        </foreach>
+    </select>
+
+
+    <update id="updateNoPicsUserRoles" parameterType="Map">
+        update no_pics_user_role
+        set
+        internal_no_pics_user_id = #{userInfo.id},
+
+        update_by = #{updateBy},
+        update_time = CURRENT_TIMESTAMP(6)
+
+        where (id, update_time) in
+        <foreach collection="noPicsUserRoles" item="role" open="(" separator="," close=")">
+            (#{role.id}, #{role.updateTime})
+        </foreach>
+
+        and deleted = 0
+    </update>
 </mapper>

@@ -8,10 +8,10 @@ import java.time.LocalDateTime;
 public class CreateNoPicsUserRoleResponse {
     
         private Long id;
-    
-        private String roleId;
-    
-        private Long seqNo;
+
+        private Long roleId;
+
+        private Long internalNoPicsUserId;
     
         private LocalDateTime createTime;
     

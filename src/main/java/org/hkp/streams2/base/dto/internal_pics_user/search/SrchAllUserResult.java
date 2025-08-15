@@ -12,18 +12,30 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 @NoArgsConstructor
 public class SrchAllUserResult {
+
     private Long id;
-    private String officerUi;
-    private String officerName;
-    private String familyName;
-    private String givenName;
-    // private String middleName;
-    private String postType;
-    // private String seqNo;
-    private String designation;
-    private String location;
-    private String rank;
-    private String userType;
-    private String securityLevel;
+
+    private String akPost;
+
     private String status;
+
+    private String securityLevel;
+
+    private String location;
+
+    private String postType;
+
+    private String designation;
+
+    private String seqNo;
+
+    private String chineseName;
+
+    private String familyName;
+
+    private String middleName;
+
+    private String givenName;
+
+    private String rank;
 }

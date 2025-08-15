@@ -6,26 +6,20 @@
 <mapper namespace="InternalNoPicsUserNS">
 
     <sql id="selectFields">
-        id, officer_ui, officer_name, location, post_type, 
-        designation, seq_no, rank, user_type, family_name, 
-        given_name, middle_name, status, email, security_level, 
+        id, officer_ui, officer_name, rank,status, email, security_level, post,
         create_time, create_by, update_time, update_by, deleted, 
         delete_time, delete_by 
     </sql>
 
     <sql id="insertFields">
-        officer_ui, officer_name, location, post_type, designation,
-        seq_no, rank, user_type, family_name, given_name,
-        middle_name, status, email, security_level,
+        officer_ui, officer_name, rank,status, email, security_level, post,
         create_time, create_by, update_time, update_by, deleted, delete_time, delete_by
     </sql>
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id" parameterType="InternalNoPicsUser" flushCache="true">
         insert into internal_no_pics_user(<include refid="insertFields"></include>)
         values(
-        #{officerUi}, #{officerName}, #{location}, #{postType}, #{designation},
-        #{seqNo}, #{rank}, #{userType}, #{familyName}, #{givenName},
-        #{middleName}, #{status}, #{email}, #{securityLevel},
+        #{officerUi}, #{officerName}, #{rank}, #{status}, #{email}, #{securityLevel}, #{post},
         CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy})
     </insert>
 
@@ -34,19 +28,11 @@
         set 
             officer_ui = #{officerUi},
             officer_name = #{officerName},
-            location = #{location},
-            post_type = #{postType},
-            designation = #{designation},
-            seq_no = #{seqNo},
             rank = #{rank},
-            user_type = #{userType},
-            family_name = #{familyName},
-            given_name = #{givenName},
-            middle_name = #{middleName},
             status = #{status},
             email = #{email},
             security_level = #{securityLevel},
-
+            post = #{post},
             update_by = #{updateBy},
             update_time = CURRENT_TIMESTAMP(6)
         where id = #{id}
@@ -72,32 +58,8 @@
         <if test="officerName != null">
             and officer_name = #{officerName}
         </if>
-        <if test="location != null">
-            and location = #{location}
-        </if>
-        <if test="postType != null">
-            and post_type = #{postType}
-        </if>
-        <if test="designation != null">
-            and designation = #{designation}
-        </if>
-        <if test="seqNo != null">
-            and seq_no = #{seqNo}
-        </if>
         <if test="rank != null">
             and rank = #{rank}
-        </if>
-        <if test="userType != null">
-            and user_type = #{userType}
-        </if>
-        <if test="familyName != null">
-            and family_name = #{familyName}
-        </if>
-        <if test="givenName != null">
-            and given_name = #{givenName}
-        </if>
-        <if test="middleName != null">
-            and middle_name = #{middleName}
         </if>
         <if test="status != null">
             and status = #{status}
@@ -107,6 +69,9 @@
         </if>
         <if test="securityLevel != null">
             and security_level = #{securityLevel}
+        </if>
+        <if test="post != null">
+            and post = #{post}
         </if>
         <if test="createTime != null">
             and create_time = #{createTime}
@@ -171,28 +136,10 @@
         values
         <foreach collection="modelList" item="model" separator=",">
         (
-                #{model.officerUi}, #{model.officerName}, #{model.location}, #{model.postType}, #{model.designation},
-                #{model.seqNo}, #{model.rank}, #{model.userType}, #{model.familyName}, #{model.givenName},
-                #{model.middleName}, #{model.status}, #{model.email}, #{model.securityLevel},
+                #{model.officerUi}, #{model.officerName}, #{model.rank}, #{model.status}, #{model.email}, #{model.securityLevel}, #{model.post},
                 CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy}
         )
         </foreach>
-    </insert>
-
-    <sql id="addFields">
-        officer_ui, officer_name, location, post_type, designation,
-        seq_no, rank, user_type, family_name, given_name,
-        middle_name, status, security_level,
-        create_time, create_by, update_time, update_by, deleted
-    </sql>
-
-    <insert id="createNoPicsUser" parameterType="CreateUserProfile">
-        insert into internal_no_pics_user(<include refid="addFields"></include>)
-        values(
-        #{officerUi}, #{officerName},#{location},#{postType},#{designation},
-        #{seqNo},#{rank}, #{userType}, #{familyName}, #{givenName},
-        #{middleName}, #{status}, #{securityLevel},
-        CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE)
     </insert>
 
     <select id="getNextSeqValue" resultType="Integer">
@@ -200,13 +147,11 @@
     </select>
 
     <sql id="findFields">
-        id, officer_ui, officer_name, location, post_type,
-        designation, seq_no, rank, user_type, family_name,
-        given_name, middle_name, status, security_level,
+        id, officer_ui, officer_name,rank,status, security_level,post,
         update_time
     </sql>
 
-    <select id="findNoPicsUserById" resultType="InternalUserInfo">
+    <select id="findNoPicsUserById" resultType="InternalNoPicsUser">
         select
         <include refid="findFields"></include>
         from internal_no_pics_user
@@ -219,17 +164,11 @@
         set
 <!--        officer_ui = #{officerUi},-->
         officer_name = #{officerName},
-        location = #{location},
-        post_type = #{postType},
-        designation = #{designation},
         rank = #{rank},
-<!--        user_type = #{userType},-->
-        family_name = #{familyName},
-        given_name = #{givenName},
-        middle_name = #{middleName},
         status = #{status},
         security_level = #{securityLevel},
-
+        email = #{email},
+        post = #{post},
         update_by = #{updateBy},
         update_time = CURRENT_TIMESTAMP(6)
         where id = #{id}
@@ -249,4 +188,85 @@
         and deleted = 0
     </update>
 
+
+    <sql id="oder_fragment">
+        <choose>
+            <when test="orderBy != null and orderBy !='' and order != null and order != '' ">
+                order by ${orderBy} ${order}
+            </when>
+            <otherwise>
+                order by update_time desc
+            </otherwise>
+        </choose>
+    </sql>
+
+    <sql id="page_fragment">
+        LIMIT #{offset}, #{limit}
+    </sql>
+
+    <sql id="fetch_fragment">
+        <if test="officerUi != null and officerUi != ''">
+            and officer_ui LIKE CONCAT('%', #{officerUi}, '%')
+        </if>
+
+        <if test="officerName != null and officerName != ''">
+            and officer_name LIKE CONCAT('%', #{officerName}, '%')
+        </if>
+
+        <if test="rank != null and rank != ''">
+            and rank = #{rank}
+        </if>
+
+        <if test="status != null and status != ''">
+            and status = #{status}
+        </if>
+
+        <if test="securityLevel != null and securityLevel != ''">
+            and security_level = #{securityLevel}
+        </if>
+
+        <if test="email != null and email != ''">
+            and email LIKE CONCAT('%', #{email}, '%')
+        </if>
+
+        <if test="post != null and post != ''">
+            and post LIKE CONCAT('%', #{post}, '%')
+        </if>
+    </sql>
+
+    <select id="searchInternalNoPics" parameterType="SearchNoPicsUserRequest" resultType="SearchNoPicsUserResponse">
+        SELECT
+        id AS id,
+        officer_ui as officerUi,
+        officer_name AS officerName,
+        rank as rank,
+        status AS status,
+        email AS email,
+        security_level AS securityLevel,
+        post AS post
+
+        FROM internal_no_pics_user
+        WHERE deleted = 0
+
+        <include refid="fetch_fragment"/>
+        <include refid="oder_fragment"/>
+        <include refid="page_fragment"/>
+    </select>
+
+    <select id="countInternalNoPics" parameterType="SearchNoPicsUserRequest" resultType="Integer">
+        SELECT COUNT(*)
+        FROM internal_no_pics_user
+
+        WHERE deleted = 0
+        <include refid="fetch_fragment"/>
+    </select>
+
+    <select id="isUsernameExists" parameterType="String" resultType="java.lang.Boolean">
+        SELECT EXISTS(
+        SELECT 1
+        FROM internal_no_pics_user
+        WHERE deleted = 0
+        AND officer_ui = #{officerUi}
+        )
+    </select>
 </mapper>

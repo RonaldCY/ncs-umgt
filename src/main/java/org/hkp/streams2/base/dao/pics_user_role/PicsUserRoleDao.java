@@ -30,11 +30,11 @@ public class PicsUserRoleDao extends BaseDao<PicsUserRole> {
         this.sqlSession.insert("%s.batchInsertPicsUserRole".formatted(getNamespace()),map);
     }
 
-    public List<String> findPicsUserRoles(InternalUserInfo picsUserInfo){
+    public List<Long> findPicsUserRoles(InternalUserInfo picsUserInfo){
         return  this.sqlSession.selectList("%s.findPicsUserRoles".formatted(getNamespace()),picsUserInfo);
     }
 
-    public void delPicsUserRoles(List<String> roleIdList,InternalUserInfo userInfo,String deleteBy){
+    public void delPicsUserRoles(List<Long> roleIdList,InternalUserInfo userInfo,String deleteBy){
         Map<String,Object> map= new HashMap<>();
         map.put("roleIdList",roleIdList);
         map.put("userInfo",userInfo);
@@ -50,14 +50,14 @@ public class PicsUserRoleDao extends BaseDao<PicsUserRole> {
         this.sqlSession.update("%s.updatePicsUserRoles".formatted(getNamespace()),map);
     }
 
-    public List<PicsUserRole> getPicsUserRolesByAkPost(List<String> roleIdList,InternalUserInfo userInfo){
+    public List<PicsUserRole> getPicsUserRolesByAkPost(List<Long> roleIdList,InternalUserInfo userInfo){
         Map<String,Object> map= new HashMap<>();
         map.put("roleIdList",roleIdList);
         map.put("userInfo",userInfo);
         return  this.sqlSession.selectList("%s.getPicsUserRolesByAkPost".formatted(getNamespace()),map);
     }
 
-    public void addPicsUserRoles(List<String> roleIdList, InternalUserInfo userInfo,String createBy){
+    public void addPicsUserRoles(List<Long> roleIdList, InternalUserInfo userInfo,String createBy){
         Map<String,Object> map= new HashMap<>();
         map.put("roleIdList",roleIdList);
         map.put("userInfo",userInfo);

@@ -2,12 +2,15 @@ package org.hkp.streams2.base.dao.internal_no_pics_user;
 
 import org.apache.ibatis.session.SqlSession;
 import org.hkp.streams2.base.dao.BaseDao;
+import org.hkp.streams2.base.dto.internal_no_pics_user.search.SearchNoPicsUserRequest;
+import org.hkp.streams2.base.dto.internal_no_pics_user.search.SearchNoPicsUserResponse;
 import org.hkp.streams2.base.dto.internal_pics_user.create.CreateUserProfile;
 import org.hkp.streams2.base.dto.internal_pics_user.search.InternalUserInfo;
 import org.hkp.streams2.base.model.InternalNoPicsUser;
 import org.springframework.stereotype.Component;
 
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
 
 @Component
@@ -21,19 +24,19 @@ public class InternalNoPicsUserDao extends BaseDao<InternalNoPicsUser> {
         return "InternalNoPicsUserNS";
     }
 
-    public void createNoPicsUser(CreateUserProfile request){
-        this.sqlSession.insert("%s.createNoPicsUser".formatted(getNamespace()),request);
+    public List<SearchNoPicsUserResponse> searchInternalNoPics(SearchNoPicsUserRequest request){
+        return this.sqlSession.selectList("%s.searchInternalNoPics".formatted(getNamespace()),request);
     }
 
-    public Integer getNextSeqValue(){
-       return this.sqlSession.selectOne("%s.getNextSeqValue".formatted(getNamespace()));
+    public Integer countInternalNoPics(SearchNoPicsUserRequest request){
+        return this.sqlSession.selectOne("%s.countInternalNoPics".formatted(getNamespace()),request);
     }
 
-    public InternalUserInfo findNoPicsUserById(Long id){
+    public InternalNoPicsUser findNoPicsUserById(Long id){
         return this.sqlSession.selectOne("%s.findNoPicsUserById".formatted(getNamespace()),id);
     }
 
-    public void updNoPicsUserById(InternalUserInfo request){
+    public void updNoPicsUserById(InternalNoPicsUser request){
         this.sqlSession.update("%s.updNoPicsUserById".formatted(getNamespace()),request);
     }
 
@@ -42,5 +45,9 @@ public class InternalNoPicsUserDao extends BaseDao<InternalNoPicsUser> {
         map.put("id",id);
         map.put("deleteBy",deleteBy);
         this.sqlSession.update("%s.delNoPicsUser".formatted(getNamespace()),map);
+    }
+
+    public Boolean checkIsUiExists(String officerUi){
+        return this.sqlSession.selectOne("%s.isUsernameExists".formatted(getNamespace()),officerUi);
     }
 }

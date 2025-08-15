@@ -8,16 +8,10 @@ import java.time.LocalDateTime;
 public class SearchPicsUserRoleDTO {
   
     private Long id;
-  
-    private String location;
-  
-    private String postType;
-  
-    private String designation;
-  
-    private String seqNo;
-  
-    private String roleId;
+
+    private Long internalPicsUserId;
+
+    private Long roleId;
   
     private LocalDateTime createTime;
   

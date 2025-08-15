@@ -4,15 +4,8 @@ import lombok.Data;
 
 @Data
 public class CreatePicsUserRoleRequest {
-    
-    private String location;
-    
-    private String postType;
-    
-    private String designation;
-    
-    private String seqNo;
-    
-    private String roleId;
-    
+
+    private Long internalPicsUserId;
+
+    private Long roleId;
 }
