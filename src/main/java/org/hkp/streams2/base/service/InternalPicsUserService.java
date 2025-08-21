@@ -1,6 +1,7 @@
 package org.hkp.streams2.base.service;
 
 import lombok.val;
+import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -304,7 +305,7 @@ public class InternalPicsUserService {
             throw  new SystemException("Invalid request");
         }
 
-        InternalPicsUser sourcePicsUser = dao.fetchPicsUserByOfficerUi(accId);
+        InternalPicsUser sourcePicsUser = dao.fetchPicsUserByAkPost(accId);
 
         if (ObjectUtils.isEmpty(sourcePicsUser)){
             throw  new SystemException("User is not found in database");
@@ -316,11 +317,11 @@ public class InternalPicsUserService {
 
         dao.updCaseRefByUserId(targetPicsUser);
 
-        return dao.fetchPicsUserByOfficerUi(accId);
+        return dao.fetchPicsUserByAkPost(accId);
     }
 
     public InternalPicsUser loadCaseRefByUserId(String accId){
-        return dao.fetchPicsUserByOfficerUi(accId);
+        return dao.fetchPicsUserByAkPost(accId);
     }
 
     public Map<String, PrivilegeItem> findUserPrivilegesByAkPost(Long akPost){

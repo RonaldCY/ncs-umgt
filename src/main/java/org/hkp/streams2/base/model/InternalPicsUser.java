@@ -4,6 +4,7 @@ import lombok.Data;
 
 @Data
 public class InternalPicsUser extends Entity {
+    private String akPost;
     
     private String officerUi;
     

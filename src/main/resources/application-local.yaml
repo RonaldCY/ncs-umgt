@@ -4,9 +4,9 @@ spring:
   application:
     name: streams2-p2-base-service
   datasource:
-    url: jdbc:mariadb:sequential://localhost:3306/STREAMS202
-    username: root
-    password: pass1234
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD}
     driver-class-name: org.mariadb.jdbc.Driver
     hikari.maximum-pool-size: 50
   mail:

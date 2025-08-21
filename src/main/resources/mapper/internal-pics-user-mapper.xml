@@ -364,15 +364,15 @@
         update_by = #{updateBy},
         update_time = CURRENT_TIMESTAMP(6)
 
-        where officer_ui = #{officerUi}
+        where ak_post = #{akPost}
         and update_time = #{updateTime}
         and deleted = 0
     </update>
 
-    <select id="fetchPicsUserByOfficerUi" parameterType="String" resultType="InternalPicsUser">
+    <select id="fetchPicsUserByAkPost" parameterType="String" resultType="InternalPicsUser">
         select *
         from internal_pics_user
-        where officer_ui = #{officerUi}
+        where ak_post = #{akPost}
         and deleted = 0
     </select>
 
