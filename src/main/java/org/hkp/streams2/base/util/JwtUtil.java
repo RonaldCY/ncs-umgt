@@ -115,11 +115,11 @@ public class JwtUtil implements Serializable {
     }
 
     //generate token for user
-    public static String generateTokenForInternal(String accId, String accUi){
+    public static String generateTokenForInternal(String akPost, String ui){
         logger.info("xxxxxxxxxxxxxxx generate token");
         Map<String, Object> claims = new HashMap<>();
-        claims.put("accUi", accUi);
-        return Jwts.builder().setClaims(claims).setSubject(accId).setIssuedAt(new Date(System.currentTimeMillis()))
+        claims.put("ui", ui);
+        return Jwts.builder().setClaims(claims).setSubject(akPost).setIssuedAt(new Date(System.currentTimeMillis()))
                 .setExpiration(new Date(System.currentTimeMillis() + JWT_TOKEN_VALIDITY * 1000))
                 .signWith(SignatureAlgorithm.HS512, secret).compact();
     }

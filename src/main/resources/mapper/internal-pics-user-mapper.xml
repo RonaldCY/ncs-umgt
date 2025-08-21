@@ -376,4 +376,12 @@
         and deleted = 0
     </select>
 
+    <select id="findActiveUserByAPost" resultType="InternalPicsUser">
+        select ipu.*
+        from internal_pics_user ipu
+        where ipu.deleted = 0
+        and ipu.status = 'A'
+        and ipu.ak_post = #{akPost}
+    </select>
+
 </mapper>
