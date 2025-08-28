@@ -30,6 +30,12 @@ jwt.secret: ENC(hQDTywWszNZqEOj9pe4+nXb3MspiXMSrDun7MEB+aa+xNKxwfEhRQ2YIDQnSDYUI
 otp.secret: ENC(RYdh5IHxOnf5Y40TJ9s+W1htEnaK6tXRfsnWCDcRNPQ6E9UQfEHu6zEc4IyDSAM+x6DDV90FqWBVh1rXe2mZuxrIkCb1t8OjfppCJZQUsajOtel9f3JQdLy9mttWnOeRklk0MxwVsuUOM7PATmibmQ==)
 dp.secret: ENC(fscZ7rqHOLoBcRtjHEPNQKrGxnUhyQXYPLB011Zt4gRaDftRsO9tPKctVsoxlCkYSqKbf0KgMhAhTiQQ6k0mb+rGfmGvg2lJM1q1bJ1iQYOaKRoucv80zLw6RkAUva9MZ3rQ6XrHqflrb1uavQ023Q==)
 
+# ldap config
+ldap.connect: false
+ldap.url:
+ldap.username:
+ldap.password: ENC(y+a9UHr+I4O2YjOnxNb4JZ0AqSp+Eo3scLk0mop+XaN/HDBIQ0opBhZVRG2pg4go)
+ldap.useSSL: false
 
 # logback config
 logging.config: classpath:logback-local.xml
