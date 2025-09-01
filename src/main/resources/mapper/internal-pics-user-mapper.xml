@@ -276,6 +276,27 @@
         and deleted = 0
     </update>
 
+
+    <update id="updCaseRefByUserId" parameterType="InternalPicsUser">
+        update internal_pics_user
+        set
+
+        case_reference = #{caseReference},
+        update_by = #{updateBy},
+        update_time = CURRENT_TIMESTAMP(6)
+
+        where ak_post = #{akPost}
+        and update_time = #{updateTime}
+        and deleted = 0
+    </update>
+
+    <select id="fetchPicsUserByAkPost" parameterType="String" resultType="InternalPicsUser">
+        select *
+        from internal_pics_user
+        where ak_post = #{akPost}
+        and deleted = 0
+    </select>
+
     <select id="findActiveUserByAPost" resultType="InternalPicsUser">
         select ipu.*
         from internal_pics_user ipu

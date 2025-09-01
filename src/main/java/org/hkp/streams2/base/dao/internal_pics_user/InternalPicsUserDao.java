@@ -55,6 +55,14 @@ public class InternalPicsUserDao extends BaseDao<InternalPicsUser> {
         this.sqlSession.update("%s.delPicsUserById".formatted(getNamespace()),map);
     }
 
+    public void updCaseRefByUserId(InternalPicsUser request){
+        this.sqlSession.update("%s.updCaseRefByUserId".formatted(getNamespace()),request);
+    }
+
+    public InternalPicsUser fetchPicsUserByAkPost(String akPost){
+        return this.sqlSession.selectOne("%s.fetchPicsUserByAkPost".formatted(getNamespace()),akPost);
+    }
+
     public InternalPicsUser findActiveUserByAPost(Long akPost){
        return this.sqlSession.selectOne("%s.findActiveUserByAPost".formatted(getNamespace()), akPost);
     }

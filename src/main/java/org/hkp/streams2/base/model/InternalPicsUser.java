@@ -8,7 +8,9 @@ public class InternalPicsUser extends Entity {
     private String akPost;
 
     private String status;
-    
+
+    private String caseReference;
+
     private Integer securityLevel;
     
 }
