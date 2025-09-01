@@ -6,6 +6,7 @@ import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
 import org.hkp.streams2.base.model.UserGroup;
 import org.hkp.streams2.base.util.UserPasswordEncoder;
+import org.springframework.web.multipart.MultipartFile;
 
 import java.time.LocalDateTime;
 import java.util.List;
@@ -19,7 +20,7 @@ public class CreateCorporateUserRequest {
 
     private String staffName;
     private String email;
-
+    private String fax;
     private String userId;
     private String password;
     private String phoneNumber;
@@ -46,6 +47,10 @@ public class CreateCorporateUserRequest {
     private Boolean createByInternal;
     private Boolean updateByInternal;
     private Boolean deletedByInternal;
+
+    private String fileName;
+
+    private String userCertS3Path;
 
     public void encodePasswordAndSetChangeFlag() {
         UserPasswordEncoder passwordEncoder = new UserPasswordEncoder();

@@ -14,5 +14,7 @@ public class Role extends Entity {
     
     private String status;
 
+    private String staffInd;
+
     private String roleType;
 }

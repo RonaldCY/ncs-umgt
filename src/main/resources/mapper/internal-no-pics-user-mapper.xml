@@ -6,20 +6,20 @@
 <mapper namespace="InternalNoPicsUserNS">
 
     <sql id="selectFields">
-        id, officer_ui, officer_name, rank,status, email, security_level, post,
+        id, officer_ui, officer_name,status, email, security_level, post,
         create_time, create_by, update_time, update_by, deleted, 
         delete_time, delete_by 
     </sql>
 
     <sql id="insertFields">
-        officer_ui, officer_name, rank,status, email, security_level, post,
+        officer_ui, officer_name,status, email, security_level, post,
         create_time, create_by, update_time, update_by, deleted, delete_time, delete_by
     </sql>
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id" parameterType="InternalNoPicsUser" flushCache="true">
         insert into internal_no_pics_user(<include refid="insertFields"></include>)
         values(
-        #{officerUi}, #{officerName}, #{rank}, #{status}, #{email}, #{securityLevel}, #{post},
+        #{officerUi}, #{officerName}, #{status}, #{email}, #{securityLevel}, #{post},
         CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy})
     </insert>
 
@@ -28,7 +28,6 @@
         set 
             officer_ui = #{officerUi},
             officer_name = #{officerName},
-            rank = #{rank},
             status = #{status},
             email = #{email},
             security_level = #{securityLevel},
@@ -57,9 +56,6 @@
         </if>
         <if test="officerName != null">
             and officer_name = #{officerName}
-        </if>
-        <if test="rank != null">
-            and rank = #{rank}
         </if>
         <if test="status != null">
             and status = #{status}
@@ -136,7 +132,7 @@
         values
         <foreach collection="modelList" item="model" separator=",">
         (
-                #{model.officerUi}, #{model.officerName}, #{model.rank}, #{model.status}, #{model.email}, #{model.securityLevel}, #{model.post},
+                #{model.officerUi}, #{model.officerName},#{model.status}, #{model.email}, #{model.securityLevel}, #{model.post},
                 CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy}
         )
         </foreach>
@@ -147,7 +143,7 @@
     </select>
 
     <sql id="findFields">
-        id, officer_ui, officer_name,rank,status, security_level,post,
+        id, officer_ui, officer_name,status, security_level,post,
         update_time
     </sql>
 
@@ -164,7 +160,6 @@
         set
 <!--        officer_ui = #{officerUi},-->
         officer_name = #{officerName},
-        rank = #{rank},
         status = #{status},
         security_level = #{securityLevel},
         email = #{email},
@@ -213,10 +208,6 @@
             and officer_name LIKE CONCAT('%', #{officerName}, '%')
         </if>
 
-        <if test="rank != null and rank != ''">
-            and rank = #{rank}
-        </if>
-
         <if test="status != null and status != ''">
             and status = #{status}
         </if>
@@ -239,7 +230,6 @@
         id AS id,
         officer_ui as officerUi,
         officer_name AS officerName,
-        rank as rank,
         status AS status,
         email AS email,
         security_level AS securityLevel,

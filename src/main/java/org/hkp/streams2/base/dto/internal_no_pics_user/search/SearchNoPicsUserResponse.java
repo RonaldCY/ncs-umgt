@@ -14,8 +14,6 @@ public class SearchNoPicsUserResponse {
 
     private String officerName;
 
-    private String rank;
-
     private String status;
 
     private String email;

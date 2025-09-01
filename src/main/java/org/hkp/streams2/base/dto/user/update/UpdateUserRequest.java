@@ -10,12 +10,16 @@ public class UpdateUserRequest {
         private Long id;
     
         private String institutionId;
-    
-        
-    
+
         private String staffName;
     
         private String email;
+
+        private String fax;
+
+        private String fileName;
+
+        private String userCertS3Path;
     
         private String password;
     

@@ -9,8 +9,6 @@ public class SearchNoPicsUserRequest {
 
     private String officerName;
 
-    private String rank;
-
     private String status;
 
     private String email;

@@ -1,6 +1,7 @@
 package org.hkp.streams2.base.controller;
 
 import lombok.val;
+import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
@@ -14,17 +15,20 @@ import org.hkp.streams2.base.dto.user.delete.DeleteUserRequest;
 import org.hkp.streams2.base.dto.user.search.ConfigTableResponse;
 import org.hkp.streams2.base.dto.user.search.SearchUserListRequest;
 import org.hkp.streams2.base.dto.user.search.SearchUsersRequest;
-import org.hkp.streams2.base.dto.user.search.UserCountsRequest;
 import org.hkp.streams2.base.dto.user.update.UpdateUserRequest;
 import org.hkp.streams2.base.exception.SystemException;
-import org.hkp.streams2.base.model.User;
 import org.hkp.streams2.base.response.ResponseWrapper;
 import org.hkp.streams2.base.response.SystemResponseHelper;
 import org.hkp.streams2.base.service.RoleService;
 import org.hkp.streams2.base.service.UserService;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import java.io.IOException;
+import java.io.InputStream;
 
 @RestController
 public class UserController {
@@ -86,38 +90,47 @@ public class UserController {
         return SystemResponseHelper.ok("Search External User Select Role List successfully", result);
     }
 
-    @PostMapping("/api/v1/external-svc/user/create-external-user")
-    public ResponseEntity<ResponseWrapper> createExternalUser(@RequestBody CreateCorporateUserRequest request,
-                                                      @RequestHeader(value="accUi") String accUi,
+    @PostMapping(value = "/api/v1/external-svc/user/create-external-user",
+            consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ResponseWrapper> createExternalUser(@RequestPart("request") CreateCorporateUserRequest request,
+                                                               @RequestPart(value = "file", required = false) MultipartFile file,
+                                                               @RequestHeader(value="accUi") String accUi,
                                                       @RequestHeader(value="accId") String accId,
                                                       @RequestHeader(value="accName") String accName) throws SystemException {
         //校驗驗證 返回錯誤消息
         if(ObjectUtils.isEmpty(request)) throw new SystemException("no user", null);
 
+        if (file != null && !userService.isCerFile(file)) {
+            throw new SystemException("Invalid file type", "Only .cer files are allowed");
+        }
+
         val validate = userService.validate(request, true, "Create");
         if(ObjectUtils.isNotEmpty(validate)) throw new SystemException("Invalid", validate);
 
-        val result = userService.createCorporateUser(request, accId);
+        val result = userService.createCorporateUser(request,file, accId);
         return SystemResponseHelper.ok("Create User successfully", result);
     }
 
-    @PostMapping("/api/v1/external-svc/user/update-external-user")
-    public ResponseEntity<ResponseWrapper> updateExternalUser(@RequestBody CreateCorporateUserRequest request,
+    @PostMapping(value = "/api/v1/external-svc/user/update-external-user",
+            consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseEntity<ResponseWrapper> updateExternalUser(@RequestPart("request") CreateCorporateUserRequest request,
+                                                              @RequestPart(value = "file", required = false) MultipartFile file,
                                                               @RequestHeader(value="accUi") String accUi,
                                                               @RequestHeader(value="accId") String accId,
                                                               @RequestHeader(value="accName") String accName) throws SystemException {
         //校驗驗證 返回錯誤消息
         if(ObjectUtils.isEmpty(request)) throw new SystemException("no user", null);
 
-//        User editedUser = dao.findUserByIdIgnoreCheckingDisableAndDelete(request.getId());
-//        if (editedUser != null && !request.getCorpId().equals(editedUser.getCorpId())) throw new SystemException("You do not have the right to update this user.", null);
+        if (file != null && !userService.isCerFile(file)) {
+            throw new SystemException("Invalid file type", "Only .cer files are allowed");
+        }
 
         boolean needUpdatePassword = request.getPassword() != null && !request.getPassword().trim().isEmpty();
         val validate = userService.validate(request, needUpdatePassword, "Update");
 
         if(ObjectUtils.isNotEmpty(validate)) throw new SystemException("Invalid", validate);
 
-        val result = userService.updateCorporateUser(request, accId);
+        val result = userService.updateCorporateUser(request,file, accId);
         return SystemResponseHelper.ok("Update User successfully", result);
     }
 

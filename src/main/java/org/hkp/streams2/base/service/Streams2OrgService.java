@@ -1,14 +1,18 @@
 package org.hkp.streams2.base.service;
 
+import lombok.SneakyThrows;
 import lombok.val;
+import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.hkp.streams2.base.dto.LabelValueBean;
+import org.hkp.streams2.base.dto.SearchResponse;
 import org.hkp.streams2.base.dto.streams2_org.create.CreateStreams2OrgRequest;
 import org.hkp.streams2.base.dto.streams2_org.create.CreateStreams2OrgResponse;
 import org.hkp.streams2.base.dto.streams2_org.create.mapper.CreateStreams2OrgMapper;
 import org.hkp.streams2.base.dto.streams2_org.search.SearchStreams2OrgRequest;
 import org.hkp.streams2.base.dto.streams2_org.search.SearchStreams2OrgResponse;
+import org.hkp.streams2.base.dto.streams2_org.search.SearchStreamsOrgRequest;
 import org.hkp.streams2.base.dto.streams2_org.search.mapper.SearchStreams2OrgMapper;
 import org.hkp.streams2.base.dto.streams2_org.update.UpdateStreams2OrgRequest;
 import org.hkp.streams2.base.dto.streams2_org.update.UpdateStreams2OrgResponse;
@@ -36,6 +40,22 @@ public class Streams2OrgService {
     @Autowired
     private Streams2OrgDao dao;
 
+    public SearchResponse<Streams2Org> searchStreamsOrg(SearchStreamsOrgRequest request){
+        logger.info("search streams org");
+
+        val result = dao.searchStreamsOrg(request);
+        val count = dao.countSearchStreamsOrg(request);
+
+        logger.info("Done search streams org");
+        return new SearchResponse<>(result, count);
+    }
+
+    public Streams2Org loadStreamsOrgDetail(Long id){
+        logger.info("create streams2 Org detail");
+
+        return dao.findById(id);
+    }
+
     public SearchStreams2OrgResponse searchQuery(SearchStreams2OrgRequest request){
         logger.info("search streams2Org");
 
@@ -48,8 +68,13 @@ public class Streams2OrgService {
         return new SearchStreams2OrgResponse(dtoList, count);
     }
 
-    public CreateStreams2OrgResponse createStreams2Org(CreateStreams2OrgRequest request, String userId){
+    public CreateStreams2OrgResponse createStreams2Org(CreateStreams2OrgRequest request, String userId) throws SystemException {
         logger.info("create streams2Org");
+
+        if(StringUtils.isNotBlank(request.getName()) && StringUtils.isNotBlank(request.getIndustryCategory())){
+            boolean organisation = dao.checkDuplicateUserOrganisation(null,request.getName(), request.getIndustryCategory());
+            if(organisation) throw new SystemException("Industrial Category and Organisation name already exist",null);
+        }
 
         Streams2Org streams2Org = CreateStreams2OrgMapper.INSTANCE.dtoToModel(request);
         dao.insert(streams2Org, userId);
@@ -62,6 +87,11 @@ public class Streams2OrgService {
 
     public UpdateStreams2OrgResponse updateStreams2Org(UpdateStreams2OrgRequest request, String userId) throws SystemException{
         logger.info("update streams2Org");
+
+        if(StringUtils.isNotBlank(request.getName()) && StringUtils.isNotBlank(request.getIndustryCategory())){
+            boolean organisation = dao.checkDuplicateUserOrganisation(request.getId(), request.getName(), request.getIndustryCategory());
+            if(organisation) throw new SystemException("Industrial Category and Organisation name already exist",null);
+        }
 
         Streams2Org streams2Org = UpdateStreams2OrgMapper.INSTANCE.dtoToModel(request);
         dao.update(streams2Org, userId);

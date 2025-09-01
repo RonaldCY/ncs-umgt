@@ -14,6 +14,8 @@ public class SearchUserListRequest {
 
     private String email;
 
+    private String fax;
+
     private String institutionId;
 
     private String orderBy;
