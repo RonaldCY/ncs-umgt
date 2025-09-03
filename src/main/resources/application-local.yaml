@@ -55,10 +55,10 @@ deploy.environment: LOCAL
 jasypt.encryptor.password: 13019c8d8a6a8dbb7c7ec391390045b4b1c451be3e42af6eff47b624e10206b0
 
 s3:
-  endPoint: ${S3_ENDPOINT}
-  bucketName: ${S3_BUCKET_NAME}
-  accessKey: ${S3_ACCESS_KEY}
-  secretKey: ${S3_SECRET_KEY}
-  protocol: ${S3_PROTOCOL}
-  bucketNameForHousekeep: ${S3_BUCKET_NAME_HOUSEKEEP}
-  endpointForHousekeep: ${S3_ENDPOINT_HOUSEKEEP}
+  endPoint: http://localhost:9001
+  bucketName: streams2
+  accessKey: minioadmin
+  secretKey: minioadmin
+  protocol: http
+  bucketNameForHousekeep: streams2
+  endpointForHousekeep: http://localhost:9001
