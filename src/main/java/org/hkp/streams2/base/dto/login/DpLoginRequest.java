@@ -5,4 +5,5 @@ import lombok.Data;
 @Data
 public class DpLoginRequest {
     private String akPost;
+    private String caseRef;
 }

@@ -1,9 +1,11 @@
 package org.hkp.streams2.base.service;
 
+import org.hkp.streams2.base.dao.internal_no_pics_user.InternalNoPicsUserDao;
 import org.hkp.streams2.base.dao.pics_fda_posting.InternalUserDao;
 import org.hkp.streams2.base.dto.internal_pics_user.InternalUserPrivilege;
 import org.hkp.streams2.base.dao.pics_fda_posting.PicsFdaPostingDao;
 import org.hkp.streams2.base.dto.internal_pics_user.PrivilegeItem;
+import org.hkp.streams2.base.model.InternalNoPicsUser;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,6 +24,9 @@ public class InternalUserService {
     @Autowired
     private InternalUserDao internalUserDao;
 
+    @Autowired
+    private InternalNoPicsUserDao internalNoPicsUserDao;
+
     public Map<String, PrivilegeItem> findUserPrivilegesByAkPost(Long akPost){
         Map<String, PrivilegeItem> privilegesMap = new HashMap<>();
 
@@ -37,6 +42,10 @@ public class InternalUserService {
             privilegesMap.put(privilege.getFunctionCode(), privilegeItem);
         }
         return privilegesMap;
+    }
+
+    public InternalNoPicsUser getInternalNoPicsUserByUi(String ui){
+        return internalNoPicsUserDao.findByUi(ui);
     }
 
 }

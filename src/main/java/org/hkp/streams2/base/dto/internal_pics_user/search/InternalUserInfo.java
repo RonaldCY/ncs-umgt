@@ -13,7 +13,7 @@ import java.util.Map;
 @Data
 public class InternalUserInfo {
 
-    private Long akPost;
+    private Long accId;
 
     private String postingDesc;
 
@@ -21,6 +21,7 @@ public class InternalUserInfo {
 
     private Map<String, PrivilegeItem> privilegeMap;
 
-    private String ui;
+    private String accUi;
 
+    private String loginType;
 }

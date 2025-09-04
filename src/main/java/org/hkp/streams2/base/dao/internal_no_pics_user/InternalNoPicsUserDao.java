@@ -43,4 +43,8 @@ public class InternalNoPicsUserDao extends BaseDao<InternalNoPicsUser> {
         map.put("deleteBy",deleteBy);
         this.sqlSession.update("%s.delNoPicsUser".formatted(getNamespace()),map);
     }
+
+    public InternalNoPicsUser findByUi(String ui){
+        return sqlSession.selectOne("%s.findByUi".formatted(getNamespace()), ui);
+    }
 }

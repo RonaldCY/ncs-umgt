@@ -312,4 +312,13 @@
         and disabled = 0
         and deleted = 0
     </select>
+
+    <select id="findActiveUserByEmail" resultType="User">
+        select
+        <include refid="selectFields"></include>
+        from user U
+        where email = #{email}
+        and disabled = 0
+        and deleted = 0
+    </select>
 </mapper>

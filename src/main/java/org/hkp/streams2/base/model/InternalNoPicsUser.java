@@ -32,5 +32,7 @@ public class InternalNoPicsUser extends Entity {
     private String email;
     
     private Integer securityLevel;
+
+    private String post;
     
 }

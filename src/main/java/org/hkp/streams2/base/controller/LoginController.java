@@ -1,6 +1,5 @@
 package org.hkp.streams2.base.controller;
 
-import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.SignatureException;
 import jakarta.servlet.http.HttpServletRequest;
@@ -9,10 +8,13 @@ import lombok.val;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.hkp.streams2.base.dao.pics_fda_posting.PostingWrapper;
 import org.hkp.streams2.base.dto.internal_pics_user.PrivilegeItem;
 import org.hkp.streams2.base.dto.internal_pics_user.search.InternalUserInfo;
 import org.hkp.streams2.base.dto.login.DpLoginRequest;
 import org.hkp.streams2.base.dto.login.GenerateDPTokenRequest;
+import org.hkp.streams2.base.dto.login.NonPicsLoginRequest;
+import org.hkp.streams2.base.model.InternalNoPicsUser;
 import org.hkp.streams2.base.response.ResponseWrapper;
 import org.hkp.streams2.base.response.SystemResponseHelper;
 import org.hkp.streams2.base.service.InternalPicsUserService;
@@ -20,6 +22,7 @@ import org.hkp.streams2.base.service.InternalUserService;
 import org.hkp.streams2.base.service.PicsFdaPostHistoryService;
 import org.hkp.streams2.base.service.PicsFdaPostingService;
 import org.hkp.streams2.base.util.JwtUtil;
+import org.infinispan.client.hotrod.RemoteCacheManager;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
@@ -30,6 +33,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.util.Date;
 import java.util.Map;
+import java.util.concurrent.TimeUnit;
 
 @RestController
 public class LoginController {
@@ -51,6 +55,7 @@ public class LoginController {
     @Autowired
     private InternalUserService internalUserService;
 
+
     @GetMapping(value = "/api/v1/internal/authorization/postings")
     public ResponseEntity<ResponseWrapper> getPostingsByDpToken(
             @CookieValue("dp_token") String dpToken,
@@ -66,7 +71,12 @@ public class LoginController {
 
         val postingList = picsPostHistoryService.findActivePostingByUi(ui);
 
+        InternalNoPicsUser internalUser = null;
         if(CollectionUtils.isEmpty(postingList)){
+            internalUser = internalUserService.getInternalNoPicsUserByUi(ui);
+        }
+
+        if(CollectionUtils.isEmpty(postingList) && internalUser == null){
             return ResponseEntity.status(530).body(new ResponseWrapper( "Invalid login"));
         }
 
@@ -77,7 +87,11 @@ public class LoginController {
         auditLogMapper.insertAuditLog(new AuditLog(now, "", ui,
                 Constant.AUDIT_TYPE_DESCRIPTION_ADM, Constant.AUDIT_ACTION_DESCRIPTION_GET_POSTING_LIST, "", logDetails));*/
 
-        return SystemResponseHelper.ok("Get Active Posting Successfully", postingList);
+        if(!CollectionUtils.isEmpty(postingList)){
+            return SystemResponseHelper.ok("Get Active Posting Successfully", new PostingWrapper("PICS", postingList, null));
+        }else{
+            return SystemResponseHelper.ok("Get Active Posting Successfully", new PostingWrapper("NONPICS", null, internalUser));
+        }
     }
 
     @PostMapping("/api/v1/internal/authorization/dpToken/generate")
@@ -91,7 +105,12 @@ public class LoginController {
 
         val postingList = picsPostHistoryService.findActivePostingByUi(request.getUi());
 
+        InternalNoPicsUser internalUser = null;
         if(CollectionUtils.isEmpty(postingList)){
+            internalUser = internalUserService.getInternalNoPicsUserByUi(request.getUi());
+        }
+
+        if(CollectionUtils.isEmpty(postingList) && internalUser == null){
             return ResponseEntity.status(530).body(new ResponseWrapper("Invalid Login"));
         }
 
@@ -120,7 +139,12 @@ public class LoginController {
 
         val postingList = picsPostHistoryService.findActivePostingByUi(request.getUi());
 
+        InternalNoPicsUser internalUser = null;
         if(CollectionUtils.isEmpty(postingList)){
+            internalUser = internalUserService.getInternalNoPicsUserByUi(request.getUi());
+        }
+
+        if(CollectionUtils.isEmpty(postingList) && internalUser == null){
             return ResponseEntity.status(530).body(new ResponseWrapper("Invalid Login"));
         }
 
@@ -145,6 +169,18 @@ public class LoginController {
         return SystemResponseHelper.ok("Generate Token Success", null);
     }
 
+    @Autowired
+    private RemoteCacheManager remoteCacheManager;
+
+    @GetMapping(path="/test")
+    public String test(){
+        val cache = remoteCacheManager.getCache("test");
+
+        cache.put("abc", "abc" );
+        cache.put("eee", "fff", 5, TimeUnit.MINUTES);
+        return "test";
+    }
+
     @PostMapping(path="/api/v1/internal/authorization/user-info")
     public ResponseEntity<ResponseWrapper> getInternalUserInfo(HttpServletRequest request, @CookieValue(name = "access_token") String accessToken){
 
@@ -165,13 +201,15 @@ public class LoginController {
         // JWT Token is in the form "Bearer token". Remove Bearer word and get
         // only the Token
 
-        String akPost = null;
+        String accId = null;
         String ui = null;
+        String loginType = null;
+
         try {
-            akPost = JwtUtil.getUsernameFromToken(accessToken);
+            accId = JwtUtil.getUsernameFromToken(accessToken);
             val claims = JwtUtil.getAllClaimsFromToken(accessToken);
             ui = claims.get("ui").toString();
-
+            loginType = claims.get("loginType").toString();
         } catch (IllegalArgumentException e) {
             System.out.println("Unable to get JWT Token");
         } catch (ExpiredJwtException e) {
@@ -182,17 +220,35 @@ public class LoginController {
 
         logger.info("after get tokenxxxxxxxxxxxxxxxxxxxxx");
 
-        val internalPicsUser = internalPicsUserService.findActiveUserByAPost(Long.valueOf(akPost));
-        val posting = picsFdaPostingService.getPostingByAkPost(Long.valueOf(akPost));
+        val internalPicsUser = internalPicsUserService.findActiveUserByAkPost(Long.valueOf(accId));
 
-        Map<String, PrivilegeItem> privilegeMap = internalUserService.findUserPrivilegesByAkPost(Long.valueOf(akPost));
+        InternalNoPicsUser internalNoPicsUser = null;
+
+        if(internalPicsUser == null){
+            internalNoPicsUser = internalUserService.getInternalNoPicsUserByUi(ui);
+        }
+
+        val posting = picsFdaPostingService.getPostingByAkPost(Long.valueOf(accId));
+
+        Map<String, PrivilegeItem> privilegeMap = internalUserService.findUserPrivilegesByAkPost(Long.valueOf(accId));
 
         val userInfo = new InternalUserInfo();
-        userInfo.setSecurityLevel(internalPicsUser.getSecurityLevel());
-        userInfo.setPostingDesc(posting.getPostingDesc());
+        if(internalPicsUser != null){
+            userInfo.setSecurityLevel(internalPicsUser.getSecurityLevel());
+        }else {
+            userInfo.setSecurityLevel(internalNoPicsUser.getSecurityLevel());
+        }
+
+        if(posting != null){
+            userInfo.setPostingDesc(posting.getPostingDesc());
+        }else{
+            userInfo.setPostingDesc(internalNoPicsUser.getPost());
+        }
+
         userInfo.setPrivilegeMap(privilegeMap);
-        userInfo.setAkPost(Long.valueOf(akPost));
-        userInfo.setUi(ui);
+        userInfo.setAccId(Long.valueOf(accId));
+        userInfo.setAccUi(ui);
+        userInfo.setLoginType(loginType);
         //Map<String, PrivilegeItem> privilegesMap = userService.getUserPrivilegesForInternal(Integer.parseInt(akPost));
         //userInfo.privilegesMap = privilegesMap;
 
@@ -201,6 +257,58 @@ public class LoginController {
         return SystemResponseHelper.ok("Get User Info Succeeded", userInfo);
     }
 
+    @PostMapping(value = "/api/v1/internal/authorization/non-pics-login")
+    public ResponseEntity<Object> loginForNonPics(
+            @CookieValue("dp_token") String dpToken,
+            @RequestBody NonPicsLoginRequest request,
+            HttpServletResponse response) throws Exception {
+
+        Long internalNoPicsUserId = request.getInternalNoPicsUserId();
+
+        logger.info("----Non PICS login begins---- akPost: %s".formatted(String.valueOf(internalNoPicsUserId)));
+
+        var ui = JwtUtil.getUsernameFromDpToken(dpToken);
+        if(StringUtils.isBlank(ui)){
+            return ResponseEntity.status(401).body(new ResponseWrapper("Unauthorized"));
+        }
+
+        val internalNoPicsUser = internalUserService.getInternalNoPicsUserByUi(ui);
+
+        if(internalNoPicsUser.getId() != internalNoPicsUserId){
+            return ResponseEntity.status(401).body(new ResponseWrapper("Unauthorized"));
+        }
+
+        val token = JwtUtil.generateTokenForInternal(String.valueOf(internalNoPicsUserId), ui, "N");
+
+        val cookie =
+                ResponseCookie.from("access_token", token).maxAge(12 * 3600)
+                        .path("/")
+                        .httpOnly(true)
+                        .sameSite("lax")
+                        .secure(cookieSecure)
+                        .build();
+
+        val deleteCookie =
+                ResponseCookie.from("dp_token", null)
+                        .path("/")
+                        .maxAge(0)
+                        .httpOnly(true)
+                        .sameSite("lax")
+                        .secure(cookieSecure)
+                        .build();
+
+        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+        response.addHeader(HttpHeaders.SET_COOKIE, deleteCookie.toString());
+
+        Date now = new Date();
+        StringBuffer sb = new StringBuffer();
+        sb.append("Success");
+        String logDetails = sb.toString();
+//        auditLogMapper.insertAuditLog(new AuditLog(now, request.getAkPost(), ui,
+//                Constant.AUDIT_TYPE_DESCRIPTION_ADM, Constant.AUDIT_ACTION_DESCRIPTION_LOGIN, "", logDetails));
+
+        return ResponseEntity.ok("Login success");
+    }
 
 
     @PostMapping(value = "/api/v1/internal/authorization/dp-login")
@@ -224,7 +332,7 @@ public class LoginController {
             return ResponseEntity.status(530).body(new ResponseWrapper("Invalid Login"));
         }
 
-        val token = JwtUtil.generateTokenForInternal(akPost, ui);
+        val token = JwtUtil.generateTokenForInternal(akPost, ui, "P");
 
         val cookie =
                 ResponseCookie.from("access_token", token).maxAge(12 * 3600)

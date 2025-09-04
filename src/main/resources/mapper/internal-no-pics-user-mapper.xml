@@ -8,7 +8,7 @@
     <sql id="selectFields">
         id, officer_ui, officer_name, location, post_type, 
         designation, seq_no, rank, user_type, family_name, 
-        given_name, middle_name, status, email, security_level, 
+        given_name, middle_name, status, email, security_level, post,
         create_time, create_by, update_time, update_by, deleted, 
         delete_time, delete_by 
     </sql>
@@ -16,7 +16,7 @@
     <sql id="insertFields">
         officer_ui, officer_name, location, post_type, designation,
         seq_no, rank, user_type, family_name, given_name,
-        middle_name, status, email, security_level,
+        middle_name, status, email, security_level, post,
         create_time, create_by, update_time, update_by, deleted, delete_time, delete_by
     </sql>
 
@@ -25,7 +25,7 @@
         values(
         #{officerUi}, #{officerName}, #{location}, #{postType}, #{designation},
         #{seqNo}, #{rank}, #{userType}, #{familyName}, #{givenName},
-        #{middleName}, #{status}, #{email}, #{securityLevel},
+        #{middleName}, #{status}, #{email}, #{securityLevel}, #{post},
         CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy})
     </insert>
 
@@ -46,6 +46,7 @@
             status = #{status},
             email = #{email},
             security_level = #{securityLevel},
+            post = #{post},
 
             update_by = #{updateBy},
             update_time = CURRENT_TIMESTAMP(6)
@@ -248,5 +249,11 @@
         where id = #{id}
         and deleted = 0
     </update>
+
+    <select id="findByUi" resultType="InternalNoPicsUser">
+        select * from internal_no_pics_user inpu
+        where inpu.deleted = 0
+        and inpu.officer_ui = #{ui}
+    </select>
 
 </mapper>

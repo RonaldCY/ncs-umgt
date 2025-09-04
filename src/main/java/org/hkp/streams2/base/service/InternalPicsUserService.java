@@ -314,7 +314,7 @@ public class InternalPicsUserService {
         return privilegesMap;
     }
 
-    public InternalPicsUser findActiveUserByAPost(Long akPost){
+    public InternalPicsUser findActiveUserByAkPost(Long akPost){
         return dao.findActiveUserByAPost(akPost);
     }
 

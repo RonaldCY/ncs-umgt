@@ -53,4 +53,8 @@ public class UserDao extends BaseDao<User> {
             throw new SystemException("Data has been changed before you update, please refresh and try again", result);
         }
     }
+
+    public User findActiveUserByEmail(String email){
+        return sqlSession.selectOne("%s.findActiveUserByEmail".formatted(getNamespace()), email);
+    }
 }

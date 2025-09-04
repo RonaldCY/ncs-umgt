@@ -731,4 +731,8 @@ public class UserService {
         return matcher.matches();
     }
 
+    public User findActiveUserByEmail(String email){
+        return dao.findActiveUserByEmail(email);
+    }
+
 }
