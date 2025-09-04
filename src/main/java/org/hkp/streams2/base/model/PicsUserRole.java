@@ -5,14 +5,8 @@ import lombok.Data;
 @Data
 public class PicsUserRole extends Entity {
     
-    private String location;
+    private Long internalPicsUserId;
     
-    private String postType;
-    
-    private String designation;
-    
-    private String seqNo;
-    
-    private String roleId;
+    private Long roleId;
     
 }

@@ -33,13 +33,16 @@ import org.hkp.streams2.base.dto.user.update.mapper.UpdateUserMapper;
 import org.hkp.streams2.base.exception.SystemException;
 import org.hkp.streams2.base.ldap.LDAPAuthentication;
 import org.hkp.streams2.base.model.*;
+import org.hkp.streams2.base.s3.S3Util;
 import org.hkp.streams2.base.util.UserPasswordEncoder;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.multipart.MultipartFile;
 
+import java.io.IOException;
 import java.time.LocalDateTime;
 import java.util.*;
 import java.util.regex.Matcher;
@@ -51,6 +54,10 @@ import java.util.stream.Collectors;
 public class UserService {
 
     private final Logger logger = LogManager.getLogger(UserService.class);
+
+    private static final String USER_S3_FOLDER = "External-User";
+
+    public static final String Xdeliminator = "/";
 
     @Value("${ldap.connect}")
     private boolean ldapConnect;
@@ -78,6 +85,9 @@ public class UserService {
 
     @Autowired
     LDAPAuthentication authentication;
+
+    @Autowired
+    private S3Util s3Util;
 
     public SearchResponse<User> searchUserList(SearchUserListRequest request) {
         logger.info("search user List");
@@ -133,6 +143,14 @@ public class UserService {
 
         logger.info("Done delete user");
         return DeleteUserMapper.INSTANCE.modelToResponse(user);
+    }
+
+    public boolean isCerFile(MultipartFile file) {
+        String fileName = file.getOriginalFilename();
+        if (fileName == null) {
+            return false;
+        }
+        return fileName.toLowerCase().endsWith(".cer");
     }
 
     public Map<String, List<String>> validate(CreateCorporateUserRequest corporateUserResponse, boolean needUpdatePassword, String action) {
@@ -250,7 +268,7 @@ public class UserService {
 //        }
 //    }
 
-    public User updateCorporateUser(CreateCorporateUserRequest corporateUserResponse, String userId) throws SystemException {
+    public User updateCorporateUser(CreateCorporateUserRequest corporateUserResponse,MultipartFile file, String userId) throws SystemException {
         User editedUser = dao.findUserByIdIgnoreCheckingDisableAndDelete(corporateUserResponse.getId());
 //        User loginUser = userMapper.findUserByIdIgnoreCheckingDisableAndDelete(Integer.parseInt(userId));
 
@@ -264,6 +282,11 @@ public class UserService {
         } else {
             corporateUserResponse.setPassword(null);//dont need reset password
         }
+        saveCerFileField(corporateUserResponse,file);
+        if(ObjectUtils.isNotEmpty(corporateUserResponse) && ObjectUtils.isNotEmpty(file)) {
+            editedUser.setUserCertS3Path(corporateUserResponse.getUserCertS3Path());
+        }else if(StringUtils.isBlank(corporateUserResponse.getFileName())) editedUser.setUserCertS3Path(null);
+        editedUser.setFileName(corporateUserResponse.getFileName());
 
         // prepare update object
         editedUser.setInstitutionId(corporateUserResponse.getInstitutionId());
@@ -271,6 +294,7 @@ public class UserService {
         editedUser.setEmail(corporateUserResponse.getEmail());
         editedUser.setPhoneNumber(corporateUserResponse.getPhoneNumber());
         editedUser.setType(corporateUserResponse.getType());
+        editedUser.setDisabled(corporateUserResponse.getDisabled());
 
         if (corporateUserResponse.getPassword() != null) {
             editedUser.setPassword(corporateUserResponse.getPassword());
@@ -389,11 +413,14 @@ public class UserService {
         }
     }
 
-    public CreateUserResponse createCorporateUser(CreateCorporateUserRequest corporateUserRequest, String userId) {
+    public CreateUserResponse createCorporateUser(CreateCorporateUserRequest corporateUserRequest,MultipartFile file, String userId) {
         corporateUserRequest.encodePasswordAndSetChangeFlag();
 
         CreateUserRequest request = CreateUserMapper.INSTANCE.requestToModel(corporateUserRequest);
 //   ?     User loginUser = userMapper.findUserByIdIgnoreCheckingDisableAndDelete(Integer.parseInt(userId));
+
+        saveCerFileField(corporateUserRequest,file);
+        request.setUserCertS3Path(corporateUserRequest.getUserCertS3Path());
 
         CreateUserResponse createUserResponse = createUser(request, userId);
 
@@ -425,9 +452,27 @@ public class UserService {
             createUserRoleList(corporateUserRequest.getUserRoleList(),corporateUserRequest.getId(),userId);
 
             createStaffUserRoleList(corporateUserRequest.getStaffUserRoleList(),corporateUserRequest.getId(),userId);
+
 //            createUserGroupAssignment(corporateUserRequest, userId);
         }
         return createUserResponse;
+    }
+
+    public void saveCerFileField(CreateCorporateUserRequest corporateUserRequest,MultipartFile file){
+        if (ObjectUtils.isNotEmpty(corporateUserRequest) && ObjectUtils.isNotEmpty(file)) {
+            String s3Path = USER_S3_FOLDER + Xdeliminator + file.getOriginalFilename();
+            logger.info("uploading {} to S3", s3Path);
+
+            try {
+                s3Util.uploadFileToS3(s3Path, file.getBytes());
+            } catch (IOException e) {
+                logger.error("Failed to upload file to S3: {}", s3Path, e);
+                throw new RuntimeException(e);
+            }
+
+            corporateUserRequest.setUserCertS3Path(s3Path);
+            corporateUserRequest.setFileName(file.getOriginalFilename());
+        }
     }
 
     public void createUserRoleList(List<Long> roleIdList,Long userId, String accId) {

@@ -8,13 +8,17 @@ import java.time.LocalDateTime;
 public class User extends Entity {
     
     private String institutionId;
-    
-    
-    
+
     private String staffName;
     
     private String email;
-    
+
+    private String fax;
+
+    private String fileName;
+
+    private String userCertS3Path;
+
     private String password;
     
     private String phoneNumber;

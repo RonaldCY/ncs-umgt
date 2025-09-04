@@ -6,30 +6,26 @@
 <mapper namespace="PicsUserRoleNS">
 
     <sql id="selectFields">
-        id, location, post_type, designation, seq_no, 
-        role_id, create_time, create_by, update_time, update_by, 
+        id, role_id,internal_pics_user_id, create_time, create_by, update_time, update_by,
         deleted, delete_time, delete_by 
     </sql>
 
     <sql id="insertFields">
-        location, post_type, designation, seq_no, role_id, 
+        role_id, internal_pics_user_id,
         create_time, create_by, update_time, update_by, deleted, delete_time, delete_by
     </sql>
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id" parameterType="PicsUserRole" flushCache="true">
         insert into pics_user_role(<include refid="insertFields"></include>)
         values(
-        #{location}, #{postType}, #{designation}, #{seqNo}, #{roleId},
+        #{roleId},#{internalPicsUserId},
         CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy})
     </insert>
 
     <update id="update" parameterType="PicsUserRole">
         update pics_user_role
-        set 
-            location = #{location},
-            post_type = #{postType},
-            designation = #{designation},
-            seq_no = #{seqNo},
+        set
+            internal_pics_user_id = #{internalPicsUserId},
             role_id = #{roleId},
 
             update_by = #{updateBy},
@@ -51,17 +47,8 @@
         <if test="id != null">
             and id = #{id}
         </if>
-        <if test="location != null">
-            and location = #{location}
-        </if>
-        <if test="postType != null">
-            and post_type = #{postType}
-        </if>
-        <if test="designation != null">
-            and designation = #{designation}
-        </if>
-        <if test="seqNo != null">
-            and seq_no = #{seqNo}
+        <if test="internalPicsUserId != null">
+            and internal_pics_user_id = #{internalPicsUserId}
         </if>
         <if test="roleId != null">
             and role_id = #{roleId}
@@ -129,14 +116,14 @@
         values
         <foreach collection="modelList" item="model" separator=",">
         (
-                #{model.location}, #{model.postType}, #{model.designation}, #{model.seqNo}, #{model.roleId},
+                #{model.roleId},#{model.internalPicsUserId},
                 CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy}
         )
         </foreach>
     </insert>
 
     <sql id="addFields">
-        location, post_type, designation, seq_no, role_id,
+        role_id,internal_pics_user_id,
         create_time, create_by, update_time, update_by, deleted
     </sql>
 
@@ -145,21 +132,19 @@
         values
         <foreach collection="roleIdList" item="roleId" separator=",">
             (
-            #{userInfo.location}, #{userInfo.postType}, #{userInfo.designation}, #{userInfo.seqNo}, #{roleId},
+            #{roleId},#{userInfo.id},
             CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE
             )
         </foreach>
     </insert>
 
-    <select id="findPicsUserRoles" parameterType="InternalUserInfo" resultType="String">
+    <select id="findPicsUserRoles" parameterType="InternalUserInfo" resultType="Long">
         SELECT
         role_id
         FROM pics_user_role
         WHERE deleted = 0
-        AND location = #{location}
-        AND post_type = #{postType}
-        AND designation = #{designation}
-        AND seq_no = #{seqNo}
+
+        AND internal_pics_user_id = #{id}
         GROUP BY role_id
     </select>
 
@@ -167,10 +152,8 @@
         SELECT *
         FROM pics_user_role
         WHERE deleted = 0
-        AND location = #{userInfo.location}
-        AND post_type = #{userInfo.postType}
-        AND designation = #{userInfo.designation}
-        AND seq_no = #{userInfo.seqNo}
+        AND internal_pics_user_id = #{userInfo.id}
+
         AND role_id in
         <foreach collection="roleIdList" item="roleId" open="(" separator="," close=")">
             #{roleId}
@@ -189,20 +172,15 @@
         <foreach collection="roleIdList" item="roleId" open="(" separator="," close=")">
             #{roleId}
         </foreach>
-        and location = #{userInfo.location}
-        and post_type = #{userInfo.postType}
-        and designation = #{userInfo.designation}
-        and seq_no = #{userInfo.seqNo}
+        AND internal_pics_user_id = #{userInfo.id}
+
         and deleted = 0
     </update>
 
     <update id="updatePicsUserRoles" parameterType="Map">
             update pics_user_role
             set
-            location = #{userInfo.location},
-            post_type = #{userInfo.postType},
-            designation = #{userInfo.designation},
-            seq_no = #{userInfo.seqNo},
+            internal_pics_user_id = #{userInfo.id},
 
             update_by = #{updateBy},
             update_time = CURRENT_TIMESTAMP(6)
@@ -220,7 +198,7 @@
         insert into pics_user_role(<include refid="addFields"></include>)
         <foreach collection="roleIdList" item="roleId" separator=",">
             (
-            #{userInfo.location}, #{userInfo.postType}, #{userInfo.designation}, #{userInfo.seqNo}, #{roleId},
+           #{roleId},#{userInfo.internalPicsUserId},
             CURRENT_TIMESTAMP(6),#{userInfo.createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE
             )
         </foreach>
@@ -234,10 +212,7 @@
         deleted = 1,
         delete_time = CURRENT_TIMESTAMP(6)
 
-        where location = #{userInfo.location}
-        and post_type = #{userInfo.postType}
-        and designation = #{userInfo.designation}
-        and seq_no = #{userInfo.seqNo}
+        where internal_pics_user_id = #{userInfo.id}
         and deleted = 0
     </update>
 

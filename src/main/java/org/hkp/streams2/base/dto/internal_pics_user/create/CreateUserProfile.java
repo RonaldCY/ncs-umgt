@@ -9,27 +9,9 @@ import lombok.Data;
 @Data
 public class CreateUserProfile {
 
-    private String officerUi;
+    private Long internalPicsUserId;
 
-    private String officerName;
-
-    private String familyName;
-
-    private String givenName;
-
-    private String middleName;
-
-    private String location;
-
-    private String postType;
-
-    private String designation;
-
-    private Integer seqNo;
-
-    private String rank;
-
-    private String userType;
+    private String akPost;
 
     private String status;
 

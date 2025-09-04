@@ -9,12 +9,16 @@ public class CreateUserRequest {
     
     private String institutionId;
     
-    
-    
     private String staffName;
     
     private String email;
-    
+
+    private String fax;
+
+    private String fileName;
+
+    private String userCertS3Path;
+
     private String password;
     
     private String phoneNumber;

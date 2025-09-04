@@ -53,7 +53,7 @@ public class RoleDao extends BaseDao<Role> {
         return super.sqlSession.selectOne("%s.countSearchSelectRoleList".formatted(getNamespace()),request);
     }
 
-    public List<String> selectRolesByRoleIds(List<String> roleIds){
+    public List<Long> selectRolesByRoleIds(List<Long> roleIds){
         Map<String, Object> map = new HashMap<>();
         map.put("roleIds",roleIds);
         return this.sqlSession.selectList("%s.selectRolesByIds".formatted(getNamespace()),map);

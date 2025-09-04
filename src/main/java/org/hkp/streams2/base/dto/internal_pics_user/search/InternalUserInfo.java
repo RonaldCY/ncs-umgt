@@ -15,6 +15,8 @@ public class InternalUserInfo {
 
     private Long accId;
 
+    private String status;
+
     private String postingDesc;
 
     private Integer securityLevel;

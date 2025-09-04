@@ -133,4 +133,62 @@
         WHERE data.deleted = 0 AND DATA.status = 'A'
     </select>
 
+    <sql id="oder_fragment">
+        <choose>
+            <when test="orderBy != null and orderBy !='' and order != null and order != '' ">
+                order by ${orderBy} ${order}
+            </when>
+            <otherwise>
+                order by update_time desc
+            </otherwise>
+        </choose>
+    </sql>
+
+    <sql id="fetch_fragment">
+        <if test="name != null and name != ''">
+            and name LIKE CONCAT('%', #{name}, '%')
+        </if>
+
+        <if test="industryCategory != null and industryCategory != ''">
+            and industry_category LIKE CONCAT('%', #{industryCategory}, '%')
+        </if>
+
+        <if test="status != null and status != ''">
+            and status = #{status}
+        </if>
+    </sql>
+
+    <select id="searchStreamsOrg" parameterType="SearchStreamsOrgRequest" resultType="Streams2Org">
+        SELECT
+        <include refid="selectFields"/>
+
+        FROM streams2_org
+        WHERE deleted = 0
+
+        <include refid="fetch_fragment"/>
+        <include refid="oder_fragment"/>
+
+        limit #{offset}, #{limit}
+    </select>
+
+    <select id="countSearchStreamsOrg" parameterType="SearchStreamsOrgRequest" resultType="Integer">
+        SELECT COUNT(*)
+        FROM streams2_org
+
+        WHERE deleted = 0
+        <include refid="fetch_fragment"/>
+    </select>
+
+    <select id="checkDuplicateUserOrganisation" parameterType="map" resultType="java.lang.Boolean">
+        SELECT EXISTS(
+            SELECT 1 FROM streams2_org
+            WHERE
+            deleted = 0
+            AND name = #{name}
+            AND industry_category = #{industryCategory}
+            <if test="id != null and id != ''">
+                AND id != #{id}
+            </if>
+        )
+    </select>
 </mapper>

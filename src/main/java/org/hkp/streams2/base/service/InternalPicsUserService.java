@@ -1,6 +1,7 @@
 package org.hkp.streams2.base.service;
 
 import lombok.val;
+import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -23,12 +24,15 @@ import org.hkp.streams2.base.dto.internal_pics_user.delete.DeleteInternalPicsUse
 import org.hkp.streams2.base.dto.internal_pics_user.delete.mapper.DeleteInternalPicsUserMapper;
 import org.hkp.streams2.base.dto.internal_pics_user.search.*;
 import org.hkp.streams2.base.dto.internal_pics_user.search.mapper.SearchInternalPicsUserMapper;
+import org.hkp.streams2.base.dto.internal_pics_user.update.UpdCaseRefReq;
 import org.hkp.streams2.base.dto.internal_pics_user.update.UpdateInternalPicsUserRequest;
 import org.hkp.streams2.base.dto.internal_pics_user.update.UpdateInternalPicsUserResponse;
 import org.hkp.streams2.base.dto.internal_pics_user.update.mapper.UpdateInternalPicsUserMapper;
+import org.hkp.streams2.base.dto.user.create.mapper.CreateUserMapper;
 import org.hkp.streams2.base.exception.SystemException;
 import org.hkp.streams2.base.model.InternalPicsUser;
 import org.hkp.streams2.base.util.Constant;
+import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -125,75 +129,79 @@ public class InternalPicsUserService {
             return "Invalid request: missing user info";
         }
 
-        Boolean exists = dao.checkIsUiExists(request.getUserInfo().getOfficerUi());
-        if (exists){
-            return "The current UI already exists and cannot be added";
+        InternalPicsUser internalPicsUser = dao.insert(CreateUserMapper.INSTANCE.modelToResponse(request.getUserInfo()), userId);
+
+        if (!CollectionUtils.isEmpty(request.getRoleIdList())) {
+            logger.info("add internalPicsUser role");
+            request.getUserInfo().setInternalPicsUserId(internalPicsUser.getId());
+            picsUserRoleDao.batchInsertPicsUserRole(request,userId);
         }
 
-        CreateUserProfile userInfo = request.getUserInfo();
-        userInfo.setCreateBy(userId);
-
-        if (Constant.PICS_USER.equals(userInfo.getUserType())) {
-            Integer seqNo = dao.getNextSeqValue();
-            userInfo.setSeqNo(seqNo);
-            request.setUserInfo(userInfo);
-
-            logger.info("create internalPicsUser");
-            dao.createPicsUser(userInfo);
-
-            if (!CollectionUtils.isEmpty(request.getRoleIdList())) {
-                logger.info("add internalPicsUser role");
-                picsUserRoleDao.batchInsertPicsUserRole(request,userId);
-            }
-        }
-
-        if (Constant.NO_PICS_USER.equals(userInfo.getUserType())) {
-            Integer seqNo = internalNoPicsUserDao.getNextSeqValue();
-            userInfo.setSeqNo(seqNo);
-            request.setUserInfo(userInfo);
-
-            logger.info("create internalNoPicsUser");
-            internalNoPicsUserDao.createNoPicsUser(userInfo);
-
-            if (!CollectionUtils.isEmpty(request.getRoleIdList())) {
-                logger.info("add internalPicsUser role");
-                noPicsUserRoleDao.batchInsertNoPicsUserRoles(request,userId);
-            }
-        }
+//        if (Constant.PICS_USER.equals(userInfo.getUserType())) {
+//            Integer seqNo = dao.getNextSeqValue();
+//            userInfo.setSeqNo(seqNo);
+//            request.setUserInfo(userInfo);
+//
+//            logger.info("create internalPicsUser");
+//            dao.createPicsUser(userInfo);
+//
+//            if (!CollectionUtils.isEmpty(request.getRoleIdList())) {
+//                logger.info("add internalPicsUser role");
+//                picsUserRoleDao.batchInsertPicsUserRole(request,userId);
+//            }
+//        }
+//
+//        if (Constant.NO_PICS_USER.equals(userInfo.getUserType())) {
+//            Integer seqNo = internalNoPicsUserDao.getNextSeqValue();
+//            userInfo.setSeqNo(seqNo);
+//            request.setUserInfo(userInfo);
+//
+//            logger.info("create internalNoPicsUser");
+//            internalNoPicsUserDao.createNoPicsUser(userInfo);
+//
+//            if (!CollectionUtils.isEmpty(request.getRoleIdList())) {
+//                logger.info("add internalPicsUser role");
+//                noPicsUserRoleDao.batchInsertNoPicsUserRoles(request,userId);
+//            }
+//        }
 
         return "Create successfully";
     }
 
   /*  public InternalUserDetails loadUserProfile(SrchAllUserResult request) {
         InternalUserDetails internalUserDetails = new InternalUserDetails();
-        if (request == null || request.getId() == null || StringUtils.isEmpty(request.getUserType())) {
+        if (request == null || request.getId() == null) {
             logger.info("Invalid request: missing user info");
             return internalUserDetails;
         }
         // getUserInfo by userType
-        InternalUserInfo userInfo;
-        List<String> userRoles;
-        if (Constant.PICS_USER.equals(request.getUserType())) {
-            userInfo = dao.findPicsUserById(request.getId());
-            if (ObjectUtils.isEmpty(userInfo)) {
-                return internalUserDetails;
-            }
-            userRoles = picsUserRoleDao.findPicsUserRoles(userInfo);
-        } else if (Constant.NO_PICS_USER.equals(request.getUserType())) {
-            userInfo = internalNoPicsUserDao.findNoPicsUserById(request.getId());
-            if (ObjectUtils.isEmpty(userInfo)) {
-                return internalUserDetails;
-            }
-            userRoles = noPicsUserRoleDao.findNoPicsUserRoles(Integer.
-                    valueOf(userInfo.getSeqNo()));
-        } else {
-            return internalUserDetails;
-        }
+//        InternalUserInfo userInfo;
+//        List<String> userRoles;
+//        if (Constant.PICS_USER.equals(request.getUserType())) {
+//            userInfo = dao.findPicsUserById(request.getId());
+//            if (ObjectUtils.isEmpty(userInfo)) {
+//                return internalUserDetails;
+//            }
+//            userRoles = picsUserRoleDao.findPicsUserRoles(userInfo);
+//        } else if (Constant.NO_PICS_USER.equals(request.getUserType())) {
+//            userInfo = internalNoPicsUserDao.findNoPicsUserById(request.getId());
+//            if (ObjectUtils.isEmpty(userInfo)) {
+//                return internalUserDetails;
+//            }
+//            userRoles = noPicsUserRoleDao.findNoPicsUserRoles(Integer.
+//                    valueOf(userInfo.getSeqNo()));
+//        } else {
+//            return internalUserDetails;
+//        }
         // setUserInfo
+       val userInfo = dao.findPicsUserById(request.getId());
         internalUserDetails.setInternalUserInfo(userInfo);
+
+       val  userRoles = picsUserRoleDao.findPicsUserRoles(userInfo);
+
         // setUserRoles
         if (!CollectionUtils.isEmpty(userRoles)) {
-            List<String> roleResultList = roleDao.selectRolesByRoleIds(userRoles);
+            List<Long> roleResultList = roleDao.selectRolesByRoleIds(userRoles);
             internalUserDetails.setRoleResultList(roleResultList);
         }
         return internalUserDetails;
@@ -208,93 +216,153 @@ public class InternalPicsUserService {
         InternalUserInfo userInfo = request.getInternalUserInfo();
         userInfo.setUpdateBy(userId);
 
-        List<String> roleList = request.getRoleResultList();
+        List<Long> roleList = request.getRoleResultList();
 
+        InternalUserInfo oldPicsUserInfo = dao.findPicsUserById(userInfo.getId());
+        List<Long> oldUserRoles = picsUserRoleDao.findPicsUserRoles(oldPicsUserInfo);
 
-        if (Constant.PICS_USER.equals(userInfo.getUserType())) {
-            InternalUserInfo oldPicsUserInfo = dao.findPicsUserById(userInfo.getId());
-            List<String> oldUserRoles = picsUserRoleDao.findPicsUserRoles(oldPicsUserInfo);
+        List<Long> addRoles = new ArrayList<>(roleList);
+        addRoles.removeAll(oldUserRoles);
 
-            List<String> addRoles = new ArrayList<>(roleList);
-            addRoles.removeAll(oldUserRoles);
+        List<Long> delRoles = new ArrayList<>(oldUserRoles);
+        delRoles.removeAll(roleList);
 
-            List<String> delRoles = new ArrayList<>(oldUserRoles);
-            delRoles.removeAll(roleList);
+        List<Long> updRoles = new ArrayList<>(roleList);
+        updRoles.retainAll(oldUserRoles);
 
-            List<String> updRoles = new ArrayList<>(roleList);
-            updRoles.retainAll(oldUserRoles);
-
-              // 执行对应的数据库操作
-            if (!addRoles.isEmpty()) {
-                picsUserRoleDao.addPicsUserRoles(addRoles, userInfo, userId);
-            }
-            if (!updRoles.isEmpty()) {
-                List<PicsUserRole> picsUserRoles = picsUserRoleDao.getPicsUserRolesByAkPost(updRoles, oldPicsUserInfo);
-                picsUserRoleDao.updatePicsUserRoles(picsUserRoles, userInfo, userId);
-            }
-            if (!delRoles.isEmpty()) {
-                picsUserRoleDao.delPicsUserRoles(delRoles, oldPicsUserInfo, userId);
-            }
-
-
-            dao.updPicsUserById(userInfo);
+        // 执行对应的数据库操作
+        if (!addRoles.isEmpty()) {
+            picsUserRoleDao.addPicsUserRoles(addRoles, userInfo, userId);
+        }
+        if (!updRoles.isEmpty()) {
+            List<PicsUserRole> picsUserRoles = picsUserRoleDao.getPicsUserRolesByAkPost(updRoles, oldPicsUserInfo);
+            picsUserRoleDao.updatePicsUserRoles(picsUserRoles, userInfo, userId);
+        }
+        if (!delRoles.isEmpty()) {
+            picsUserRoleDao.delPicsUserRoles(delRoles, oldPicsUserInfo, userId);
         }
 
-        if (Constant.NO_PICS_USER.equals(userInfo.getUserType())) {
-            List<String> oldUserRoles = noPicsUserRoleDao.findNoPicsUserRoles(Integer.valueOf(userInfo.getSeqNo()));
 
-                List<String> addRoles = new ArrayList<>(roleList);
-                addRoles.removeAll(oldUserRoles); // 新增角色 = 新列表 - 旧列表
+        dao.updPicsUserById(userInfo);
 
-                List<String> delRoles = new ArrayList<>(oldUserRoles);
-                delRoles.removeAll(roleList); // 删除角色 = 旧列表 - 新列表
-
-                // 执行批量操作
-                if (!addRoles.isEmpty()) {
-                    noPicsUserRoleDao.addNoPicsUserRoles(addRoles, Integer.valueOf(userInfo.getSeqNo()), userId);
-                }
-                if (!delRoles.isEmpty()) {
-                    noPicsUserRoleDao.delNoPicsUserRoles(delRoles, Integer.valueOf(userInfo.getSeqNo()), userId);
-                }
-
-            internalNoPicsUserDao.updNoPicsUserById(userInfo);
-        }
+//        if (Constant.PICS_USER.equals(userInfo.getUserType())) {
+//            InternalUserInfo oldPicsUserInfo = dao.findPicsUserById(userInfo.getId());
+//            List<String> oldUserRoles = picsUserRoleDao.findPicsUserRoles(oldPicsUserInfo);
+//
+//            List<String> addRoles = new ArrayList<>(roleList);
+//            addRoles.removeAll(oldUserRoles);
+//
+//            List<String> delRoles = new ArrayList<>(oldUserRoles);
+//            delRoles.removeAll(roleList);
+//
+//            List<String> updRoles = new ArrayList<>(roleList);
+//            updRoles.retainAll(oldUserRoles);
+//
+//              // 执行对应的数据库操作
+//            if (!addRoles.isEmpty()) {
+//                picsUserRoleDao.addPicsUserRoles(addRoles, userInfo, userId);
+//            }
+//            if (!updRoles.isEmpty()) {
+//                List<PicsUserRole> picsUserRoles = picsUserRoleDao.getPicsUserRolesByAkPost(updRoles, oldPicsUserInfo);
+//                picsUserRoleDao.updatePicsUserRoles(picsUserRoles, userInfo, userId);
+//            }
+//            if (!delRoles.isEmpty()) {
+//                picsUserRoleDao.delPicsUserRoles(delRoles, oldPicsUserInfo, userId);
+//            }
+//
+//
+//            dao.updPicsUserById(userInfo);
+//        }
+//
+//        if (Constant.NO_PICS_USER.equals(userInfo.getUserType())) {
+//            List<String> oldUserRoles = noPicsUserRoleDao.findNoPicsUserRoles(Integer.valueOf(userInfo.getSeqNo()));
+//
+//                List<String> addRoles = new ArrayList<>(roleList);
+//                addRoles.removeAll(oldUserRoles); // 新增角色 = 新列表 - 旧列表
+//
+//                List<String> delRoles = new ArrayList<>(oldUserRoles);
+//                delRoles.removeAll(roleList); // 删除角色 = 旧列表 - 新列表
+//
+//                // 执行批量操作
+//                if (!addRoles.isEmpty()) {
+//                    noPicsUserRoleDao.addNoPicsUserRoles(addRoles, Integer.valueOf(userInfo.getSeqNo()), userId);
+//                }
+//                if (!delRoles.isEmpty()) {
+//                    noPicsUserRoleDao.delNoPicsUserRoles(delRoles, Integer.valueOf(userInfo.getSeqNo()), userId);
+//                }
+//
+//            internalNoPicsUserDao.updNoPicsUserById(userInfo);
+//        }
         return true;
     }*/
 
     public Boolean deletedUserProfile(SrchAllUserResult request, String userId) {
-        if (request == null || request.getId() == null || StringUtils.isEmpty(request.getUserType())) {
+        if (request == null || request.getId() == null) {
             logger.info("Invalid request: missing user info");
             return false;
         }
-        switch (request.getUserType()) {
-            case Constant.PICS_USER:
-                InternalUserInfo picsUser = dao.findPicsUserById(request.getId());
-                if (picsUser == null) {
-                    logger.warn("PICS user not found for ID: {}", request.getId());
-                    return false;
-                }
 
-                picsUserRoleDao.moveAllRolesOfPicsUser(picsUser, userId);
-                dao.delPicsUserById(request.getId(), userId);
-                break;
-
-            case Constant.NO_PICS_USER:
-                InternalUserInfo noPicsUser = internalNoPicsUserDao.findNoPicsUserById(request.getId());
-                if (noPicsUser == null) {
-                    logger.warn("No-PICS user not found for ID: {}", request.getId());
-                    return false;
-                }
-
-                noPicsUserRoleDao.moveAllRolesOfNoPicsUser(noPicsUser, userId);
-                internalNoPicsUserDao.delNoPicsUser(request.getId(), userId);
-                break;
-
-            default:
-                logger.warn("Unsupported user type: {}", request.getUserType());
-                return false;
+        InternalUserInfo picsUser = dao.findPicsUserById(request.getId());
+        if (picsUser == null) {
+            logger.warn("PICS user not found for ID: {}", request.getId());
+            return false;
         }
+
+        picsUserRoleDao.moveAllRolesOfPicsUser(picsUser, userId);
+        dao.delPicsUserById(request.getId(), userId);
+
+//        switch (request.getUserType()) {
+//            case Constant.PICS_USER:
+//                InternalUserInfo picsUser = dao.findPicsUserById(request.getId());
+//                if (picsUser == null) {
+//                    logger.warn("PICS user not found for ID: {}", request.getId());
+//                    return false;
+//                }
+//
+//                picsUserRoleDao.moveAllRolesOfPicsUser(picsUser, userId);
+//                dao.delPicsUserById(request.getId(), userId);
+//                break;
+//
+//            case Constant.NO_PICS_USER:
+//                InternalUserInfo noPicsUser = internalNoPicsUserDao.findNoPicsUserById(request.getId());
+//                if (noPicsUser == null) {
+//                    logger.warn("No-PICS user not found for ID: {}", request.getId());
+//                    return false;
+//                }
+//
+//                noPicsUserRoleDao.moveAllRolesOfNoPicsUser(noPicsUser, userId);
+//                internalNoPicsUserDao.delNoPicsUser(request.getId(), userId);
+//                break;
+//
+//            default:
+//                logger.warn("Unsupported user type: {}", request.getUserType());
+//                return false;
+//        }
         return true;
+    }
+
+    public InternalPicsUser updCaseRefByUserId(UpdCaseRefReq request, String accId)throws SystemException{
+        if (ObjectUtils.isEmpty(request)){
+            throw  new SystemException("Invalid request");
+        }
+
+        InternalPicsUser sourcePicsUser = dao.fetchPicsUserByAkPost(accId);
+
+        if (ObjectUtils.isEmpty(sourcePicsUser)){
+            throw  new SystemException("User is not found in database");
+        }
+
+        InternalPicsUser targetPicsUser = new InternalPicsUser();
+        BeanUtils.copyProperties(sourcePicsUser,targetPicsUser);
+        BeanUtils.copyProperties(request,targetPicsUser);
+
+        dao.updCaseRefByUserId(targetPicsUser);
+
+        return dao.fetchPicsUserByAkPost(accId);
+    }
+
+    public InternalPicsUser loadCaseRefByUserId(String accId){
+        return dao.fetchPicsUserByAkPost(accId);
     }
 
     public Map<String, PrivilegeItem> findUserPrivilegesByAkPost(Long akPost){

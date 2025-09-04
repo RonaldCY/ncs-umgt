@@ -7,15 +7,8 @@ import org.hkp.streams2.base.criteria.Criteria;
 public class SearchPicsUserRoleRequest extends Criteria {
     
     private Long id;
-    
-    private String location;
-    
-    private String postType;
-    
-    private String designation;
-    
-    private String seqNo;
-    
-    private String roleId;
-    
+
+    private Long internalPicsUserId;
+
+    private Long roleId;
 }

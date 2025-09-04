@@ -6,7 +6,7 @@
 <mapper namespace="UserNS">
 
     <sql id="selectFields">
-        id, institution_id, staff_name, email,
+        id, institution_id, staff_name, email, fax,user_cert_s3_path,file_name,
         password, phone_number, locked, failed_login_attempts, type, 
         one_time_pwd, one_time_pwd_expire_time, disabled, access_token, access_token_expire_time, 
         last_login_time, current_login_time, pwd_change_time, require_pwd_change, create_time, 
@@ -15,7 +15,7 @@
     </sql>
 
     <sql id="insertFields">
-        institution_id, staff_name, email, password,
+        institution_id, staff_name, email, fax,user_cert_s3_path,file_name, password,
         phone_number, locked, failed_login_attempts, type, one_time_pwd, 
         one_time_pwd_expire_time, disabled, access_token, access_token_expire_time, last_login_time, 
         current_login_time, pwd_change_time, require_pwd_change, create_by_internal, update_by_internal, 
@@ -26,7 +26,7 @@
     <insert id="insert" useGeneratedKeys="true" keyProperty="id" parameterType="User" flushCache="true">
         insert into user(<include refid="insertFields"></include>)
         values(
-        #{institutionId}, #{staffName}, #{email}, #{password},
+        #{institutionId}, #{staffName}, #{email}, #{fax},#{userCertS3Path},#{fileName},#{password},
         #{phoneNumber}, #{locked}, #{failedLoginAttempts}, #{type}, #{oneTimePwd},
         #{oneTimePwdExpireTime}, #{disabled}, #{accessToken}, #{accessTokenExpireTime}, #{lastLoginTime},
         #{currentLoginTime}, #{pwdChangeTime}, #{requirePwdChange}, #{createByInternal}, #{updateByInternal},
@@ -40,6 +40,9 @@
             institution_id = #{institutionId},
             staff_name = #{staffName},
             email = #{email},
+            fax = #{fax},
+            user_cert_s3_path =  #{userCertS3Path},
+            file_name =   #{fileName},
             password = #{password},
             phone_number = #{phoneNumber},
             locked = #{locked},
@@ -86,6 +89,9 @@
         </if>
         <if test="email != null">
             and email = #{email}
+        </if>
+        <if test="fax != null">
+            and fax = #{fax}
         </if>
         <if test="password != null">
             and password = #{password}
@@ -193,10 +199,10 @@
 
     <update id="deleteUser" parameterType="User">
         update user
-        set disabled = 1, update_time = CURRENT_TIMESTAMP, update_by = #{updateBy},
+        set deleted = 1, update_time = CURRENT_TIMESTAMP, update_by = #{updateBy},
         update_by_internal = FALSE
         where id = #{id}
-        and disabled = 0
+<!--        and disabled = 0-->
         and deleted = 0
     </update>
 
@@ -213,7 +219,8 @@
         values
         <foreach collection="modelList" item="model" separator=",">
         (
-                #{model.institution_id}, #{model.staffName}, #{model.email}, #{model.password},
+                #{model.institution_id}, #{model.staffName}, #{model.email},  #{model.fax}, #{model.userCertS3Path},
+               #{model.fileName},#{model.password},
                 #{model.phoneNumber}, #{model.locked}, #{model.failedLoginAttempts}, #{model.type}, #{model.oneTimePwd},
                 #{model.oneTimePwdExpireTime}, #{model.disabled}, #{model.accessToken}, #{model.accessTokenExpireTime}, #{model.lastLoginTime},
                 #{model.currentLoginTime}, #{model.pwdChangeTime}, #{model.requirePwdChange}, #{model.createByInternal}, #{model.updateByInternal},
@@ -225,7 +232,8 @@
 
     <update id="updateUser" parameterType="User">
         update user
-        set institution_id = #{institutionId}, staff_name = #{staffName}, email = #{email}, phone_number = #{phoneNumber}, type = #{type}
+        set institution_id = #{institutionId}, staff_name = #{staffName}, email = #{email}, fax = #{fax}, user_cert_s3_path =  #{userCertS3Path},
+        file_name = #{fileName},phone_number = #{phoneNumber}, type = #{type},disabled = #{disabled}
         <if test="password!=null">
             , password = #{password}
         </if>
@@ -238,14 +246,16 @@
         , update_time = CURRENT_TIMESTAMP, update_by = #{updateBy},
         update_by_internal = FALSE
         where id = #{id}
-        and disabled = 0
+<!--        and disabled = 0-->
         and deleted = 0
     </update>
 
     <select id="getUserCountsForInternal" resultType="UserCountResult">
         select u.type, count(*) as count
         from user u
-        where u.disabled = 0 and u.deleted = 0
+        where
+<!--        u.disabled = 0 and -->
+        u.deleted = 0
         group by u.type
     </select>
 
@@ -264,12 +274,15 @@
         <if test="email !=null and email != ''">
             and email like CONCAT('%',#{email},'%')
         </if>
+        <if test="fax !=null and fax != ''">
+            and fax like CONCAT('%',#{fax},'%')
+        </if>
         <if test="institutionId !=null and institutionId != ''">
             and institution_id = #{institutionId}
         </if>
 <!--todo 是否需要只查User的数据？-->
 <!--        and type = 'User'-->
-        and disabled = 0
+<!--        and disabled = 0-->
         and deleted = 0
     </sql>
 

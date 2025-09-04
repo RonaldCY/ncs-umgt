@@ -7,9 +7,9 @@ import org.hkp.streams2.base.criteria.Criteria;
 public class SearchNoPicsUserRoleRequest extends Criteria {
     
     private Long id;
-    
-    private String roleId;
-    
-    private Long seqNo;
+
+    private Long roleId;
+
+    private Long internalNoPicsUserId;
     
 }

@@ -1,0 +1,30 @@
+package org.hkp.streams2.base.dto.streams2_org.search;
+
+import lombok.Data;
+import org.apache.commons.lang3.StringUtils;
+
+@Data
+public class SearchStreamsOrgRequest {
+
+    private String name;
+
+    private String industryCategory;
+
+    private String status;
+
+    private Integer limit;
+
+    private Integer offset;
+
+    private String orderBy;
+
+    private String order;
+
+    public String getOrderBy() {
+        if (StringUtils.isBlank(orderBy)) return null;
+        return switch (orderBy) {
+            case "industryCategory" -> "industry_category";
+            default -> "";
+        };
+    }
+}

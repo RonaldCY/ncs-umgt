@@ -5,32 +5,12 @@ import lombok.Data;
 @Data
 public class InternalPicsUser extends Entity {
     
-    private String officerUi;
-    
-    private String officerName;
-    
-    private String location;
-    
-    private String postType;
-    
-    private String designation;
-    
-    private String seqNo;
-    
-    private String rank;
-    
-    private String userType;
-    
-    private String familyName;
-    
-    private String givenName;
-    
-    private String middleName;
-    
+    private String akPost;
+
     private String status;
-    
-    private String email;
-    
+
+    private String caseReference;
+
     private Integer securityLevel;
     
 }

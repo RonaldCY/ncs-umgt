@@ -11,5 +11,5 @@ import java.util.List;
 @Data
 public class InternalUserDetails {
     private InternalUserInfo internalUserInfo;
-    private List<String> roleResultList;
+    private List<Long> roleResultList;
 }

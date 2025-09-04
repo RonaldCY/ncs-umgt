@@ -4,9 +4,9 @@ spring:
   application:
     name: streams2-p2-base-service
   datasource:
-    url: jdbc:mariadb:sequential://localhost:3306/STREAMS202
-    username: root
-    password: pass1234
+    url: ${DATABASE_URL}
+    username: ${DATABASE_USERNAME}
+    password: ${DATABASE_PASSWORD}
     driver-class-name: org.mariadb.jdbc.Driver
     hikari.maximum-pool-size: 50
   mail:
@@ -54,3 +54,11 @@ deploy.environment: LOCAL
 
 jasypt.encryptor.password: 13019c8d8a6a8dbb7c7ec391390045b4b1c451be3e42af6eff47b624e10206b0
 
+s3:
+  endPoint: http://localhost:9001
+  bucketName: streams2
+  accessKey: minioadmin
+  secretKey: minioadmin
+  protocol: http
+  bucketNameForHousekeep: streams2
+  endpointForHousekeep: http://localhost:9001
