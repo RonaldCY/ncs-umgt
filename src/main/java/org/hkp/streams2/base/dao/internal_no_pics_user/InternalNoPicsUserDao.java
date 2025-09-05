@@ -1,6 +1,7 @@
 package org.hkp.streams2.base.dao.internal_no_pics_user;
 
 import org.apache.ibatis.session.SqlSession;
+import org.hkp.streams2.base.criteria.CriteriaMap;
 import org.hkp.streams2.base.dao.BaseDao;
 import org.hkp.streams2.base.dto.internal_no_pics_user.search.SearchNoPicsUserRequest;
 import org.hkp.streams2.base.dto.internal_no_pics_user.search.SearchNoPicsUserResponse;
@@ -53,5 +54,10 @@ public class InternalNoPicsUserDao extends BaseDao<InternalNoPicsUser> {
 
     public InternalNoPicsUser findByUi(String ui){
         return sqlSession.selectOne("%s.findByUi".formatted(getNamespace()), ui);
+    }
+
+    public void updateCaseReferenceByNonPicsUserId(Long internalNoPicsUserId, String caseRef){
+        Map param = CriteriaMap.create().add("internalNoPicsUserId", internalNoPicsUserId).add("caseRef", caseRef).toMap();
+        sqlSession.update("%s.updateCaseReferenceByNonPicsUserId".formatted(getNamespace()), param);
     }
 }

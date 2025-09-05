@@ -266,4 +266,10 @@
         and inpu.officer_ui = #{ui}
     </select>
 
+    <update id="updateCaseReferenceByNonPicsUserId">
+        update internal_no_pics_user
+        set case_reference = #{caseRef}
+        where id = #{internalNoPicsUserId}
+    </update>
+
 </mapper>

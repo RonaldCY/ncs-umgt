@@ -304,4 +304,11 @@
         and ipu.status = 'A'
         and ipu.ak_post = #{akPost}
     </select>
+
+    <update id="updateCaseRefByAkPost">
+        update internal_pics_user
+            set case_reference = #{caseRef}
+        where deleted = 0
+        and ak_post = #{akPost}
+    </update>
 </mapper>

@@ -278,6 +278,8 @@ public class LoginController {
             return ResponseEntity.status(401).body(new ResponseWrapper("Unauthorized"));
         }
 
+        internalUserService.updateCaseReferenceByNonPicsUserId(internalNoPicsUserId, request.getCaseRef());
+
         val token = JwtUtil.generateTokenForInternal(String.valueOf(internalNoPicsUserId), ui, "N");
 
         val cookie =
@@ -331,6 +333,12 @@ public class LoginController {
         if(CollectionUtils.isEmpty(postingList)){
             return ResponseEntity.status(530).body(new ResponseWrapper("Invalid Login"));
         }
+
+        if(StringUtils.isBlank(request.getCaseRef())){
+            return ResponseEntity.status(530).body(new ResponseWrapper("Please input Case Reference"));
+        }
+
+        internalPicsUserService.updateCaseRefByAkPost(akPost, request.getCaseRef());
 
         val token = JwtUtil.generateTokenForInternal(akPost, ui, "P");
 

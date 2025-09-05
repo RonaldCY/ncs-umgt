@@ -48,4 +48,8 @@ public class InternalUserService {
         return internalNoPicsUserDao.findByUi(ui);
     }
 
+    public void updateCaseReferenceByNonPicsUserId(Long internalNoPicsUserId, String caseRef){
+        internalNoPicsUserDao.updateCaseReferenceByNonPicsUserId(internalNoPicsUserId, caseRef);
+    }
+
 }

@@ -386,4 +386,8 @@ public class InternalPicsUserService {
         return dao.findActiveUserByAPost(akPost);
     }
 
+    public void updateCaseRefByAkPost(String akPost, String caseRef){
+        dao.updateCaseRefByAkPost(akPost, caseRef);
+    }
+
 }
