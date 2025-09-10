@@ -6,20 +6,20 @@
 <mapper namespace="InternalNoPicsUserNS">
 
     <sql id="selectFields">
-        id, officer_ui, officer_name,status, email, security_level, post,
+        id, officer_ui, officer_name,status, email, security_level, post, one_time_pwd, one_time_pwd_expire_time,
         create_time, create_by, update_time, update_by, deleted, 
         delete_time, delete_by 
     </sql>
 
     <sql id="insertFields">
-        officer_ui, officer_name,status, email, security_level, post,
+        officer_ui, officer_name,status, email, security_level, post, one_time_pwd, one_time_pwd_expire_time,
         create_time, create_by, update_time, update_by, deleted, delete_time, delete_by
     </sql>
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id" parameterType="InternalNoPicsUser" flushCache="true">
         insert into internal_no_pics_user(<include refid="insertFields"></include>)
         values(
-        #{officerUi}, #{officerName}, #{status}, #{email}, #{securityLevel}, #{post},
+        #{officerUi}, #{officerName}, #{status}, #{email}, #{securityLevel}, #{post}, #{oneTimePwd}, #{one_time_pwd_expire_time},
         CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy})
     </insert>
 
@@ -32,6 +32,8 @@
             email = #{email},
             security_level = #{securityLevel},
             post = #{post},
+            one_time_pwd = #{oneTimePwd},
+            one_time_pwd_expire_time = #{one_time_pwd_expire_time},
             update_by = #{updateBy},
             update_time = CURRENT_TIMESTAMP(6)
         where id = #{id}
@@ -271,5 +273,16 @@
         set case_reference = #{caseRef}
         where id = #{internalNoPicsUserId}
     </update>
+
+    <update id="updateOtp">
+        update internal_no_pics_user
+        set one_time_pwd = #{otp},
+            one_time_pwd_expire_time = DATE_ADD(NOW(), INTERVAL 1 hour)
+        where id = #{internalNoPicsUserId}
+    </update>
+
+    <select id="getCurrentTime" resultType="java.time.LocalDateTime">
+        select NOW()
+    </select>
 
 </mapper>

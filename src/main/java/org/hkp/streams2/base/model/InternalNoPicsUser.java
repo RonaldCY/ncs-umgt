@@ -2,6 +2,8 @@ package org.hkp.streams2.base.model;
 
 import lombok.Data;
 
+import java.time.LocalDateTime;
+
 @Data
 public class InternalNoPicsUser extends Entity {
     
@@ -16,4 +18,8 @@ public class InternalNoPicsUser extends Entity {
     private Integer securityLevel;
 
     private String post;
+
+    private String oneTimePwd;
+
+    private LocalDateTime oneTimePwdExpireTime;
 }

@@ -6,4 +6,6 @@ import lombok.Data;
 public class NonPicsLoginRequest {
     private Long internalNoPicsUserId;
     private String caseRef;
+
+    private String otp;
 }

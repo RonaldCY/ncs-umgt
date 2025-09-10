@@ -10,6 +10,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -52,4 +53,7 @@ public class InternalUserService {
         internalNoPicsUserDao.updateCaseReferenceByNonPicsUserId(internalNoPicsUserId, caseRef);
     }
 
+    public LocalDateTime getCurrentTime(){
+        return internalNoPicsUserDao.getCurrentTime();
+    }
 }

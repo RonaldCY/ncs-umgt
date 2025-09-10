@@ -17,10 +17,7 @@ import org.hkp.streams2.base.dto.login.NonPicsLoginRequest;
 import org.hkp.streams2.base.model.InternalNoPicsUser;
 import org.hkp.streams2.base.response.ResponseWrapper;
 import org.hkp.streams2.base.response.SystemResponseHelper;
-import org.hkp.streams2.base.service.InternalPicsUserService;
-import org.hkp.streams2.base.service.InternalUserService;
-import org.hkp.streams2.base.service.PicsFdaPostHistoryService;
-import org.hkp.streams2.base.service.PicsFdaPostingService;
+import org.hkp.streams2.base.service.*;
 import org.hkp.streams2.base.util.JwtUtil;
 import org.infinispan.client.hotrod.RemoteCacheManager;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -54,6 +51,9 @@ public class LoginController {
 
     @Autowired
     private InternalUserService internalUserService;
+
+    @Autowired
+    private SysMailService sysMailService;
 
 
     @GetMapping(value = "/api/v1/internal/authorization/postings")
@@ -146,6 +146,10 @@ public class LoginController {
 
         if(CollectionUtils.isEmpty(postingList) && internalUser == null){
             return ResponseEntity.status(530).body(new ResponseWrapper("Invalid Login"));
+        }
+
+        if(internalUser != null){
+            sysMailService.sendOtpForInternalNonPics(internalUser.getId(), internalUser.getEmail());
         }
 
         val token = JwtUtil.generateTokenForDp(request.getUi());
@@ -275,6 +279,14 @@ public class LoginController {
         val internalNoPicsUser = internalUserService.getInternalNoPicsUserByUi(ui);
 
         if(internalNoPicsUser.getId() != internalNoPicsUserId){
+            return ResponseEntity.status(401).body(new ResponseWrapper("Unauthorized"));
+        }
+
+        val currentTime = internalUserService.getCurrentTime();
+
+        if(!StringUtils.equals(internalNoPicsUser.getOneTimePwd(), request.getOtp()) ||
+                currentTime.isAfter(internalNoPicsUser.getOneTimePwdExpireTime())
+                ){
             return ResponseEntity.status(401).body(new ResponseWrapper("Unauthorized"));
         }
 

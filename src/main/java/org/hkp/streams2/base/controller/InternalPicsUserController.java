@@ -18,6 +18,7 @@ import org.hkp.streams2.base.response.ResponseWrapper;
 import org.hkp.streams2.base.response.SystemResponseHelper;
 import org.hkp.streams2.base.service.InternalPicsUserService;
 import org.hkp.streams2.base.service.RoleService;
+import org.hkp.streams2.base.service.SysMailService;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -32,6 +33,10 @@ public class InternalPicsUserController {
 
     @Autowired
     private RoleService roleService;
+
+    @Autowired
+    private SysMailService sysMailService;
+
 
     @PostMapping("/api/v1/internal-usr-mgmt-svc/internal-pics-user")
     public ResponseEntity<ResponseWrapper> searchInternalPicsUser(@RequestBody SearchInternalPicsUserRequest request){

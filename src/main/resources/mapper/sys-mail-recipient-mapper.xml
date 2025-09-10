@@ -1,0 +1,130 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--connect to which mapper namespace-->
+<mapper namespace="SysMailRecipientNS">
+
+    <sql id="selectFields">
+        id, sys_mail_id, type, email_addr, create_time, 
+        create_by, update_time, update_by, deleted, delete_time, 
+        delete_by 
+    </sql>
+
+    <sql id="insertFields">
+        sys_mail_id, type, email_addr, 
+        create_time, create_by, update_time, update_by, deleted, delete_time, delete_by
+    </sql>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" parameterType="SysMailRecipient" flushCache="true">
+        insert into sys_mail_recipient(<include refid="insertFields"></include>)
+        values(
+        #{sysMailId}, #{type}, #{emailAddr},
+        CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy})
+    </insert>
+
+    <update id="update" parameterType="SysMailRecipient">
+        update sys_mail_recipient
+        set 
+            sys_mail_id = #{sysMailId},
+            type = #{type},
+            email_addr = #{emailAddr},
+
+            update_by = #{updateBy},
+            update_time = CURRENT_TIMESTAMP(6)
+        where id = #{id}
+        and update_time = #{updateTime}
+        and deleted = 0
+    </update>
+
+    <select id="findById" resultType="SysMailRecipient">
+        select
+        <include refid="selectFields"></include>
+        from sys_mail_recipient
+        where id = #{id}
+        and deleted = 0
+    </select>
+
+    <sql id="criteria_fragment">
+        <if test="id != null">
+            and id = #{id}
+        </if>
+        <if test="sysMailId != null">
+            and sys_mail_id = #{sysMailId}
+        </if>
+        <if test="type != null">
+            and type = #{type}
+        </if>
+        <if test="emailAddr != null">
+            and email_addr = #{emailAddr}
+        </if>
+        <if test="createTime != null">
+            and create_time = #{createTime}
+        </if>
+        <if test="createBy != null">
+            and create_by = #{createBy}
+        </if>
+        <if test="updateTime != null">
+            and update_time = #{updateTime}
+        </if>
+        <if test="updateBy != null">
+            and update_by = #{updateBy}
+        </if>
+        <if test="deleted != null">
+            and deleted = #{deleted}
+        </if>
+        <if test="deleteTime != null">
+            and delete_time = #{deleteTime}
+        </if>
+        <if test="deleteBy != null">
+            and delete_by = #{deleteBy}
+        </if>
+    </sql>
+
+    <select id="findByCriteria" resultType="SysMailRecipient">
+        select
+        <include refid="selectFields"></include>
+        from sys_mail_recipient
+        where deleted = 0
+        <include refid="criteria_fragment"></include>
+        order by id asc
+    </select>
+
+    <select id="countByCriteria" resultType="int">
+        select count(1)
+        from sys_mail_recipient where deleted = 0
+        <include refid="criteria_fragment"></include>
+    </select>
+
+    <update id="delete" parameterType="SysMailRecipient">
+        update sys_mail_recipient
+
+        set
+        delete_by = #{deleteBy},
+        deleted = 1,
+        delete_time = CURRENT_TIMESTAMP(6)
+
+        where id = #{id}
+        and deleted = 0
+    </update>
+
+    <select id="checkRightByCriteria" resultType="boolean">
+        select 1 = 0
+    </select>
+
+    <select id="checkRightByEntityId" resultType="boolean">
+        select 1 = 0
+    </select>
+
+    <insert id="batchInsert">
+        insert into sys_mail_recipient(<include refid="insertFields"></include>)
+        values
+        <foreach collection="modelList" item="model" separator=",">
+        (
+                #{model.sysMailId}, #{model.type}, #{model.emailAddr},
+                CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy}
+        )
+        </foreach>
+    </insert>
+
+</mapper>

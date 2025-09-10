@@ -1,5 +1,6 @@
 package org.hkp.streams2.base.dao.internal_no_pics_user;
 
+import lombok.val;
 import org.apache.ibatis.session.SqlSession;
 import org.hkp.streams2.base.criteria.CriteriaMap;
 import org.hkp.streams2.base.dao.BaseDao;
@@ -10,6 +11,7 @@ import org.hkp.streams2.base.dto.internal_pics_user.search.InternalUserInfo;
 import org.hkp.streams2.base.model.InternalNoPicsUser;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -59,5 +61,14 @@ public class InternalNoPicsUserDao extends BaseDao<InternalNoPicsUser> {
     public void updateCaseReferenceByNonPicsUserId(Long internalNoPicsUserId, String caseRef){
         Map param = CriteriaMap.create().add("internalNoPicsUserId", internalNoPicsUserId).add("caseRef", caseRef).toMap();
         sqlSession.update("%s.updateCaseReferenceByNonPicsUserId".formatted(getNamespace()), param);
+    }
+
+    public void updateOtp(Long internalNoPicsUserId, String otp){
+        val param = CriteriaMap.create().add("internalNoPicsUserId", internalNoPicsUserId).add("otp", otp).toMap();
+        sqlSession.update("%s.updateOtp".formatted(getNamespace()), param);
+    }
+
+    public LocalDateTime getCurrentTime(){
+        return sqlSession.selectOne("%s.getCurrentTime".formatted(getNamespace()));
     }
 }
