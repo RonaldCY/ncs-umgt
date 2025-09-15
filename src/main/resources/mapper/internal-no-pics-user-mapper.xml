@@ -6,21 +6,21 @@
 <mapper namespace="InternalNoPicsUserNS">
 
     <sql id="selectFields">
-        id, officer_ui, officer_name,status, email, security_level, post,
-        create_time, create_by, update_time, update_by, deleted, 
+        id, officer_ui, officer_name,status, email, security_level, post,create_by_type,update_by_type,
+        delete_by_type,create_time, create_by, update_time, update_by, deleted,
         delete_time, delete_by 
     </sql>
 
     <sql id="insertFields">
-        officer_ui, officer_name,status, email, security_level, post,
-        create_time, create_by, update_time, update_by, deleted, delete_time, delete_by
+        officer_ui, officer_name,status, email, security_level, post,create_by_type,update_by_type,
+        delete_by_type, create_time, create_by, update_time, update_by, deleted, delete_time, delete_by
     </sql>
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id" parameterType="InternalNoPicsUser" flushCache="true">
         insert into internal_no_pics_user(<include refid="insertFields"></include>)
         values(
-        #{officerUi}, #{officerName}, #{status}, #{email}, #{securityLevel}, #{post},
-        CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy})
+        #{officerUi}, #{officerName}, #{status}, #{email}, #{securityLevel}, #{post},#{createByType},#{updateByType},
+        #{deleteByType}, CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy})
     </insert>
 
     <update id="update" parameterType="InternalNoPicsUser">
@@ -32,7 +32,10 @@
             email = #{email},
             security_level = #{securityLevel},
             post = #{post},
-            update_by = #{updateBy},
+            create_by_type = #{createByType},
+            update_by_type = #{updateByType},
+            delete_by_type = #{deleteByType},
+            updateBy = #{update_by},
             update_time = CURRENT_TIMESTAMP(6)
         where id = #{id}
         and update_time = #{updateTime}
@@ -112,6 +115,7 @@
 
         set
         delete_by = #{deleteBy},
+        delete_by_type = #{deleteByType},
         deleted = 1,
         delete_time = CURRENT_TIMESTAMP(6)
 
@@ -133,7 +137,8 @@
         <foreach collection="modelList" item="model" separator=",">
         (
                 #{model.officerUi}, #{model.officerName},#{model.status}, #{model.email}, #{model.securityLevel}, #{model.post},
-                CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy}
+                #{model.createByType},#{model.updateByType}, #{model.deleteByType},CURRENT_TIMESTAMP(6),
+                #{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy}
         )
         </foreach>
     </insert>
@@ -165,7 +170,9 @@
         email = #{email},
         post = #{post},
         update_by = #{updateBy},
+        update_by_type = #{updateByType},
         update_time = CURRENT_TIMESTAMP(6)
+
         where id = #{id}
         and update_time = #{updateTime}
         and deleted = 0
@@ -176,6 +183,7 @@
 
         set
         delete_by = #{deleteBy},
+        delete_by_type = #{deleteByType},
         deleted = 1,
         delete_time = CURRENT_TIMESTAMP(6)
 

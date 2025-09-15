@@ -19,4 +19,10 @@ public class SearchInternalNoPicsUserRequest extends Criteria {
     private Integer securityLevel;
 
     private String post;
+
+    private String createByType;
+
+    private String updateByType;
+
+    private String deleteByType;
 }

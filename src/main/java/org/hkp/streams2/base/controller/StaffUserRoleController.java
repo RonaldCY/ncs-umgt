@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 
 @RestController
+@RequestMapping("internal-usr-mgmt-svc")
 public class StaffUserRoleController {
 
     private final Logger logger = LogManager.getLogger(StaffUserRoleController.class);
@@ -36,7 +37,7 @@ public class StaffUserRoleController {
     public ResponseEntity<ResponseWrapper> createStaffUserRole(@RequestBody CreateStaffUserRoleRequest request,
                                                                @RequestHeader(value="accUi") String accUi,
                                                                @RequestHeader(value="accId") String accId,
-                                                               @RequestHeader(value="accName") String accName){
+                                                               @RequestHeader(value="loginType") String loginType){
         val result = staffUserRoleService.createStaffUserRole(request, accId);
         return SystemResponseHelper.ok("Create StaffUserRole successfully", result);
     }
@@ -45,7 +46,7 @@ public class StaffUserRoleController {
     public ResponseEntity<ResponseWrapper> updateStaffUserRole(@RequestBody UpdateStaffUserRoleRequest request, @PathVariable("id") Long id,
                                                                @RequestHeader(value="accUi") String accUi,
                                                                @RequestHeader(value="accId") String accId,
-                                                               @RequestHeader(value="accName") String accName) throws SystemException {
+                                                               @RequestHeader(value="loginType") String loginType) throws SystemException {
         request.setId(id);
         val result = staffUserRoleService.updateStaffUserRole(request, accId);
         return SystemResponseHelper.ok("Update StaffUserRole successfully", result);
@@ -55,7 +56,7 @@ public class StaffUserRoleController {
     public ResponseEntity<ResponseWrapper> deleteStaffUserRole(@RequestBody DeleteStaffUserRoleRequest request, @PathVariable("id") Long id,
                                                                @RequestHeader(value="accUi") String accUi,
                                                                @RequestHeader(value="accId") String accId,
-                                                               @RequestHeader(value="accName") String accName) throws SystemException {
+                                                               @RequestHeader(value="loginType") String loginType) throws SystemException {
         request.setId(id);
         val result = staffUserRoleService.deleteStaffUserRole(request, accId);
         return SystemResponseHelper.ok("Delete StaffUserRole successfully", result);

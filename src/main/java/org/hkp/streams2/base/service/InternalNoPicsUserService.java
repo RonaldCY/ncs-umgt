@@ -104,6 +104,8 @@ public class InternalNoPicsUserService {
         InternalNoPicsUser internalNoPicsUser = DeleteInternalNoPicsUserMapper.INSTANCE.dtoToModel(request);
         dao.delete(internalNoPicsUser, userId);
 
+        //todo update deleteByType sql
+
         logger.info("Done delete internalNoPicsUser");
         return DeleteInternalNoPicsUserMapper.INSTANCE.modelToResponse(internalNoPicsUser);
     }
@@ -173,21 +175,21 @@ public class InternalNoPicsUserService {
 
         // 执行对应的数据库操作
         if (!addRoles.isEmpty()) {
-            noPicsUserRoleDao.addNoPicsUserRoles(addRoles, userInfo.getId(), userId);
+            noPicsUserRoleDao.addNoPicsUserRoles(addRoles, userInfo.getId(), userId,request.getInternalNoPicsUserInfo().getUpdateByType());
         }
         if (!updRoles.isEmpty()) {
             List<NoPicsUserRole> noPicsUserRoles = noPicsUserRoleDao.getNoPicsUserRolesByAkPost(updRoles, oldPicsUserInfo);
-            noPicsUserRoleDao.updateNoPicsUserRoles(noPicsUserRoles, userInfo, userId);
+            noPicsUserRoleDao.updateNoPicsUserRoles(noPicsUserRoles, userInfo, userId,request.getInternalNoPicsUserInfo().getUpdateByType());
         }
         if (!delRoles.isEmpty()) {
-            noPicsUserRoleDao.delNoPicsUserRoles(delRoles, oldPicsUserInfo.getId(), userId);
+            noPicsUserRoleDao.delNoPicsUserRoles(delRoles, oldPicsUserInfo.getId(), userId,request.getInternalNoPicsUserInfo().getUpdateByType());
         }
 
         dao.updNoPicsUserById(userInfo);
         return true;
     }
 
-    public Boolean deletedInternalNoPics(SrchAllUserResult request, String userId) {
+    public Boolean deletedInternalNoPics(SrchAllUserResult request, String userId,String loginType) {
         if (request == null || request.getId() == null) {
             logger.info("Invalid request: missing user info");
             return false;
@@ -198,8 +200,8 @@ public class InternalNoPicsUserService {
             return false;
         }
 
-        noPicsUserRoleDao.moveAllRolesOfNoPicsUser(picsUser, userId);
-        dao.delNoPicsUser(request.getId(), userId);
+        noPicsUserRoleDao.moveAllRolesOfNoPicsUser(picsUser, userId,loginType);
+        dao.delNoPicsUser(request.getId(), userId,loginType);
 
         return true;
     }

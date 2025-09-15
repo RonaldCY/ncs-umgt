@@ -31,6 +31,7 @@ import java.io.IOException;
 import java.io.InputStream;
 
 @RestController
+@RequestMapping("internal-usr-mgmt-svc")
 public class UserController {
 
     private final Logger logger = LogManager.getLogger(UserController.class);
@@ -55,7 +56,7 @@ public class UserController {
     public ResponseEntity<ResponseWrapper> createUser(@RequestBody CreateUserRequest request,
                                                                @RequestHeader(value="accUi") String accUi,
                                                                @RequestHeader(value="accId") String accId,
-                                                               @RequestHeader(value="accName") String accName){
+                                                               @RequestHeader(value="loginType") String loginType){
         val result = userService.createUser(request, accId);
         return SystemResponseHelper.ok("Create User successfully", result);
     }
@@ -64,7 +65,7 @@ public class UserController {
     public ResponseEntity<ResponseWrapper> updateUser(@RequestBody UpdateUserRequest request, @PathVariable("id") Long id,
                                                                @RequestHeader(value="accUi") String accUi,
                                                                @RequestHeader(value="accId") String accId,
-                                                               @RequestHeader(value="accName") String accName) throws SystemException {
+                                                               @RequestHeader(value="loginType") String loginType) throws SystemException {
         request.setId(id);
         val result = userService.updateUser(request, accId);
         return SystemResponseHelper.ok("Update User successfully", result);
@@ -74,7 +75,7 @@ public class UserController {
     public ResponseEntity<ResponseWrapper> deleteUser(@RequestBody DeleteUserRequest request, @PathVariable("id") Long id,
                                                                @RequestHeader(value="accUi") String accUi,
                                                                @RequestHeader(value="accId") String accId,
-                                                               @RequestHeader(value="accName") String accName) throws SystemException {
+                                                               @RequestHeader(value="loginType") String loginType) throws SystemException {
         request.setId(id);
         val result = userService.deleteUser(request, accId);
         return SystemResponseHelper.ok("Delete User successfully", result);
@@ -84,7 +85,7 @@ public class UserController {
     public ResponseEntity<ResponseWrapper> searchSelectRoleList(@RequestBody SearchRole request,
                                                                 @RequestHeader(value="accUi") String accUi,
                                                                 @RequestHeader(value="accId") String accId,
-                                                                @RequestHeader(value="accName") String accName){
+                                                                @RequestHeader(value="loginType") String loginType){
         request.setRoleType("E");
         val result  = roleService.searchSelectRoleList(request);
         return SystemResponseHelper.ok("Search External User Select Role List successfully", result);
@@ -96,7 +97,7 @@ public class UserController {
                                                                @RequestPart(value = "file", required = false) MultipartFile file,
                                                                @RequestHeader(value="accUi") String accUi,
                                                       @RequestHeader(value="accId") String accId,
-                                                      @RequestHeader(value="accName") String accName) throws SystemException {
+                                                      @RequestHeader(value="loginType") String loginType) throws SystemException {
         //校驗驗證 返回錯誤消息
         if(ObjectUtils.isEmpty(request)) throw new SystemException("no user", null);
 
@@ -117,7 +118,7 @@ public class UserController {
                                                               @RequestPart(value = "file", required = false) MultipartFile file,
                                                               @RequestHeader(value="accUi") String accUi,
                                                               @RequestHeader(value="accId") String accId,
-                                                              @RequestHeader(value="accName") String accName) throws SystemException {
+                                                              @RequestHeader(value="loginType") String loginType) throws SystemException {
         //校驗驗證 返回錯誤消息
         if(ObjectUtils.isEmpty(request)) throw new SystemException("no user", null);
 
@@ -138,7 +139,7 @@ public class UserController {
     public ResponseEntity<ResponseWrapper> searchUserList(@RequestBody SearchUserListRequest request,
                                                           @RequestHeader(value="accUi") String accUi,
                                                           @RequestHeader(value="accId") String accId,
-                                                          @RequestHeader(value="accName") String accName){
+                                                          @RequestHeader(value="loginType") String loginType){
         val result  = userService.searchUserList(request);
         return SystemResponseHelper.ok("Search User List successfully", result);
     }
@@ -147,7 +148,7 @@ public class UserController {
 //    public ResponseEntity<ResponseWrapper> getUserCounts(@RequestBody UserCountsRequest request,
 //                                                         @RequestHeader(value="accUi") String accUi,
 //                                                         @RequestHeader(value="accId") String accId,
-//                                                         @RequestHeader(value="accName") String accName){
+//                                                         @RequestHeader(value="loginType") String loginType){
 //        val result = userService.getUserCount(request.getCorpId());
 //        return SystemResponseHelper.ok("Search User Counts successfully", result);
 //    }
@@ -162,7 +163,7 @@ public class UserController {
     public ResponseEntity<ResponseWrapper> searchUserById(@PathVariable("id") Long id,
                                                           @RequestHeader(value="accUi") String accUi,
                                                           @RequestHeader(value="accId") String accId,
-                                                          @RequestHeader(value="accName") String accName) throws SystemException {
+                                                          @RequestHeader(value="loginType") String loginType) throws SystemException {
         val result = userService.findUserById(id);
         if(ObjectUtils.isEmpty(result)) throw new SystemException(" get user info failed", null);
 
@@ -174,7 +175,7 @@ public class UserController {
     public ResponseEntity<ResponseWrapper> deleteUser(@RequestBody CreateCorporateUserRequest corporateUserResponse,
                                                       @RequestHeader(value="accUi") String accUi,
                                                       @RequestHeader(value="accId") String accId,
-                                                      @RequestHeader(value="accName") String accName) throws SystemException {
+                                                      @RequestHeader(value="loginType") String loginType) throws SystemException {
         corporateUserResponse.setLoginId(accId);
         String validation = userService.deleteValidation(corporateUserResponse);
 
@@ -188,7 +189,7 @@ public class UserController {
     public ResponseEntity<ResponseWrapper> changePassword(@RequestBody ChangePasswordResponse changePasswordResponse,
                                                           @RequestHeader(value="accUi") String accUi,
                                                           @RequestHeader(value="accId") String accId,
-                                                          @RequestHeader(value="accName") String accName) throws SystemException {
+                                                          @RequestHeader(value="loginType") String loginType) throws SystemException {
 
         val passwordValidation = userService.changePasswordValidation(changePasswordResponse);
         if(ObjectUtils.isNotEmpty(passwordValidation)) throw new SystemException("Change Password failed", passwordValidation);

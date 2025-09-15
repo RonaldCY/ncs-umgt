@@ -16,6 +16,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
+@RequestMapping("internal-usr-mgmt-svc")
 public class UserGroupPrivilegeAssignmentController {
 
     private final Logger logger = LogManager.getLogger(UserGroupPrivilegeAssignmentController.class);
@@ -34,7 +35,7 @@ public class UserGroupPrivilegeAssignmentController {
     public ResponseEntity<ResponseWrapper> createUserGroupPrivilegeAssignment(@RequestBody CreateUserGroupPrivilegeAssignmentRequest request,
                                                                @RequestHeader(value="accUi") String accUi,
                                                                @RequestHeader(value="accId") String accId,
-                                                               @RequestHeader(value="accName") String accName){
+                                                               @RequestHeader(value="loginType") String loginType){
         val result = userGroupPrivilegeAssignmentService.createUserGroupPrivilegeAssignment(request, accId);
         return SystemResponseHelper.ok("Create UserGroupPrivilegeAssignment successfully", result);
     }
@@ -43,7 +44,7 @@ public class UserGroupPrivilegeAssignmentController {
     public ResponseEntity<ResponseWrapper> updateUserGroupPrivilegeAssignment(@RequestBody UpdateUserGroupPrivilegeAssignmentRequest request, @PathVariable("id") Long id,
                                                                @RequestHeader(value="accUi") String accUi,
                                                                @RequestHeader(value="accId") String accId,
-                                                               @RequestHeader(value="accName") String accName) throws SystemException {
+                                                               @RequestHeader(value="loginType") String loginType) throws SystemException {
         request.setId(id);
         val result = userGroupPrivilegeAssignmentService.updateUserGroupPrivilegeAssignment(request, accId);
         return SystemResponseHelper.ok("Update UserGroupPrivilegeAssignment successfully", result);
@@ -53,7 +54,7 @@ public class UserGroupPrivilegeAssignmentController {
     public ResponseEntity<ResponseWrapper> deleteUserGroupPrivilegeAssignment(@RequestBody DeleteUserGroupPrivilegeAssignmentRequest request, @PathVariable("id") Long id,
                                                                @RequestHeader(value="accUi") String accUi,
                                                                @RequestHeader(value="accId") String accId,
-                                                               @RequestHeader(value="accName") String accName) throws SystemException {
+                                                               @RequestHeader(value="loginType") String loginType) throws SystemException {
         request.setId(id);
         val result = userGroupPrivilegeAssignmentService.deleteUserGroupPrivilegeAssignment(request, accId);
         return SystemResponseHelper.ok("Delete UserGroupPrivilegeAssignment successfully", result);

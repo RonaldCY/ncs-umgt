@@ -18,4 +18,10 @@ public class CreateUserProfile {
     private Integer securityLevel;
 
     private String createBy;
+
+    private String createByType;
+
+    private String updateByType;
+
+    private String deleteByType;
 }

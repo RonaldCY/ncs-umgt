@@ -16,6 +16,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
+@RequestMapping("internal-usr-mgmt-svc")
 public class UserGroupController {
 
     private final Logger logger = LogManager.getLogger(UserGroupController.class);
@@ -34,7 +35,7 @@ public class UserGroupController {
     public ResponseEntity<ResponseWrapper> createUserGroup(@RequestBody CreateUserGroupRequest request,
                                                                @RequestHeader(value="accUi") String accUi,
                                                                @RequestHeader(value="accId") String accId,
-                                                               @RequestHeader(value="accName") String accName){
+                                                               @RequestHeader(value="loginType") String loginType){
         val result = userGroupService.createUserGroup(request, accId);
         return SystemResponseHelper.ok("Create UserGroup successfully", result);
     }
@@ -43,7 +44,7 @@ public class UserGroupController {
     public ResponseEntity<ResponseWrapper> updateUserGroup(@RequestBody UpdateUserGroupRequest request, @PathVariable("id") Long id,
                                                                @RequestHeader(value="accUi") String accUi,
                                                                @RequestHeader(value="accId") String accId,
-                                                               @RequestHeader(value="accName") String accName) throws SystemException {
+                                                               @RequestHeader(value="loginType") String loginType) throws SystemException {
         request.setId(id);
         val result = userGroupService.updateUserGroup(request, accId);
         return SystemResponseHelper.ok("Update UserGroup successfully", result);
@@ -53,7 +54,7 @@ public class UserGroupController {
     public ResponseEntity<ResponseWrapper> deleteUserGroup(@RequestBody DeleteUserGroupRequest request, @PathVariable("id") Long id,
                                                                @RequestHeader(value="accUi") String accUi,
                                                                @RequestHeader(value="accId") String accId,
-                                                               @RequestHeader(value="accName") String accName) throws SystemException {
+                                                               @RequestHeader(value="loginType") String loginType) throws SystemException {
         request.setId(id);
         val result = userGroupService.deleteUserGroup(request, accId);
         return SystemResponseHelper.ok("Delete UserGroup successfully", result);
@@ -62,7 +63,7 @@ public class UserGroupController {
     @GetMapping(path = "/api/v1/user-managements/user-group")
     public ResponseEntity<ResponseWrapper> getUserGroupsForCorpUser(@RequestHeader(value="accUi") String accUi,
                                                                     @RequestHeader(value="accId") String accId,
-                                                                    @RequestHeader(value="accName") String accName) {
+                                                                    @RequestHeader(value="loginType") String loginType) {
         val result = userGroupService.getUserGroups("E", true);
         return SystemResponseHelper.ok("Load UserGroup successfully", result);
     }

@@ -16,5 +16,10 @@ public class UpdateInternalPicsUserRequest {
         private Integer securityLevel;
     
         private LocalDateTime updateTime;
-    
+
+        private String createByType;
+
+        private String updateByType;
+
+        private String deleteByType;
 }

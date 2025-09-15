@@ -16,5 +16,10 @@ public class CreateStaffUserRoleRequest {
     private Long roleId;
     
     private Long userId;
-    
+
+    private String createByType;
+
+    private String updateByType;
+
+    private String deleteByType;
 }

@@ -20,6 +20,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
+@RequestMapping("internal-usr-mgmt-svc")
 public class InternalNoPicsUserController {
 
     private final Logger logger = LogManager.getLogger(InternalNoPicsUserController.class);
@@ -28,84 +29,95 @@ public class InternalNoPicsUserController {
     private InternalNoPicsUserService internalNoPicsUserService;
 
 
-    @PostMapping("/api/v1/internal-usr-mgmt-svc/internal-no-pics-user")
+    @PostMapping("/api/v1/internal-no-pics-user")
     public ResponseEntity<ResponseWrapper> searchInternalNoPicsUser(@RequestBody SearchInternalNoPicsUserRequest request){
         val result  = internalNoPicsUserService.searchQuery(request);
         return SystemResponseHelper.ok("Search InternalNoPicsUser successfully", result);
     }
 
-    @PostMapping("/api/v1/internal-usr-mgmt-svc/internal-no-pics-user/create")
+    @PostMapping("/api/v1/internal-no-pics-user/create")
     public ResponseEntity<ResponseWrapper> createInternalNoPicsUser(@RequestBody CreateInternalNoPicsUserRequest request,
                                                                @RequestHeader(value="accUi") String accUi,
                                                                @RequestHeader(value="accId") String accId,
-                                                               @RequestHeader(value="accName") String accName){
+                                                               @RequestHeader(value="loginType") String loginType){
+        request.setCreateByType(loginType);
+        request.setUpdateByType(loginType);
+
         val result = internalNoPicsUserService.createInternalNoPicsUser(request, accId);
         return SystemResponseHelper.ok("Create InternalNoPicsUser successfully", result);
     }
 
-    @PostMapping("/api/v1/internal-usr-mgmt-svc/internal-no-pics-user/{id}/update")
+    @PostMapping("/api/v1/internal-no-pics-user/{id}/update")
     public ResponseEntity<ResponseWrapper> updateInternalNoPicsUser(@RequestBody UpdateInternalNoPicsUserRequest request, @PathVariable("id") Long id,
                                                                @RequestHeader(value="accUi") String accUi,
                                                                @RequestHeader(value="accId") String accId,
-                                                               @RequestHeader(value="accName") String accName) throws SystemException {
+                                                               @RequestHeader(value="loginType") String loginType) throws SystemException {
         request.setId(id);
+        request.setUpdateByType(loginType);
+
         val result = internalNoPicsUserService.updateInternalNoPicsUser(request, accId);
         return SystemResponseHelper.ok("Update InternalNoPicsUser successfully", result);
     }
 
-    @PostMapping("/api/v1/internal-usr-mgmt-svc/internal-no-pics-user/{id}/delete")
+    @PostMapping("/api/v1/internal-no-pics-user/{id}/delete")
     public ResponseEntity<ResponseWrapper> deleteInternalNoPicsUser(@RequestBody DeleteInternalNoPicsUserRequest request, @PathVariable("id") Long id,
                                                                @RequestHeader(value="accUi") String accUi,
                                                                @RequestHeader(value="accId") String accId,
-                                                               @RequestHeader(value="accName") String accName) throws SystemException {
+                                                               @RequestHeader(value="loginType") String loginType) throws SystemException {
         request.setId(id);
+
         val result = internalNoPicsUserService.deleteInternalNoPicsUser(request, accId);
         return SystemResponseHelper.ok("Delete InternalNoPicsUser successfully", result);
     }
 
-    @PostMapping("/api/v1/internal-usr-mgmt-svc/internal-no-pics-user/search-no-pics-user")
+    @PostMapping("/api/v1/internal-no-pics-user/search-no-pics-user")
     public ResponseEntity<ResponseWrapper> searchInternalNoPics(@RequestBody SearchNoPicsUserRequest request,
                                                          @RequestHeader(value="accUi") String accUi,
                                                          @RequestHeader(value="accId") String accId,
-                                                         @RequestHeader(value="accName") String accName) throws SystemException {
+                                                         @RequestHeader(value="loginType") String loginType) throws SystemException {
 
         val result = internalNoPicsUserService.searchInternalNoPics(request);
         return SystemResponseHelper.ok("Search InternalNoPicsUser successfully", result);
     }
 
-    @PostMapping("/api/v1/internal-usr-mgmt-svc/internal-no-pics-user/create-internal-no-pics-user")
+    @PostMapping("/api/v1/internal-no-pics-user/create-internal-no-pics-user")
     public ResponseEntity<ResponseWrapper> createUserProfile(@RequestBody CreateInternalNoPicsUserReq request,
                                                              @RequestHeader(value="accUi") String accUi,
                                                              @RequestHeader(value="accId") String accId,
-                                                             @RequestHeader(value="accName") String accName){
+                                                             @RequestHeader(value="loginType") String loginType){
+        request.getUserInfo().setCreateByType(loginType);
+        request.getUserInfo().setUpdateByType(loginType);
+
         val result = internalNoPicsUserService.createInternalNoPics(request, accId);
         return SystemResponseHelper.ok("Create InternalNoPicsUser successfully", result);
     }
 
-    @PostMapping("/api/v1/internal-usr-mgmt-svc/internal-no-pics-user/load-user-no-pics")
+    @PostMapping("/api/v1/internal-no-pics-user/load-user-no-pics")
     public ResponseEntity<ResponseWrapper> loadUserProfile(@RequestBody SrchAllUserResult request,
                                                            @RequestHeader(value="accUi") String accUi,
                                                            @RequestHeader(value="accId") String accId,
-                                                           @RequestHeader(value="accName") String accName){
+                                                           @RequestHeader(value="loginType") String loginType){
         val result = internalNoPicsUserService.loadInternalNoPicsUser(request);
         return SystemResponseHelper.ok("Load InternalNoPicsUser successfully", result);
     }
 
-    @PostMapping("/api/v1/internal-usr-mgmt-svc/internal-no-pics-user/upd-user-no-pics")
+    @PostMapping("/api/v1/internal-no-pics-user/upd-user-no-pics")
     public ResponseEntity<ResponseWrapper> updateUserProfile(@RequestBody InternalNoPicsUserDetails request,
                                                              @RequestHeader(value="accUi") String accUi,
                                                              @RequestHeader(value="accId") String accId,
-                                                             @RequestHeader(value="accName") String accName){
+                                                             @RequestHeader(value="loginType") String loginType){
+        request.getInternalNoPicsUserInfo().setUpdateByType(loginType);
+
         val result = internalNoPicsUserService.updateInternalNoPics(request,accId);
         return SystemResponseHelper.ok("update InternalNoPicsUser successfully", result);
     }
 
-    @PostMapping("/api/v1/internal-usr-mgmt-svc/internal-no-pics-user/delete-user-no-pics")
+    @PostMapping("/api/v1/internal-no-pics-user/delete-user-no-pics")
     public ResponseEntity<ResponseWrapper> deletedUserProfile(@RequestBody SrchAllUserResult request,
                                                               @RequestHeader(value="accUi") String accUi,
                                                               @RequestHeader(value="accId") String accId,
-                                                              @RequestHeader(value="accName") String accName){
-        val result = internalNoPicsUserService.deletedInternalNoPics(request,accId);
+                                                              @RequestHeader(value="loginType") String loginType){
+        val result = internalNoPicsUserService.deletedInternalNoPics(request,accId,loginType);
         return SystemResponseHelper.ok("delete InternalNoPicsUser successfully", result);
     }
 

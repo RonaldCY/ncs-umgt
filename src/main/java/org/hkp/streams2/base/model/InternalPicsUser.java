@@ -12,5 +12,10 @@ public class InternalPicsUser extends Entity {
     private String caseReference;
 
     private Integer securityLevel;
-    
+
+    private String createByType;
+
+    private String updateByType;
+
+    private String deleteByType;
 }

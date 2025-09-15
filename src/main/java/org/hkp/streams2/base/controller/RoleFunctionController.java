@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 
 @RestController
+@RequestMapping("internal-usr-mgmt-svc")
 public class RoleFunctionController {
 
     private final Logger logger = LogManager.getLogger(RoleFunctionController.class);
@@ -36,7 +37,7 @@ public class RoleFunctionController {
     public ResponseEntity<ResponseWrapper> createRoleFunction(@RequestBody CreateRoleFunctionRequest request,
                                                                @RequestHeader(value="accUi") String accUi,
                                                                @RequestHeader(value="accId") String accId,
-                                                               @RequestHeader(value="accName") String accName){
+                                                               @RequestHeader(value="loginType") String loginType){
         val result = roleFunctionService.createRoleFunction(request, accId);
         return SystemResponseHelper.ok("Create RoleFunction successfully", result);
     }
@@ -45,7 +46,7 @@ public class RoleFunctionController {
     public ResponseEntity<ResponseWrapper> updateRoleFunction(@RequestBody UpdateRoleFunctionRequest request, @PathVariable("id") Long id,
                                                                @RequestHeader(value="accUi") String accUi,
                                                                @RequestHeader(value="accId") String accId,
-                                                               @RequestHeader(value="accName") String accName) throws SystemException {
+                                                               @RequestHeader(value="loginType") String loginType) throws SystemException {
         request.setId(id);
         val result = roleFunctionService.updateRoleFunction(request, accId);
         return SystemResponseHelper.ok("Update RoleFunction successfully", result);
@@ -55,7 +56,7 @@ public class RoleFunctionController {
     public ResponseEntity<ResponseWrapper> deleteRoleFunction(@RequestBody DeleteRoleFunctionRequest request, @PathVariable("id") Long id,
                                                                @RequestHeader(value="accUi") String accUi,
                                                                @RequestHeader(value="accId") String accId,
-                                                               @RequestHeader(value="accName") String accName) throws SystemException {
+                                                               @RequestHeader(value="loginType") String loginType) throws SystemException {
         request.setId(id);
         val result = roleFunctionService.deleteRoleFunction(request, accId);
         return SystemResponseHelper.ok("Delete RoleFunction successfully", result);

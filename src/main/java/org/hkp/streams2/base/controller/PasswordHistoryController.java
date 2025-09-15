@@ -16,6 +16,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
+@RequestMapping("internal-usr-mgmt-svc")
 public class PasswordHistoryController {
 
     private final Logger logger = LogManager.getLogger(PasswordHistoryController.class);
@@ -34,7 +35,7 @@ public class PasswordHistoryController {
     public ResponseEntity<ResponseWrapper> createPasswordHistory(@RequestBody CreatePasswordHistoryRequest request,
                                                                @RequestHeader(value="accUi") String accUi,
                                                                @RequestHeader(value="accId") String accId,
-                                                               @RequestHeader(value="accName") String accName){
+                                                               @RequestHeader(value="loginType") String loginType){
         val result = passwordHistoryService.createPasswordHistory(request, accId);
         return SystemResponseHelper.ok("Create PasswordHistory successfully", result);
     }
@@ -43,7 +44,7 @@ public class PasswordHistoryController {
     public ResponseEntity<ResponseWrapper> updatePasswordHistory(@RequestBody UpdatePasswordHistoryRequest request, @PathVariable("id") Long id,
                                                                @RequestHeader(value="accUi") String accUi,
                                                                @RequestHeader(value="accId") String accId,
-                                                               @RequestHeader(value="accName") String accName) throws SystemException {
+                                                               @RequestHeader(value="loginType") String loginType) throws SystemException {
         request.setId(id);
         val result = passwordHistoryService.updatePasswordHistory(request, accId);
         return SystemResponseHelper.ok("Update PasswordHistory successfully", result);
@@ -53,7 +54,7 @@ public class PasswordHistoryController {
     public ResponseEntity<ResponseWrapper> deletePasswordHistory(@RequestBody DeletePasswordHistoryRequest request, @PathVariable("id") Long id,
                                                                @RequestHeader(value="accUi") String accUi,
                                                                @RequestHeader(value="accId") String accId,
-                                                               @RequestHeader(value="accName") String accName) throws SystemException {
+                                                               @RequestHeader(value="loginType") String loginType) throws SystemException {
         request.setId(id);
         val result = passwordHistoryService.deletePasswordHistory(request, accId);
         return SystemResponseHelper.ok("Delete PasswordHistory successfully", result);

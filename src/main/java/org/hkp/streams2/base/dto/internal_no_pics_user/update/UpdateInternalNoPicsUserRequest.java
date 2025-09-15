@@ -22,5 +22,10 @@ public class UpdateInternalNoPicsUserRequest {
         private String post;
 
         private LocalDateTime updateTime;
-    
+
+        private String createByType;
+
+        private String updateByType;
+
+        private String deleteByType;
 }

@@ -41,10 +41,11 @@ public class InternalNoPicsUserDao extends BaseDao<InternalNoPicsUser> {
         this.sqlSession.update("%s.updNoPicsUserById".formatted(getNamespace()),request);
     }
 
-    public void delNoPicsUser(Long id,String deleteBy){
+    public void delNoPicsUser(Long id,String deleteBy,String deleteByType){
         Map<String,Object> map= new HashMap<>();
         map.put("id",id);
         map.put("deleteBy",deleteBy);
+        map.put("deleteByType",deleteByType);
         this.sqlSession.update("%s.delNoPicsUser".formatted(getNamespace()),map);
     }
 
