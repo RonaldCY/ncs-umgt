@@ -14,6 +14,12 @@ public class CreateInternalPicsUserResponse {
         private String status;
 
         private Integer securityLevel;
+
+        private String createByType;
+
+        private String updateByType;
+
+        private String deleteByType;
     
         private LocalDateTime createTime;
     

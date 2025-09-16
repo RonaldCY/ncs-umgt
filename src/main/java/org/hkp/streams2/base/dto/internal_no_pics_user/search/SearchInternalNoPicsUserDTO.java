@@ -21,6 +21,12 @@ public class SearchInternalNoPicsUserDTO {
 
     private String post;
 
+    private String createByType;
+
+    private String updateByType;
+
+    private String deleteByType;
+
     private LocalDateTime createTime;
   
     private String createBy;

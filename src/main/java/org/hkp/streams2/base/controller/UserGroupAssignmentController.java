@@ -16,6 +16,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
+@RequestMapping("internal-usr-mgmt-svc")
 public class UserGroupAssignmentController {
 
     private final Logger logger = LogManager.getLogger(UserGroupAssignmentController.class);
@@ -34,7 +35,7 @@ public class UserGroupAssignmentController {
     public ResponseEntity<ResponseWrapper> createUserGroupAssignment(@RequestBody CreateUserGroupAssignmentRequest request,
                                                                @RequestHeader(value="accUi") String accUi,
                                                                @RequestHeader(value="accId") String accId,
-                                                               @RequestHeader(value="accName") String accName){
+                                                               @RequestHeader(value="loginType") String loginType){
         val result = userGroupAssignmentService.createUserGroupAssignment(request, accId);
         return SystemResponseHelper.ok("Create UserGroupAssignment successfully", result);
     }
@@ -43,7 +44,7 @@ public class UserGroupAssignmentController {
     public ResponseEntity<ResponseWrapper> updateUserGroupAssignment(@RequestBody UpdateUserGroupAssignmentRequest request, @PathVariable("id") Long id,
                                                                @RequestHeader(value="accUi") String accUi,
                                                                @RequestHeader(value="accId") String accId,
-                                                               @RequestHeader(value="accName") String accName) throws SystemException {
+                                                               @RequestHeader(value="loginType") String loginType) throws SystemException {
         request.setId(id);
         val result = userGroupAssignmentService.updateUserGroupAssignment(request, accId);
         return SystemResponseHelper.ok("Update UserGroupAssignment successfully", result);
@@ -53,7 +54,7 @@ public class UserGroupAssignmentController {
     public ResponseEntity<ResponseWrapper> deleteUserGroupAssignment(@RequestBody DeleteUserGroupAssignmentRequest request, @PathVariable("id") Long id,
                                                                @RequestHeader(value="accUi") String accUi,
                                                                @RequestHeader(value="accId") String accId,
-                                                               @RequestHeader(value="accName") String accName) throws SystemException {
+                                                               @RequestHeader(value="loginType") String loginType) throws SystemException {
         request.setId(id);
         val result = userGroupAssignmentService.deleteUserGroupAssignment(request, accId);
         return SystemResponseHelper.ok("Delete UserGroupAssignment successfully", result);

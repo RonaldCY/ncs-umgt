@@ -28,5 +28,10 @@ public class UpdateInternalPicsUserResponse {
         private LocalDateTime deleteTime;
     
         private String deleteBy;
-    
+
+        private String createByType;
+
+        private String updateByType;
+
+        private String deleteByType;
 }

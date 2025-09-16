@@ -37,11 +37,12 @@ public class NoPicsUserRoleDao extends BaseDao<NoPicsUserRole> {
         return  this.sqlSession.selectList("%s.findNoPicsUserRoles".formatted(getNamespace()),internalNoPicsUserId);
     }
 
-    public void delNoPicsUserRoles(List<Long> roleIdList,Long internalNoPicsUserId, String deleteBy){
+    public void delNoPicsUserRoles(List<Long> roleIdList,Long internalNoPicsUserId, String deleteBy, String deleteByType){
         Map<String,Object> map= new HashMap<>();
         map.put("roleIdList",roleIdList);
         map.put("internalNoPicsUserId",internalNoPicsUserId);
         map.put("deleteBy",deleteBy);
+        map.put("deleteByType",deleteByType);
         this.sqlSession.update("%s.delNoPicsUserRoles".formatted(getNamespace()),map);
     }
 
@@ -52,18 +53,21 @@ public class NoPicsUserRoleDao extends BaseDao<NoPicsUserRole> {
         return  this.sqlSession.selectList("%s.getIdsByUserRoleInfo".formatted(getNamespace()));
     }
 
-    public void addNoPicsUserRoles(List<Long> roleIdList, Long internalNoPicsUserId, String createBy){
+    public void addNoPicsUserRoles(List<Long> roleIdList, Long internalNoPicsUserId, String createBy, String createByType){
         Map<String,Object> map= new HashMap<>();
         map.put("roleIdList",roleIdList);
         map.put("internalNoPicsUserId",internalNoPicsUserId);
         map.put("createBy",createBy);
+        map.put("createByType",createByType);
+        map.put("updateByType",createByType);
         this.sqlSession.insert("%s.addNoPicsUserRoles".formatted(getNamespace()),map);
     }
 
-    public void moveAllRolesOfNoPicsUser(InternalNoPicsUser noPicsUser, String deleteBy){
+    public void moveAllRolesOfNoPicsUser(InternalNoPicsUser noPicsUser, String deleteBy,String deleteByType){
         Map<String,Object> map= new HashMap<>();
         map.put("noPicsUser",noPicsUser);
         map.put("deleteBy",deleteBy);
+        map.put("deleteByType",deleteByType);
         this.sqlSession.update("%s.moveAllRolesOfNoPicsUser".formatted(getNamespace()),map);
     }
 
@@ -75,11 +79,12 @@ public class NoPicsUserRoleDao extends BaseDao<NoPicsUserRole> {
     }
 
 
-    public void updateNoPicsUserRoles(List<NoPicsUserRole> noPicsUserRoles,InternalNoPicsUser userInfo, String updateBy){
+    public void updateNoPicsUserRoles(List<NoPicsUserRole> noPicsUserRoles,InternalNoPicsUser userInfo, String updateBy, String updateByType){
         Map<String,Object> map= new HashMap<>();
         map.put("noPicsUserRoles",noPicsUserRoles);
         map.put("userInfo",userInfo);
         map.put("updateBy",updateBy);
+        map.put("updateByType",updateByType);
         this.sqlSession.update("%s.updateNoPicsUserRoles".formatted(getNamespace()),map);
     }
 

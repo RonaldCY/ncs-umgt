@@ -16,6 +16,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
+@RequestMapping("internal-usr-mgmt-svc")
 public class UserStatusController {
 
     private final Logger logger = LogManager.getLogger(UserStatusController.class);
@@ -34,7 +35,7 @@ public class UserStatusController {
     public ResponseEntity<ResponseWrapper> createUserStatus(@RequestBody CreateUserStatusRequest request,
                                                                @RequestHeader(value="accUi") String accUi,
                                                                @RequestHeader(value="accId") String accId,
-                                                               @RequestHeader(value="accName") String accName){
+                                                               @RequestHeader(value="loginType") String loginType){
         val result = userStatusService.createUserStatus(request, accId);
         return SystemResponseHelper.ok("Create UserStatus successfully", result);
     }
@@ -43,7 +44,7 @@ public class UserStatusController {
     public ResponseEntity<ResponseWrapper> updateUserStatus(@RequestBody UpdateUserStatusRequest request, @PathVariable("id") Long id,
                                                                @RequestHeader(value="accUi") String accUi,
                                                                @RequestHeader(value="accId") String accId,
-                                                               @RequestHeader(value="accName") String accName) throws SystemException {
+                                                               @RequestHeader(value="loginType") String loginType) throws SystemException {
         request.setId(id);
         val result = userStatusService.updateUserStatus(request, accId);
         return SystemResponseHelper.ok("Update UserStatus successfully", result);
@@ -53,7 +54,7 @@ public class UserStatusController {
     public ResponseEntity<ResponseWrapper> deleteUserStatus(@RequestBody DeleteUserStatusRequest request, @PathVariable("id") Long id,
                                                                @RequestHeader(value="accUi") String accUi,
                                                                @RequestHeader(value="accId") String accId,
-                                                               @RequestHeader(value="accName") String accName) throws SystemException {
+                                                               @RequestHeader(value="loginType") String loginType) throws SystemException {
         request.setId(id);
         val result = userStatusService.deleteUserStatus(request, accId);
         return SystemResponseHelper.ok("Delete UserStatus successfully", result);

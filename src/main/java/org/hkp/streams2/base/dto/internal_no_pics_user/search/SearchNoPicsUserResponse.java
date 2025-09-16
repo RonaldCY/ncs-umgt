@@ -21,4 +21,10 @@ public class SearchNoPicsUserResponse {
     private Integer securityLevel;
 
     private String post;
+
+    private String createByType;
+
+    private String updateByType;
+
+    private String deleteByType;
 }
