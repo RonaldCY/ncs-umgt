@@ -68,7 +68,7 @@ public class JWTSecurityConfig {
         configuration.setAllowedOriginPatterns(
                 Arrays.asList("*"));
         configuration.setAllowedMethods(Arrays.asList("*"));
-        configuration.setAllowedHeaders(Arrays.asList("authorization", "content-type", "x-auth-token","accId","accName","accUi"));
+        configuration.setAllowedHeaders(Arrays.asList("authorization", "content-type", "x-auth-token","accId","accName","accUi","loginType"));
         configuration.setExposedHeaders(Arrays.asList("x-auth-token"));
         configuration.setAllowCredentials(true);
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();

@@ -16,7 +16,13 @@ public class DeleteStaffUserRoleResponse {
         private Long roleId;
     
         private Long userId;
-    
+
+        private String createByType;
+
+        private String updateByType;
+
+        private String deleteByType;
+
         private LocalDateTime createTime;
     
         private String createBy;

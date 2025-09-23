@@ -24,6 +24,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 
 @RestController
+@RequestMapping("internal-usr-mgmt-svc")
 public class RoleController {
 
     private final Logger logger = LogManager.getLogger(RoleController.class);
@@ -35,7 +36,7 @@ public class RoleController {
     public ResponseEntity<ResponseWrapper> getRoleDetail(@PathVariable("id") Long id,
                                                           @RequestHeader(value="accUi") String accUi,
                                                           @RequestHeader(value="accId") String accId,
-                                                          @RequestHeader(value="accName") String accName){
+                                                          @RequestHeader(value="loginType") String loginType){
         val result  = roleService.getRoleDetail(id);
         return SystemResponseHelper.ok("Search Role Detail successfully", result);
     }
@@ -44,7 +45,7 @@ public class RoleController {
     public ResponseEntity<ResponseWrapper> searchRoleList(@RequestBody SearchRole request,
                                                           @RequestHeader(value="accUi") String accUi,
                                                           @RequestHeader(value="accId") String accId,
-                                                          @RequestHeader(value="accName") String accName){
+                                                          @RequestHeader(value="loginType") String loginType){
         val result  = roleService.searchRoleList(request);
         return SystemResponseHelper.ok("Search Role List successfully", result);
     }
@@ -53,7 +54,7 @@ public class RoleController {
     public ResponseEntity<ResponseWrapper> createRoleFunction(@RequestBody CreateRoleAndFunctionRequest request,
                                                       @RequestHeader(value="accUi") String accUi,
                                                       @RequestHeader(value="accId") String accId,
-                                                      @RequestHeader(value="accName") String accName) throws SystemException {
+                                                      @RequestHeader(value="loginType") String loginType) throws SystemException {
         String validationRoleName = roleService.validationRoleName(CreateRoleMapper.INSTANCE.dtoToUpdateModel(request));
         if (StringUtils.isNotBlank(validationRoleName)) throw new SystemException(validationRoleName);
 
@@ -65,7 +66,7 @@ public class RoleController {
     public ResponseEntity<ResponseWrapper> updateRoleFunction(@RequestBody UpdateRoleAndFunctionRequest request,
                                                               @RequestHeader(value="accUi") String accUi,
                                                               @RequestHeader(value="accId") String accId,
-                                                              @RequestHeader(value="accName") String accName) throws SystemException {
+                                                              @RequestHeader(value="loginType") String loginType) throws SystemException {
         String validationRoleName = roleService.validationRoleName(request);
         if (StringUtils.isNotBlank(validationRoleName)) throw new SystemException(validationRoleName);
 
@@ -77,7 +78,7 @@ public class RoleController {
     public void deleteRole(@RequestBody Role id,
                                                          @RequestHeader(value="accUi") String accUi,
                                                          @RequestHeader(value="accId") String accId,
-                                                         @RequestHeader(value="accName") String accName){
+                                                         @RequestHeader(value="loginType") String loginType){
         roleService.deleteRoleFunction(id,accId);
     }
 
@@ -85,7 +86,7 @@ public class RoleController {
     public ResponseEntity<ResponseWrapper> searchRole(@RequestBody SearchRoleRequest request,
                                                       @RequestHeader(value="accUi") String accUi,
                                                       @RequestHeader(value="accId") String accId,
-                                                      @RequestHeader(value="accName") String accName){
+                                                      @RequestHeader(value="loginType") String loginType){
         val result  = roleService.searchQuery(request);
         return SystemResponseHelper.ok("Search Role successfully", result);
     }
@@ -94,7 +95,7 @@ public class RoleController {
     public ResponseEntity<ResponseWrapper> createRole(@RequestBody CreateRoleRequest request,
                                                                @RequestHeader(value="accUi") String accUi,
                                                                @RequestHeader(value="accId") String accId,
-                                                               @RequestHeader(value="accName") String accName){
+                                                               @RequestHeader(value="loginType") String loginType){
         val result = roleService.createRole(request, accId);
         return SystemResponseHelper.ok("Create Role successfully", result);
     }
@@ -103,7 +104,7 @@ public class RoleController {
     public ResponseEntity<ResponseWrapper> updateRole(@RequestBody UpdateRoleRequest request, @PathVariable("id") Long id,
                                                                @RequestHeader(value="accUi") String accUi,
                                                                @RequestHeader(value="accId") String accId,
-                                                               @RequestHeader(value="accName") String accName) throws SystemException {
+                                                               @RequestHeader(value="loginType") String loginType) throws SystemException {
         request.setId(id);
         val result = roleService.updateRole(request, accId);
         return SystemResponseHelper.ok("Update Role successfully", result);
@@ -113,7 +114,7 @@ public class RoleController {
     public ResponseEntity<ResponseWrapper> deleteRole(@RequestBody DeleteRoleRequest request, @PathVariable("id") Long id,
                                                                @RequestHeader(value="accUi") String accUi,
                                                                @RequestHeader(value="accId") String accId,
-                                                               @RequestHeader(value="accName") String accName) throws SystemException {
+                                                               @RequestHeader(value="loginType") String loginType) throws SystemException {
         request.setId(id);
         val result = roleService.deleteRole(request, accId);
         return SystemResponseHelper.ok("Delete Role successfully", result);

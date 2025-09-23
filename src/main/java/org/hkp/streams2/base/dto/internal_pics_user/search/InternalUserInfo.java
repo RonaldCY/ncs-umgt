@@ -26,4 +26,10 @@ public class InternalUserInfo {
     private String accUi;
 
     private String loginType;
+
+    private String createByType;
+
+    private String updateByType;
+
+    private String deleteByType;
 }

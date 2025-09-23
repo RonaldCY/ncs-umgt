@@ -18,6 +18,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 
 @RestController
+@RequestMapping("internal-usr-mgmt-svc")
 public class FunctionController {
 
     private final Logger logger = LogManager.getLogger(FunctionController.class);
@@ -41,7 +42,7 @@ public class FunctionController {
     public ResponseEntity<ResponseWrapper> createFunction(@RequestBody CreateFunctionRequest request,
                                                                @RequestHeader(value="accUi") String accUi,
                                                                @RequestHeader(value="accId") String accId,
-                                                               @RequestHeader(value="accName") String accName){
+                                                               @RequestHeader(value="loginType") String loginType){
         val result = functionService.createFunction(request, accId);
         return SystemResponseHelper.ok("Create Function successfully", result);
     }
@@ -50,7 +51,7 @@ public class FunctionController {
     public ResponseEntity<ResponseWrapper> updateFunction(@RequestBody UpdateFunctionRequest request, @PathVariable("id") Long id,
                                                                @RequestHeader(value="accUi") String accUi,
                                                                @RequestHeader(value="accId") String accId,
-                                                               @RequestHeader(value="accName") String accName) throws SystemException {
+                                                               @RequestHeader(value="loginType") String loginType) throws SystemException {
         request.setId(id);
         val result = functionService.updateFunction(request, accId);
         return SystemResponseHelper.ok("Update Function successfully", result);
@@ -60,7 +61,7 @@ public class FunctionController {
     public ResponseEntity<ResponseWrapper> deleteFunction(@RequestBody DeleteFunctionRequest request, @PathVariable("id") Long id,
                                                                @RequestHeader(value="accUi") String accUi,
                                                                @RequestHeader(value="accId") String accId,
-                                                               @RequestHeader(value="accName") String accName) throws SystemException {
+                                                               @RequestHeader(value="loginType") String loginType) throws SystemException {
         request.setId(id);
         val result = functionService.deleteFunction(request, accId);
         return SystemResponseHelper.ok("Delete Function successfully", result);

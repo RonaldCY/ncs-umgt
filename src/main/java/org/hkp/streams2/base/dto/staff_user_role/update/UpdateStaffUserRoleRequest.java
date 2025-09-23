@@ -20,5 +20,10 @@ public class UpdateStaffUserRoleRequest {
         private Long userId;
     
         private LocalDateTime updateTime;
-    
+
+        private String createByType;
+
+        private String updateByType;
+
+        private String deleteByType;
 }

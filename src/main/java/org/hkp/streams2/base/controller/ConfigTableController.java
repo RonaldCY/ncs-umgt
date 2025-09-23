@@ -15,6 +15,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
+@RequestMapping("internal-usr-mgmt-svc")
 public class ConfigTableController {
 
     private final Logger logger = LogManager.getLogger(ConfigTableController.class);
@@ -33,7 +34,7 @@ public class ConfigTableController {
     public ResponseEntity<ResponseWrapper> createConfigTable(@RequestBody CreateConfigTableRequest request,
                                                                @RequestHeader(value="accUi") String accUi,
                                                                @RequestHeader(value="accId") String accId,
-                                                               @RequestHeader(value="accName") String accName){
+                                                               @RequestHeader(value="loginType") String loginType){
         val result = configTableService.createConfigTable(request, accId);
         return SystemResponseHelper.ok("Create ConfigTable successfully", result);
     }
@@ -42,7 +43,7 @@ public class ConfigTableController {
 //    public ResponseEntity<ResponseWrapper> updateConfigTable(@RequestBody UpdateConfigTableRequest request, @PathVariable("id") Long id,
 //                                                               @RequestHeader(value="accUi") String accUi,
 //                                                               @RequestHeader(value="accId") String accId,
-//                                                               @RequestHeader(value="accName") String accName) throws SystemException {
+//                                                               @RequestHeader(value="loginType") String loginType) throws SystemException {
 //        val result = configTableService.updateConfigTable(request, accId);
 //        return SystemResponseHelper.ok("Update ConfigTable successfully", result);
 //    }
@@ -51,7 +52,7 @@ public class ConfigTableController {
     public ResponseEntity<ResponseWrapper> deleteConfigTable(@RequestBody DeleteConfigTableRequest request, @PathVariable("id") Long id,
                                                                @RequestHeader(value="accUi") String accUi,
                                                                @RequestHeader(value="accId") String accId,
-                                                               @RequestHeader(value="accName") String accName) throws SystemException {
+                                                               @RequestHeader(value="loginType") String loginType) throws SystemException {
         val result = configTableService.deleteConfigTable(request, accId);
         return SystemResponseHelper.ok("Delete ConfigTable successfully", result);
     }

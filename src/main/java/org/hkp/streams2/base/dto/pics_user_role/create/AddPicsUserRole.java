@@ -14,4 +14,10 @@ public class AddPicsUserRole {
     private Long roleId;
 
     private String createBy;
+
+    private String createByType;
+
+    private String updateByType;
+
+    private String deleteByType;
 }

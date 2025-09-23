@@ -22,4 +22,10 @@ public class InternalNoPicsUser extends Entity {
     private String oneTimePwd;
 
     private LocalDateTime oneTimePwdExpireTime;
+
+    private String createByType;
+
+    private String updateByType;
+
+    private String deleteByType;
 }

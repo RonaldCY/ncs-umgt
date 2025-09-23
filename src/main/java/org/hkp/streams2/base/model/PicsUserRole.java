@@ -8,5 +8,10 @@ public class PicsUserRole extends Entity {
     private Long internalPicsUserId;
     
     private Long roleId;
-    
+
+    private String createByType;
+
+    private String updateByType;
+
+    private String deleteByType;
 }

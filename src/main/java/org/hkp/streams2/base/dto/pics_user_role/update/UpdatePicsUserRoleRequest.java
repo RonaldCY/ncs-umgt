@@ -12,7 +12,12 @@ public class UpdatePicsUserRoleRequest {
         private Long internalPicsUserId;
 
         private Long roleId;
-    
+
+        private String createByType;
+
+        private String updateByType;
+
+        private String deleteByType;
         private LocalDateTime updateTime;
     
 }

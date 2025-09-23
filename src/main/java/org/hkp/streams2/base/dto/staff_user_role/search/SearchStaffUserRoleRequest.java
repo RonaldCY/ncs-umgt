@@ -22,5 +22,11 @@ public class SearchStaffUserRoleRequest extends Criteria {
     
     private Long userId;
 
+    private String createByType;
+
+    private String updateByType;
+
+    private String deleteByType;
+
     private List<Long> roleIdList;
 }
