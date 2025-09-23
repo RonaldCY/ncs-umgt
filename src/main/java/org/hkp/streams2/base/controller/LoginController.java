@@ -287,7 +287,7 @@ public class LoginController {
         if(!StringUtils.equals(internalNoPicsUser.getOneTimePwd(), request.getOtp()) ||
                 currentTime.isAfter(internalNoPicsUser.getOneTimePwdExpireTime())
                 ){
-            return ResponseEntity.status(401).body(new ResponseWrapper("Unauthorized"));
+            return ResponseEntity.status(401).body(new ResponseWrapper("Invalid One-Time Password"));
         }
 
         internalUserService.updateCaseReferenceByNonPicsUserId(internalNoPicsUserId, request.getCaseRef());
