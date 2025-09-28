@@ -280,9 +280,11 @@
         <if test="institutionId !=null and institutionId != ''">
             and institution_id = #{institutionId}
         </if>
+
 <!--todo 是否需要只查User的数据？-->
 <!--        and type = 'User'-->
 <!--        and disabled = 0-->
+
         and deleted = 0
     </sql>
 

@@ -164,7 +164,7 @@ public class UserController {
                                                           @RequestHeader(value="accUi") String accUi,
                                                           @RequestHeader(value="accId") String accId,
                                                           @RequestHeader(value="loginType") String loginType) throws SystemException {
-        val result = userService.findUserById(id);
+        val result = userService.getCreateCorporateUserRequestById(id);
         if(ObjectUtils.isEmpty(result)) throw new SystemException(" get user info failed", null);
 
         return SystemResponseHelper.ok("Search User Counts successfully", result);
