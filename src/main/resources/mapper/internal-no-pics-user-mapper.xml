@@ -297,7 +297,7 @@
     </select>
 
 
-    <select id="getNoPicsUserPrivilegeByUi" resultType="InternalNoUserPrivilege">
+    <select id="getNoPicsUserPrivilegeByUi" resultType="InternalNoPicsUserPrivilege">
         select
         inpu.officer_ui,
         rf.can_View,
@@ -306,10 +306,10 @@
         rf.can_delete,
         f.function_code
         from internal_no_pics_user inpu
-        inner join pics_user_role pur on inpu.id = pur.internal_pics_user_id and pur.deleted = 0
-        inner join role_function rf on rf.role_id = pur.role_id and rf.deleted = 0
+        inner join no_pics_user_role npur on inpu.id = npur.internal_no_pics_user_id and npur.deleted = 0
+        inner join role_function rf on rf.role_id = npur.role_id and rf.deleted = 0
         inner join function f on f.id = rf.function_id and f.deleted = 0
         where inpu.deleted = 0
-        and inpu.officer_ui = #{akPost}
+        and inpu.officer_ui = #{ui}
     </select>
 </mapper>
