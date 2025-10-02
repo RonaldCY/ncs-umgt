@@ -8,6 +8,7 @@ import org.hkp.streams2.base.exception.SystemException;
 import org.hkp.streams2.base.model.User;
 import org.springframework.stereotype.Component;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @Component
@@ -56,5 +57,13 @@ public class UserDao extends BaseDao<User> {
 
     public User findActiveUserByEmail(String email){
         return sqlSession.selectOne("%s.findActiveUserByEmail".formatted(getNamespace()), email);
+    }
+
+    public User findActiveUserById(String userId){
+        return sqlSession.selectOne("%s.findActiveUserById".formatted(getNamespace()), userId);
+    }
+
+    public LocalDateTime getCurrentTime(){
+        return sqlSession.selectOne("%s.getCurrentTime".formatted(getNamespace()));
     }
 }

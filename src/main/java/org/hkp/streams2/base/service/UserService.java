@@ -548,7 +548,7 @@ public class UserService {
         ));
     }
 
-    public CreateCorporateUserRequest findUserById(Long id) {
+    public CreateCorporateUserRequest getCreateCorporateUserRequestById(Long id) {
         CreateCorporateUserRequest corporateUserRequest = new CreateCorporateUserRequest();
 
         User user = dao.findById(id);
@@ -778,6 +778,14 @@ public class UserService {
 
     public User findActiveUserByEmail(String email){
         return dao.findActiveUserByEmail(email);
+    }
+
+    public User findActiveUserById(String userId){
+        return dao.findActiveUserById(userId);
+    }
+
+    public LocalDateTime getCurrentTime(){
+        return dao.getCurrentTime();
     }
 
 }

@@ -334,4 +334,17 @@
         and disabled = 0
         and deleted = 0
     </select>
+    
+    <select id="findActiveUserById">
+        select
+        <include refid="selectFields"></include>
+        from user U
+        where deleted = 0
+        and disabled = 0
+        and id = #{id}
+    </select>
+
+    <select id="getCurrentTime" resultType="java.time.LocalDateTime">
+        select NOW()
+    </select>
 </mapper>

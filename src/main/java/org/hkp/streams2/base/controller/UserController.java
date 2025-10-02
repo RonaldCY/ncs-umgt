@@ -1,7 +1,6 @@
 package org.hkp.streams2.base.controller;
 
 import lombok.val;
-import org.apache.commons.io.IOUtils;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
@@ -26,9 +25,6 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
-
-import java.io.IOException;
-import java.io.InputStream;
 
 @RestController
 @RequestMapping("internal-usr-mgmt-svc")
@@ -164,7 +160,7 @@ public class UserController {
                                                           @RequestHeader(value="accUi") String accUi,
                                                           @RequestHeader(value="accId") String accId,
                                                           @RequestHeader(value="loginType") String loginType) throws SystemException {
-        val result = userService.findUserById(id);
+        val result = userService.getCreateCorporateUserRequestById(id);
         if(ObjectUtils.isEmpty(result)) throw new SystemException(" get user info failed", null);
 
         return SystemResponseHelper.ok("Search User Counts successfully", result);
