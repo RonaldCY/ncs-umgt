@@ -3,6 +3,8 @@ package org.hkp.streams2.base.service;
 import lombok.val;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.hkp.streams2.base.dto.SearchListResult;
+import org.hkp.streams2.base.dto.role.search.SearchRole;
 import org.hkp.streams2.base.dto.staff_user_role.create.CreateStaffUserRoleRequest;
 import org.hkp.streams2.base.dto.staff_user_role.create.CreateStaffUserRoleResponse;
 import org.hkp.streams2.base.dto.staff_user_role.create.mapper.CreateStaffUserRoleMapper;
@@ -15,6 +17,7 @@ import org.hkp.streams2.base.dto.staff_user_role.update.mapper.UpdateStaffUserRo
 import org.hkp.streams2.base.dto.staff_user_role.delete.DeleteStaffUserRoleRequest;
 import org.hkp.streams2.base.dto.staff_user_role.delete.DeleteStaffUserRoleResponse;
 import org.hkp.streams2.base.dto.staff_user_role.delete.mapper.DeleteStaffUserRoleMapper;
+import org.hkp.streams2.base.model.Role;
 import org.hkp.streams2.base.model.StaffUserRole;
 import org.hkp.streams2.base.dao.staff_user_role.StaffUserRoleDao;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -35,6 +38,15 @@ public class StaffUserRoleService {
     @Autowired
     private StaffUserRoleDao dao;
 
+    public SearchListResult<Role> searchStaffSelectRoleList(SearchRole request){
+        logger.info("search staff user select role list");
+
+        val result = dao.searchStaffRoleList(request);
+        val count = dao.countSearchStaffRoleList(request);
+
+        logger.info("Done search staff user select role list");
+        return new SearchListResult<>(result, count);
+    }
     public SearchStaffUserRoleResponse searchQuery(SearchStaffUserRoleRequest request){
         logger.info("search staffUserRole");
 

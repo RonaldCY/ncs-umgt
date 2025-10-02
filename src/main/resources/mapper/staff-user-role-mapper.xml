@@ -144,4 +144,54 @@
             )
         </if>
     </update>
+
+    <select id="searchStaffRoleList" resultType="role">
+        SELECT ro.* FROM staff_user_role AS staff
+        INNER JOIN role AS ro ON staff.role_id = ro.id
+        AND staff.deleted = 0 AND ro.deleted = 0
+
+        <include refid="role_criteria"/>
+
+        <include refid="oder_fragment"/>
+
+        limit #{offset}, #{limit}
+    </select>
+
+    <sql id="role_criteria">
+        where ro.STATUS = 'A'
+        <if test="roleName != null and roleName neq ''">
+            AND UPPER(TRIM(role_name)) LIKE CONCAT('%', UPPER(TRIM(#{roleName})), '%')
+        </if>
+        <if test="roleDesc != null and roleDesc neq ''">
+            AND UPPER(TRIM(role_desc)) LIKE CONCAT('%', UPPER(TRIM(#{roleDesc})), '%')
+        </if>
+
+        <if test="roleIdList != null and roleIdList.size > 0">
+            and id NOT IN (
+            <foreach collection="roleIdList" item="id" separator=",">
+                #{id}
+            </foreach>
+            )
+        </if>
+    </sql>
+
+
+    <select id="countSearchStaffRoleList" resultType="int">
+        select count(1) from staff_user_role AS staff
+        INNER JOIN role AS ro ON staff.role_id = ro.id
+        AND staff.deleted = 0 AND ro.deleted = 0
+
+        <include refid="role_criteria"/>
+    </select>
+
+    <sql id="oder_fragment">
+        <choose>
+            <when test="orderBy != null and orderBy !='' and order != null and order != '' ">
+                order by ${orderBy} ${order}
+            </when>
+            <otherwise>
+                order by update_time desc
+            </otherwise>
+        </choose>
+    </sql>
 </mapper>

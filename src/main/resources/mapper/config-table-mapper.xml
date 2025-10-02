@@ -152,4 +152,5 @@
         from config_table
         where config_key = #{configKey} and config_type = #{configType}
     </select>
+
 </mapper>

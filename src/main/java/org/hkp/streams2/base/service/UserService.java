@@ -451,7 +451,9 @@ public class UserService {
             corporateUserRequest.setId(createUserResponse.getId());
             createUserRoleList(corporateUserRequest.getUserRoleList(),corporateUserRequest.getId(),userId);
 
-            createStaffUserRoleList(corporateUserRequest.getStaffUserRoleList(),corporateUserRequest.getId(),userId);
+            if("Manager".equals(corporateUserRequest.getType())) {
+                createStaffUserRoleList(corporateUserRequest.getStaffUserRoleList(), corporateUserRequest.getId(), userId);
+            }
 
 //            createUserGroupAssignment(corporateUserRequest, userId);
         }
@@ -503,19 +505,6 @@ public class UserService {
         }
     }
 
-//    public void createUserGroupAssignment(CreateCorporateUserRequest corporateUserRequest, String userId) {
-//        List<UserGroupAssignment> modelList = Arrays.stream(corporateUserRequest.getUserGroup())
-//                .map(groupId -> {
-//                    UserGroupAssignment userGroupAssignment = new UserGroupAssignment();
-//                    userGroupAssignment.setUserGroupId(Long.valueOf(groupId));
-//                    userGroupAssignment.setUserId(corporateUserRequest.getId());
-//                    return userGroupAssignment;
-//                })
-//                .collect(Collectors.toList());
-//
-//        userGroupAssignmentDao.batchInsert(modelList, userId);
-//    }
-
     public void insertPasswordHistory(Long userPkId, String userId, String encodedPassword) {
         PasswordHistory passwordHistory = new PasswordHistory();
         passwordHistory.setPassword(encodedPassword);
@@ -555,7 +544,8 @@ public class UserService {
         if (ObjectUtils.isNotEmpty(user)) {
             BeanUtils.copyProperties(user, corporateUserRequest);
             corporateUserRequest.setUserRoleList(userRoleDao.getUserRoleIdList(user.getId()));
-            corporateUserRequest.setStaffUserRoleList(staffUserRoleDao.getStaffUserRole(user.getId()));
+
+            if("Manager".equals(user.getType())) corporateUserRequest.setStaffUserRoleList(staffUserRoleDao.getStaffUserRole(user.getId()));
             return corporateUserRequest;
         }
         return null;

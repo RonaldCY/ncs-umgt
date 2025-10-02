@@ -3,6 +3,7 @@ package org.hkp.streams2.base.controller;
 import lombok.val;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.hkp.streams2.base.dto.role.search.SearchRole;
 import org.hkp.streams2.base.response.ResponseWrapper;
 import org.hkp.streams2.base.dto.staff_user_role.create.CreateStaffUserRoleRequest;
 import org.hkp.streams2.base.dto.staff_user_role.search.SearchStaffUserRoleRequest;
@@ -26,6 +27,15 @@ public class StaffUserRoleController {
     @Autowired
     private StaffUserRoleService staffUserRoleService;
 
+
+    @PostMapping("/api/v1/user-management-svc/role/search-external/staff-role-list")
+    public ResponseEntity<ResponseWrapper> searchSelectRoleList(@RequestBody SearchRole request,
+                                                                @RequestHeader(value="accUi") String accUi,
+                                                                @RequestHeader(value="accId") String accId,
+                                                                @RequestHeader(value="accName") String accName){
+        val result  = staffUserRoleService.searchStaffSelectRoleList(request);
+        return SystemResponseHelper.ok("Search External Staff User Select Role List successfully", result);
+    }
 
     @PostMapping("/api/v1/user-management-svc/staff-user-role")
     public ResponseEntity<ResponseWrapper> searchStaffUserRole(@RequestBody SearchStaffUserRoleRequest request){
