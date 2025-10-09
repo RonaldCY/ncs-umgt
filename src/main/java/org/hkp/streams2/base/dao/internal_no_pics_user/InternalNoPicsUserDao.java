@@ -6,8 +6,7 @@ import org.hkp.streams2.base.criteria.CriteriaMap;
 import org.hkp.streams2.base.dao.BaseDao;
 import org.hkp.streams2.base.dto.internal_no_pics_user.search.SearchNoPicsUserRequest;
 import org.hkp.streams2.base.dto.internal_no_pics_user.search.SearchNoPicsUserResponse;
-import org.hkp.streams2.base.dto.internal_pics_user.create.CreateUserProfile;
-import org.hkp.streams2.base.dto.internal_pics_user.search.InternalUserInfo;
+import org.hkp.streams2.base.dto.internal_no_pics_user.update.InternalNoPicsUserPrivilege;
 import org.hkp.streams2.base.model.InternalNoPicsUser;
 import org.springframework.stereotype.Component;
 
@@ -71,5 +70,9 @@ public class InternalNoPicsUserDao extends BaseDao<InternalNoPicsUser> {
 
     public LocalDateTime getCurrentTime(){
         return sqlSession.selectOne("%s.getCurrentTime".formatted(getNamespace()));
+    }
+
+    public List<InternalNoPicsUserPrivilege> getNoPicsUserPrivilegeByUi(Long ui) {
+        return sqlSession.selectList("%s.getNoPicsUserPrivilegeByUi".formatted(getNamespace()), ui);
     }
 }

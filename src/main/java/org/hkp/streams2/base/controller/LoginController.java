@@ -29,6 +29,7 @@ import org.springframework.util.CollectionUtils;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Date;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.concurrent.TimeUnit;
 
@@ -225,17 +226,16 @@ public class LoginController {
 
         logger.info("after get tokenxxxxxxxxxxxxxxxxxxxxx");
 
-        val internalPicsUser = internalPicsUserService.findActiveUserByAkPost(Long.valueOf(accId));
-
+        Map<String, PrivilegeItem> privilegeMap;
         InternalNoPicsUser internalNoPicsUser = null;
 
-        if(internalPicsUser == null){
+        val internalPicsUser = internalPicsUserService.findActiveUserByAkPost(Long.valueOf(accId));
+        if(internalPicsUser != null){
+            privilegeMap = internalUserService.findUserPrivilegesByAkPost(Long.valueOf(accId));
+        }else {
             internalNoPicsUser = internalUserService.getInternalNoPicsUserByUi(ui);
+            privilegeMap = internalUserService.findNoPicsUserPrivilegesByUi(Long.valueOf(ui));
         }
-
-        val posting = picsFdaPostingService.getPostingByAkPost(Long.valueOf(accId));
-
-        Map<String, PrivilegeItem> privilegeMap = internalUserService.findUserPrivilegesByAkPost(Long.valueOf(accId));
 
         val userInfo = new InternalUserInfo();
         if(internalPicsUser != null){
@@ -244,6 +244,7 @@ public class LoginController {
             userInfo.setSecurityLevel(internalNoPicsUser.getSecurityLevel());
         }
 
+        val posting = picsFdaPostingService.getPostingByAkPost(Long.valueOf(accId));
         if(posting != null){
             userInfo.setPostingDesc(posting.getPostingDesc());
         }else{

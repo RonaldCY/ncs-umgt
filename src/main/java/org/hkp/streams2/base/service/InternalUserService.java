@@ -2,6 +2,7 @@ package org.hkp.streams2.base.service;
 
 import org.hkp.streams2.base.dao.internal_no_pics_user.InternalNoPicsUserDao;
 import org.hkp.streams2.base.dao.pics_fda_posting.InternalUserDao;
+import org.hkp.streams2.base.dto.internal_no_pics_user.update.InternalNoPicsUserPrivilege;
 import org.hkp.streams2.base.dto.internal_pics_user.InternalUserPrivilege;
 import org.hkp.streams2.base.dao.pics_fda_posting.PicsFdaPostingDao;
 import org.hkp.streams2.base.dto.internal_pics_user.PrivilegeItem;
@@ -34,11 +35,34 @@ public class InternalUserService {
         List<InternalUserPrivilege> userPrivilegeList = internalUserDao.getUserPrivilegeByAkPost(akPost);
 
         for (InternalUserPrivilege privilege: userPrivilegeList) {
-            PrivilegeItem privilegeItem = new PrivilegeItem();
-            privilegeItem.setCanCreate(privilege.isCanCreate());
-            privilegeItem.setCanDelete(privilege.isCanCreate());
-            privilegeItem.setCanView(privilege.isCanView());
-            privilegeItem.setCanEdit(privilege.isCanEdit());
+            String functionCode = privilege.getFunctionCode();
+
+            PrivilegeItem privilegeItem = privilegesMap.getOrDefault(functionCode, new PrivilegeItem());
+
+            privilegeItem.setCanView(privilegeItem.isCanView() || privilege.isCanView());
+            privilegeItem.setCanCreate(privilegeItem.isCanCreate() || privilege.isCanCreate());
+            privilegeItem.setCanEdit(privilegeItem.isCanEdit() || privilege.isCanEdit());
+            privilegeItem.setCanDelete(privilegeItem.isCanDelete() || privilege.isCanDelete());
+
+            privilegesMap.put(privilege.getFunctionCode(), privilegeItem);
+        }
+        return privilegesMap;
+    }
+
+    public Map<String, PrivilegeItem> findNoPicsUserPrivilegesByUi(Long ui){
+        Map<String, PrivilegeItem> privilegesMap = new HashMap<>();
+
+        List<InternalNoPicsUserPrivilege> userPrivilegeList = internalNoPicsUserDao.getNoPicsUserPrivilegeByUi(ui);
+
+        for (InternalNoPicsUserPrivilege privilege: userPrivilegeList) {
+            String functionCode = privilege.getFunctionCode();
+
+            PrivilegeItem privilegeItem = privilegesMap.getOrDefault(functionCode, new PrivilegeItem());
+
+            privilegeItem.setCanView(privilegeItem.isCanView() || privilege.isCanView());
+            privilegeItem.setCanCreate(privilegeItem.isCanCreate() || privilege.isCanCreate());
+            privilegeItem.setCanEdit(privilegeItem.isCanEdit() || privilege.isCanEdit());
+            privilegeItem.setCanDelete(privilegeItem.isCanDelete() || privilege.isCanDelete());
 
             privilegesMap.put(privilege.getFunctionCode(), privilegeItem);
         }
