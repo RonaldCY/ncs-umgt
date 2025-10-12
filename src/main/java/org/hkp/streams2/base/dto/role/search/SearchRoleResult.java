@@ -20,5 +20,7 @@ public class SearchRoleResult {
 
     private String roleType;
 
+    private String staffInd;
+
     private LocalDateTime updateTime;
 }

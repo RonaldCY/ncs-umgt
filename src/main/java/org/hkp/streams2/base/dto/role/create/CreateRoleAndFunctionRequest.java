@@ -20,5 +20,7 @@ public class CreateRoleAndFunctionRequest {
 
     private String roleType;
 
+    private String staffInd;
+
     private List<RoleFunction> functionList;
 }
