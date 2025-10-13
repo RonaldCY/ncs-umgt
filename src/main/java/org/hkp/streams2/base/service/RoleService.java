@@ -2,7 +2,6 @@ package org.hkp.streams2.base.service;
 
 import lombok.val;
 import org.apache.commons.lang3.ObjectUtils;
-import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.hkp.streams2.base.dao.role_function.RoleFunctionDao;
@@ -29,7 +28,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.hkp.streams2.base.exception.SystemException;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 import java.lang.Exception;
 
@@ -143,6 +144,7 @@ public class RoleService {
                         RoleFunction createFunction = new RoleFunction();
                         BeanUtils.copyProperties(func, createFunction);
                         createFunction.setRoleId(role.getId());
+                        createFunction.setFunctionId(String.valueOf(func.getId()));
                         return createFunction;
                     })
                     .collect(Collectors.toList());
@@ -166,11 +168,18 @@ public class RoleService {
         Role updated = dao.findById(role.getId());
 
         if(ObjectUtils.isNotEmpty(request) && ObjectUtils.isNotEmpty(request .getFunctionList())) {
+            Map<String, Object> searchRoleFunction = new HashMap<>();
+            searchRoleFunction.put("roleId",request.getId());
+
+            Integer count = roleFunctionDao.countByCriteria(searchRoleFunction);
 
             for (RoleFunction update:request.getFunctionList()) {
-                if(ObjectUtils.isNotEmpty(request.getId()) && updateRoleType == 0) {
+                if(ObjectUtils.isNotEmpty(request.getId()) && updateRoleType == 0 && count > 0) {
                     roleFunctionDao.updateRoleFunction(update, userId);
-                } else roleFunctionDao.insert(update,userId);
+                } else {
+                    update.setFunctionId(String.valueOf(update.getId()));
+                    roleFunctionDao.insert(update,userId);
+                }
             }
         }
 

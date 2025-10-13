@@ -10,7 +10,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class SearchRoleFunctionByTypeList {
 
-    private String id;
+    private Long id;
 
     private String functionEditMode;
 

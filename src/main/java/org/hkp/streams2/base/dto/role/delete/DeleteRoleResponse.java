@@ -21,6 +21,8 @@ public class DeleteRoleResponse {
 
         private String roleType;
 
+        private String staffInd;
+
         private LocalDateTime createTime;
     
         private String createBy;

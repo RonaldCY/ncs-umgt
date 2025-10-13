@@ -25,6 +25,8 @@ public class UpdateRoleAndFunctionRequest {
 
     private String roleType;
 
+    private String staffInd;
+
     private String updateTime;
 
     private List<RoleFunction> functionList;

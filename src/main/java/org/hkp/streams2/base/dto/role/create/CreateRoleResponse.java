@@ -19,7 +19,8 @@ public class CreateRoleResponse {
         private String status;
 
         private String roleType;
-    
+
+        private String staffInd;
         private LocalDateTime createTime;
     
         private String createBy;

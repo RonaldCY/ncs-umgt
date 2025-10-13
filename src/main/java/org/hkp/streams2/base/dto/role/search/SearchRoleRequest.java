@@ -26,5 +26,6 @@ public class SearchRoleRequest extends Criteria {
     private String status;
 
     private String roleType;
-    
+
+    private String staffInd;
 }

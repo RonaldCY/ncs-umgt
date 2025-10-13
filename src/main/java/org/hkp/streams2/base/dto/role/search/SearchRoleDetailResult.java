@@ -21,6 +21,8 @@ public class SearchRoleDetailResult {
 
     private String roleType;
 
+    private String staffInd;
+
     private LocalDateTime updateTime;
 
     private List<SearchRoleFunctionList> functionList;

@@ -20,4 +20,6 @@ public class CreateRoleRequest {
     private String status;
 
     private String roleType;
+
+    private String staffInd;
 }
