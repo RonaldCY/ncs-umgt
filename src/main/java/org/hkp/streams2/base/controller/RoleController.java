@@ -75,11 +75,13 @@ public class RoleController {
     }
 
     @PostMapping("/api/v1/user-management-svc/role/delete-role")
-    public void deleteRole(@RequestBody Role id,
+    public void deleteRole(@RequestBody Role roleRequest,
                                                          @RequestHeader(value="accUi") String accUi,
                                                          @RequestHeader(value="accId") String accId,
-                                                         @RequestHeader(value="loginType") String loginType){
-        roleService.deleteRoleFunction(id,accId);
+                                                         @RequestHeader(value="loginType") String loginType) throws SystemException {
+        if (roleRequest.getRoleName().equals("General User")) throw new SystemException("The General User role is not allowed to be deleted",null);
+
+        roleService.deleteRoleFunction(roleRequest,accId);
     }
 
     @PostMapping("/api/v1/user-management-svc/role")
