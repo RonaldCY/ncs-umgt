@@ -89,6 +89,9 @@ public class UserService {
     @Autowired
     private S3Util s3Util;
 
+    @Autowired
+    private SysMailService sysMailService;
+
     public SearchResponse<User> searchUserList(SearchUserListRequest request) {
         logger.info("search user List");
 
@@ -776,6 +779,10 @@ public class UserService {
 
     public LocalDateTime getCurrentTime(){
         return dao.getCurrentTime();
+    }
+
+    public void sendOneTimePassword(User user){
+        sysMailService.sendOtpForInternalNonPics(user.getId(), user.getEmail());
     }
 
 }

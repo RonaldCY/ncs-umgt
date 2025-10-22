@@ -1,18 +1,24 @@
 package org.hkp.streams2.base.controller;
 
+import io.jsonwebtoken.ExpiredJwtException;
+import io.jsonwebtoken.SignatureException;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.val;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.hkp.streams2.base.dto.login.ExternalAuthRequest;
 import org.hkp.streams2.base.dto.login.GenerateOTPTokenRequest;
 import org.hkp.streams2.base.dto.user.ExternalLoginRequest;
 import org.hkp.streams2.base.exception.SystemException;
+import org.hkp.streams2.base.model.User;
 import org.hkp.streams2.base.response.ResponseWrapper;
 import org.hkp.streams2.base.response.SystemResponseHelper;
+import org.hkp.streams2.base.service.SysMailService;
 import org.hkp.streams2.base.service.UserService;
 import org.hkp.streams2.base.service.UserSessionService;
 import org.hkp.streams2.base.util.JwtUtil;
+import org.hkp.streams2.base.util.UserPasswordEncoder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
@@ -23,18 +29,190 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Date;
 
 @RestController
-@RequestMapping("external-user-svc")
+@RequestMapping("external-usr-mgmt-svc")
 public class ExternalLoginController {
     private final Logger logger = LogManager.getLogger(ExternalLoginController.class);
 
     @Value("#{new Boolean('${cookie.secure}')}")
     private Boolean cookieSecure;
 
+
+    @Value("#{new Boolean('${local.login.enable}')}")
+    private Boolean localLoginEnabled;
+
     @Autowired
     private UserSessionService userSessionService;
 
     @Autowired
     private UserService userService;
+
+    @Autowired
+    private UserPasswordEncoder userPasswordEncoder;
+
+    @Autowired
+    private SysMailService sysMailService;
+
+    @RequestMapping(value = "/api/v1/authorization/ext/otp/generate", method = RequestMethod.POST)
+    public ResponseEntity<ResponseWrapper> generateOTPTokenForExternal(
+            @RequestBody ExternalAuthRequest externalAuthRequest,
+            @CookieValue(name = "e_otp_token") String otpToken,
+          HttpServletResponse response) throws Exception {
+
+        logger.info("auth/login begins");
+
+        if(StringUtils.isBlank(otpToken)){
+            return ResponseEntity.status(530).body(new ResponseWrapper("No Data is found"));
+        }
+
+        logger.info("after checking empty access token");
+        logger.info("otpToken token : xxxxxxxxxxxxxxxxxxxx : %s".formatted(otpToken));
+
+        // JWT Token is in the form "Bearer token". Remove Bearer word and get
+        // only the Token
+
+        String accId = null;
+
+        try {
+            accId = JwtUtil.getUsernameFromOTPToken(otpToken);
+            logger.info("accId: " + accId);
+        } catch (IllegalArgumentException e) {
+            System.out.println("Unable to get JWT Token");
+        } catch (ExpiredJwtException e) {
+            System.out.println("JWT Token has expired");
+        } catch (SignatureException e){
+            System.out.println("Invalid Token");
+        }
+
+        logger.info("ext request accId: " + externalAuthRequest.getUserId());
+        if(!StringUtils.equals(accId, externalAuthRequest.getUserId())){
+            return ResponseEntity.status(530).body(new ResponseWrapper("No Data is found"));
+        }
+
+        User user = userService.findActiveUserById(externalAuthRequest.getUserId());
+        if (user == null) {
+            String loginFailedMsg = "User (" + externalAuthRequest.getUserId() + ") is not found.";
+//            auditLogMapper.insertAuditLog(new AuditLog(new Date(), null, null,
+//                    Constant.AUDIT_TYPE_DESCRIPTION_ADM, Constant.AUDIT_ACTION_DESCRIPTION_LOGIN_FAILED, "", loginFailedMsg));
+            return ResponseEntity.status(530).body(new ResponseWrapper("Invalid Login", null));
+        }
+
+        String loginFailedMsg = user.getStaffName() + " login failed.";
+        if (user.isLocked()) {
+//            auditLogMapper.insertAuditLog(new AuditLog(new Date(), String.valueOf(user.getId()), user.getStaffName(),
+//                    Constant.AUDIT_TYPE_DESCRIPTION_ADM, Constant.AUDIT_ACTION_DESCRIPTION_LOGIN_FAILED_LOCKED, "", loginFailedMsg));
+            return ResponseEntity.status(530).body(new ResponseWrapper("Account is locked", null));
+        }
+
+        sysMailService.sendOtpForExternal(user.getId(), user.getEmail());
+//        return userService.sendOneTimePassword(user);
+
+//        if (!userPasswordEncoder.matches(authenticationRequest.getPassword(), user.getPassword())) {
+//            // add times of Failed Login Attempts
+//            if (user.getFailedLoginAttempts() >= 4){
+//                userService.updateFailedLoginAttempts(user.getUserName(), true);
+//            }else{
+//                userService.updateFailedLoginAttempts(user.getUserName(), false);
+//            }
+//            auditLogMapper.insertAuditLog(new AuditLog(new Date(), String.valueOf(user.getId()), user.getStaffName(),
+//                    Constant.AUDIT_TYPE_DESCRIPTION_ADM, Constant.AUDIT_ACTION_DESCRIPTION_LOGIN_FAILED, "", loginFailedMsg));
+//            return ResponseEntity.status(530).body(new ResponseWrapper(false, 530, "Invalid Login"));
+//        }
+//        logger.info("after authen");
+//
+//        logger.info("after load User Detail");
+//        final String token = JwtUtil.generateTokenForOTP(String.valueOf(user.getId()));
+//        logger.info("after gen token");
+//
+//        val cookie =
+//                ResponseCookie.from("otp_token", token).maxAge( 3600)
+//                        .path("/")
+//                        .httpOnly(true)
+//                        .sameSite("lax")
+//                        .secure(cookieSecure)
+//                        .build();
+//
+//        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+//
+//        //response.setHeader("Authorization", "Bearer " + token);
+//
+//        // set last login time
+//        //userService.updateLastLoginTime(user.getId());
+//
+//        // add audit log
+//        Date now = new Date();
+//        StringBuffer sb = new StringBuffer();
+//        sb.append("Username and password successfully verify");
+//        String logDetails = sb.toString();
+
+        return SystemResponseHelper.ok("Send OTP Success", null);
+    }
+
+    @GetMapping("/api/v1/external/getPassword")
+    public ResponseEntity<ResponseWrapper> getPassword(
+            String password,
+            HttpServletResponse response) throws SystemException {
+
+
+
+        return SystemResponseHelper.ok("Generate Token Success", userPasswordEncoder.encode(password));
+    }
+
+    @PostMapping("/api/v1/external/authorization/otpToken/proxy/generate")
+    public ResponseEntity<ResponseWrapper> generateDPTokenForLoginPageProxy(
+            @RequestBody GenerateOTPTokenRequest request,
+            HttpServletResponse response) throws SystemException {
+
+        logger.debug("xxxxxxxxxxxxxxxxxxxxxxxxxxx");
+        logger.debug(localLoginEnabled);
+        if(!localLoginEnabled){
+            return ResponseEntity.status(401).body(new ResponseWrapper("Unauthorized"));
+        }
+
+        logger.info("----- External Login - Generate OTP Token for email : %s, captcha: %s -----".formatted(request.getEmail(), request.getCaptcha()));
+
+        val user = userService.findActiveUserByEmail(request.getEmail());
+
+        logger.debug("xxxxxxxxxxxxxxxxxxxxxxxxxxx");
+        logger.debug(user);
+
+        if(user == null){
+            return ResponseEntity.status(401).body(new ResponseWrapper("Unauthorized"));
+        }
+
+        logger.debug("xxxxxxxxxxxxxxxxxxxxxxxxxxx");
+        logger.debug(user);
+        logger.debug(request.getPassword());
+        logger.debug(user.getPassword());
+
+
+
+
+
+        if(!userPasswordEncoder.matches(request.getPassword(), user.getPassword())){
+            logger.info("External User login - Invalid Password");
+            return ResponseEntity.status(401).body(new ResponseWrapper("Unauthorized"));
+        }
+
+        val otpToken = JwtUtil.generateTokenForOTP(String.valueOf(user.getId()));
+
+        val cookie =
+                ResponseCookie.from("e_otp_token", otpToken).maxAge(60 * 60)
+                        .path("/")
+                        .httpOnly(true)
+                        .sameSite("lax")
+                        .secure(cookieSecure)
+                        .build();
+        response.setHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+
+        Date now = new Date();
+        StringBuffer sb = new StringBuffer();
+        sb.append("Success");
+        String logDetails = sb.toString();
+//        auditLogMapper.insertAuditLog(new AuditLog(now, "", ui,
+//                Constant.AUDIT_TYPE_DESCRIPTION_ADM, Constant.AUDIT_ACTION_DESCRIPTION_GENERATE_DP_TOKEN, "", logDetails));
+
+        return SystemResponseHelper.ok("Generate Token Success", user.getId());
+    }
 
     @PostMapping("/api/v1/external/authorization/otpToken/generate")
     public ResponseEntity<ResponseWrapper> generateDPTokenForLoginPage(
@@ -78,7 +256,7 @@ public class ExternalLoginController {
 //        auditLogMapper.insertAuditLog(new AuditLog(now, "", ui,
 //                Constant.AUDIT_TYPE_DESCRIPTION_ADM, Constant.AUDIT_ACTION_DESCRIPTION_GENERATE_DP_TOKEN, "", logDetails));
 
-        return SystemResponseHelper.ok("Generate Token Success", null);
+        return SystemResponseHelper.ok("Generate Token Success", user.getId());
     }
 
     @PostMapping("/api/v1/external/authorization/login")

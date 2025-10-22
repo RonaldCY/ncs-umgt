@@ -62,3 +62,6 @@ s3:
   protocol: http
   bucketNameForHousekeep: streams2
   endpointForHousekeep: http://localhost:9001
+
+
+local.login.enable: true

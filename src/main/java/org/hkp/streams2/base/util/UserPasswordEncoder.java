@@ -16,7 +16,7 @@ public class UserPasswordEncoder {
     private static final int ITERATIONS = 2;
     private static final int MEMORY = 4096;
     private static final int PARALLELISM = 1;
-    private static final byte[] SALT = {90, -78, 77, -28, -37, 1, 76, 84, -105, -53, -4, -69, -27, -99, 31, 100};
+    private static final byte[] SALT = {44, 32, -71, 23, -42, 55, -12, 24, -50, -73, -1, -2, 27, 49, 31, 100};
     public static final Argon2Factory.Argon2Types TYPE = Argon2Factory.Argon2Types.ARGON2id;
     private static final Argon2Advanced encoder = Argon2Factory.createAdvanced(TYPE, 16, 32);
     private final BytesKeyGenerator saltGenerator = KeyGenerators.secureRandom(16);

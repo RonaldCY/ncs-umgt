@@ -6,6 +6,7 @@ import org.apache.logging.log4j.Logger;
 import org.hkp.streams2.base.constant.MailTypeEnum;
 import org.hkp.streams2.base.dao.internal_no_pics_user.InternalNoPicsUserDao;
 import org.hkp.streams2.base.dao.sys_mail_recipient.SysMailRecipientDao;
+import org.hkp.streams2.base.dao.user.UserDao;
 import org.hkp.streams2.base.dto.sys_mail.SysMailParam;
 import org.hkp.streams2.base.dto.sys_mail.create.CreateSysMailRequest;
 import org.hkp.streams2.base.dto.sys_mail.create.CreateSysMailResponse;
@@ -47,6 +48,9 @@ public class SysMailService {
 
     @Autowired
     private SysMailRecipientDao sysMailRecipientDao;
+
+    @Autowired
+    private UserDao userDao;
 
     public SearchSysMailResponse searchQuery(SearchSysMailRequest request){
         logger.info("search sysMail");
@@ -108,7 +112,7 @@ public class SysMailService {
 
         val param = new SysMailParam(
                 "One Time Password from STREAMS2",
-                "You are logging from FINEST, your one time password is:\n" +
+                "You are logging from STREAMS2, your one time password is:\n" +
                         "\n" +
                         otp +
                         "\n" +
@@ -120,6 +124,26 @@ public class SysMailService {
         internalNoPicsUserDao.updateOtp(internalNoPicsUserId, otp);
 
         sendMail(param, internalNoPicsUserId);
+    }
+
+    public void sendOtpForExternal(Long userId, String email){
+
+        val otp = generateOneTimePassword();
+
+        val param = new SysMailParam(
+                "One Time Password from STREAMS2",
+                "You are logging from STREAMS2, your one time password is:\n" +
+                        "\n" +
+                        otp +
+                        "\n" +
+                        "This is a system-generated email. Please do not reply to this email.\n",
+                MailTypeEnum.GCIS,
+                email
+        );
+
+        userDao.updateOtp(userId, otp);
+
+        sendMail(param, userId);
     }
 
     private void sendMail(SysMailParam param, Long internalNoPicsUserId){

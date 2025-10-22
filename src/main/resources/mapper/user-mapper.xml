@@ -337,7 +337,7 @@
         and deleted = 0
     </select>
     
-    <select id="findActiveUserById">
+    <select id="findActiveUserById" resultType="User">
         select
         <include refid="selectFields"></include>
         from user U
@@ -349,4 +349,11 @@
     <select id="getCurrentTime" resultType="java.time.LocalDateTime">
         select NOW()
     </select>
+
+    <update id="updateOtp">
+        update user
+        set one_time_pwd = #{otp},
+            one_time_pwd_expire_time = DATE_ADD(NOW(), INTERVAL 1 hour)
+        where id = #{userId}
+    </update>
 </mapper>

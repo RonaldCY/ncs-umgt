@@ -1,6 +1,7 @@
 package org.hkp.streams2.base.dao.user;
 
 import org.apache.ibatis.session.SqlSession;
+import org.hkp.streams2.base.criteria.CriteriaMap;
 import org.hkp.streams2.base.dao.BaseDao;
 import org.hkp.streams2.base.dto.user.search.SearchUserListRequest;
 import org.hkp.streams2.base.dto.user.search.UserCountResult;
@@ -10,6 +11,7 @@ import org.springframework.stereotype.Component;
 
 import java.time.LocalDateTime;
 import java.util.List;
+import java.util.Map;
 
 @Component
 public class UserDao extends BaseDao<User> {
@@ -65,5 +67,10 @@ public class UserDao extends BaseDao<User> {
 
     public LocalDateTime getCurrentTime(){
         return sqlSession.selectOne("%s.getCurrentTime".formatted(getNamespace()));
+    }
+
+    public void updateOtp(Long userId, String otp){
+        Map params = CriteriaMap.create().add("userId", userId).add("otp", otp).toMap();
+        sqlSession.update("%s.updateOtp".formatted(getNamespace()), params);
     }
 }
