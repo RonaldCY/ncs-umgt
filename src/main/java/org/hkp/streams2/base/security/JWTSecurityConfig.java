@@ -7,6 +7,9 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.*;
+import org.springframework.security.web.header.Header;
+import org.springframework.security.web.header.writers.CrossOriginResourcePolicyHeaderWriter;
+import org.springframework.security.web.header.writers.StaticHeadersWriter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
@@ -33,6 +36,21 @@ public class JWTSecurityConfig {
                 })).csrf((httpSecurityCsrfConfigurer -> {
                     httpSecurityCsrfConfigurer.disable();
                 }))
+                .headers(headers ->
+                        headers
+                                .crossOriginResourcePolicy(corp -> corp.policy(CrossOriginResourcePolicyHeaderWriter.CrossOriginResourcePolicy.CROSS_ORIGIN))
+                                .contentSecurityPolicy(csp -> csp.policyDirectives(
+                                        "default-src 'self'; " +
+                                                "script-src 'self' 'unsafe-inline'; " +
+                                                "style-src 'self' 'unsafe-inline'; " +
+                                                "img-src 'self' data: blob: *; " +  // ← THIS IS THE KEY FIX
+                                                "connect-src 'self' *; " +
+                                                "font-src 'self'; " +
+                                                "object-src 'none'; " +
+                                                "media-src 'self'; " +
+                                                "frame-src 'none'"
+                                ))
+                )
                 .authorizeHttpRequests((authorize) -> {
                     authorize
                             .anyRequest().permitAll();

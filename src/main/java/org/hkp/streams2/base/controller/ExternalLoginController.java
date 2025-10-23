@@ -2,6 +2,7 @@ package org.hkp.streams2.base.controller;
 
 import io.jsonwebtoken.ExpiredJwtException;
 import io.jsonwebtoken.SignatureException;
+import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.val;
 import org.apache.commons.lang3.StringUtils;
@@ -14,6 +15,7 @@ import org.hkp.streams2.base.exception.SystemException;
 import org.hkp.streams2.base.model.User;
 import org.hkp.streams2.base.response.ResponseWrapper;
 import org.hkp.streams2.base.response.SystemResponseHelper;
+import org.hkp.streams2.base.service.LoginCaptchaService;
 import org.hkp.streams2.base.service.SysMailService;
 import org.hkp.streams2.base.service.UserService;
 import org.hkp.streams2.base.service.UserSessionService;
@@ -51,6 +53,9 @@ public class ExternalLoginController {
 
     @Autowired
     private SysMailService sysMailService;
+
+    @Autowired
+    private LoginCaptchaService loginCaptchaService;
 
     @RequestMapping(value = "/api/v1/authorization/ext/otp/generate", method = RequestMethod.POST)
     public ResponseEntity<ResponseWrapper> generateOTPTokenForExternal(
@@ -157,79 +162,24 @@ public class ExternalLoginController {
         return SystemResponseHelper.ok("Generate Token Success", userPasswordEncoder.encode(password));
     }
 
-    @PostMapping("/api/v1/external/authorization/otpToken/proxy/generate")
-    public ResponseEntity<ResponseWrapper> generateDPTokenForLoginPageProxy(
-            @RequestBody GenerateOTPTokenRequest request,
-            HttpServletResponse response) throws SystemException {
-
-        logger.debug("xxxxxxxxxxxxxxxxxxxxxxxxxxx");
-        logger.debug(localLoginEnabled);
-        if(!localLoginEnabled){
-            return ResponseEntity.status(401).body(new ResponseWrapper("Unauthorized"));
-        }
-
-        logger.info("----- External Login - Generate OTP Token for email : %s, captcha: %s -----".formatted(request.getEmail(), request.getCaptcha()));
-
-        val user = userService.findActiveUserByEmail(request.getEmail());
-
-        logger.debug("xxxxxxxxxxxxxxxxxxxxxxxxxxx");
-        logger.debug(user);
-
-        if(user == null){
-            return ResponseEntity.status(401).body(new ResponseWrapper("Unauthorized"));
-        }
-
-        logger.debug("xxxxxxxxxxxxxxxxxxxxxxxxxxx");
-        logger.debug(user);
-        logger.debug(request.getPassword());
-        logger.debug(user.getPassword());
-
-
-
-
-
-        if(!userPasswordEncoder.matches(request.getPassword(), user.getPassword())){
-            logger.info("External User login - Invalid Password");
-            return ResponseEntity.status(401).body(new ResponseWrapper("Unauthorized"));
-        }
-
-        val otpToken = JwtUtil.generateTokenForOTP(String.valueOf(user.getId()));
-
-        val cookie =
-                ResponseCookie.from("e_otp_token", otpToken).maxAge(60 * 60)
-                        .path("/")
-                        .httpOnly(true)
-                        .sameSite("lax")
-                        .secure(cookieSecure)
-                        .build();
-        response.setHeader(HttpHeaders.SET_COOKIE, cookie.toString());
-
-        Date now = new Date();
-        StringBuffer sb = new StringBuffer();
-        sb.append("Success");
-        String logDetails = sb.toString();
-//        auditLogMapper.insertAuditLog(new AuditLog(now, "", ui,
-//                Constant.AUDIT_TYPE_DESCRIPTION_ADM, Constant.AUDIT_ACTION_DESCRIPTION_GENERATE_DP_TOKEN, "", logDetails));
-
-        return SystemResponseHelper.ok("Generate Token Success", user.getId());
-    }
-
     @PostMapping("/api/v1/external/authorization/otpToken/generate")
     public ResponseEntity<ResponseWrapper> generateDPTokenForLoginPage(
             @RequestBody GenerateOTPTokenRequest request,
-            @CookieValue(name = "s_session_id") String sessionId,
+            @CookieValue(name = "s_session_id", required = false) String sessionId,
             HttpServletResponse response) throws SystemException {
 
         logger.info("----- External Login - Generate OTP Token for email : %s, captcha: %s -----".formatted(request.getEmail(), request.getCaptcha()));
 
-        if(StringUtils.isBlank(sessionId) || StringUtils.isBlank(request.getEmail()) || StringUtils.isBlank(request.getPassword())){
+        if((!localLoginEnabled && StringUtils.isBlank(sessionId)) || StringUtils.isBlank(request.getEmail()) || StringUtils.isBlank(request.getPassword())){
             return ResponseEntity.status(401).body(new ResponseWrapper("Unauthorized"));
         }
 
-        val captchaWord = userSessionService.getCaptchaWord(sessionId);
+        if(!localLoginEnabled){
+            val captchaWord = userSessionService.getCaptchaWord(sessionId);
 
-        if(!StringUtils.equals(captchaWord, request.getCaptcha())){
-            return ResponseEntity.status(530).body(new ResponseWrapper("Invalid Captcha"));
+            if(!StringUtils.equals(captchaWord, request.getCaptcha())){
+                return ResponseEntity.status(530).body(new ResponseWrapper("Invalid Captcha"));
+            }
         }
 
         val user = userService.findActiveUserByEmail(request.getEmail());
@@ -299,7 +249,7 @@ public class ExternalLoginController {
                         .build();
 
         val deleteCookie =
-                ResponseCookie.from("dp_token", null)
+                ResponseCookie.from("e_otp_token", null)
                         .path("/")
                         .maxAge(0)
                         .httpOnly(true)
@@ -317,8 +267,18 @@ public class ExternalLoginController {
 //        auditLogMapper.insertAuditLog(new AuditLog(now, request.getAkPost(), ui,
 //                Constant.AUDIT_TYPE_DESCRIPTION_ADM, Constant.AUDIT_ACTION_DESCRIPTION_LOGIN, "", logDetails));
 
-        return ResponseEntity.ok("Login success");
+        return ResponseEntity.ok(new ResponseWrapper("Login success", null));
     }
 
+    @GetMapping(path = "/api/v1/authorization/captcha-image")
+    public ResponseEntity<ResponseWrapper> getCaptchaImage(
+            HttpServletRequest httpServletRequest,
+            @CookieValue(value = "e_session_id", required = false) String sessionId) throws SystemException{
+        if(localLoginEnabled){
+            return loginCaptchaService.getCaptchaImage(httpServletRequest, "abcd");
+        }
+        val captchaWord = userSessionService.getCaptchaWord(sessionId);
+        return loginCaptchaService.getCaptchaImage(httpServletRequest, captchaWord);
+    }
 
 }
