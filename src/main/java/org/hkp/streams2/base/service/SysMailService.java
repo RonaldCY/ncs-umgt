@@ -137,7 +137,7 @@ public class SysMailService {
                         otp +
                         "\n" +
                         "This is a system-generated email. Please do not reply to this email.\n",
-                MailTypeEnum.GCIS,
+                MailTypeEnum.SMTP,
                 email
         );
 
