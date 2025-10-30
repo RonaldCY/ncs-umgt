@@ -371,4 +371,20 @@
         and disabled = 0
         and deleted = 0
     </update>
+
+    <select id="getUserPrivilegeByAccId" resultType="ExternalUserPrivilege">
+        select
+        u.id,
+        rf.can_View,
+        rf.can_create,
+        rf.can_edit,
+        rf.can_delete,
+        f.function_code
+        from user u
+        inner join user_role ur on u.id = ur.user_id and ur.deleted = 0
+        inner join role_function rf on rf.role_id = ur.role_id and rf.deleted = 0
+        inner join function f on f.id = rf.function_id and f.deleted = 0
+        where u.deleted = 0
+        and u.id = #{accId}
+    </select>
 </mapper>
