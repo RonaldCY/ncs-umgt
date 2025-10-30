@@ -270,15 +270,15 @@ public class ExternalLoginController {
         return ResponseEntity.ok(new ResponseWrapper("Login success", null));
     }
 
-    @GetMapping(path = "/api/v1/authorization/captcha-image")
-    public ResponseEntity<ResponseWrapper> getCaptchaImage(
-            HttpServletRequest httpServletRequest,
-            @CookieValue(value = "e_session_id", required = false) String sessionId) throws SystemException{
-        if(localLoginEnabled){
-            return loginCaptchaService.getCaptchaImage(httpServletRequest, "abcd");
-        }
-        val captchaWord = userSessionService.getCaptchaWord(sessionId);
-        return loginCaptchaService.getCaptchaImage(httpServletRequest, captchaWord);
-    }
+//    @GetMapping(path = "/api/v1/authorization/captcha-image")
+//    public ResponseEntity<ResponseWrapper> getCaptchaImage(
+//            HttpServletRequest httpServletRequest,
+//            @CookieValue(value = "e_session_id", required = false) String sessionId) throws SystemException{
+//        if(localLoginEnabled){
+//            return loginCaptchaService.getCaptchaImage(httpServletRequest, "abcd");
+//        }
+//        val captchaWord = userSessionService.getCaptchaWord(sessionId);
+//        return loginCaptchaService.getCaptchaImage(httpServletRequest, captchaWord);
+//    }
 
 }
