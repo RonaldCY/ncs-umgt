@@ -39,9 +39,6 @@ public class ExternalLoginController {
     private Boolean cookieSecure;
 
 
-    @Value("#{new Boolean('${local.login.enable}')}")
-    private Boolean localLoginEnabled;
-
     @Autowired
     private UserSessionService userSessionService;
 
@@ -152,16 +149,6 @@ public class ExternalLoginController {
         return SystemResponseHelper.ok("Send OTP Success", null);
     }
 
-    @GetMapping("/api/v1/external/getPassword")
-    public ResponseEntity<ResponseWrapper> getPassword(
-            String password,
-            HttpServletResponse response) throws SystemException {
-
-
-
-        return SystemResponseHelper.ok("Generate Token Success", userPasswordEncoder.encode(password));
-    }
-
     @PostMapping("/api/v1/external/authorization/otpToken/generate")
     public ResponseEntity<ResponseWrapper> generateDPTokenForLoginPage(
             @RequestBody GenerateOTPTokenRequest request,
@@ -170,16 +157,14 @@ public class ExternalLoginController {
 
         logger.info("----- External Login - Generate OTP Token for email : %s, captcha: %s -----".formatted(request.getEmail(), request.getCaptcha()));
 
-        if((!localLoginEnabled && StringUtils.isBlank(sessionId)) || StringUtils.isBlank(request.getEmail()) || StringUtils.isBlank(request.getPassword())){
+        if((StringUtils.isBlank(sessionId)) || StringUtils.isBlank(request.getEmail()) || StringUtils.isBlank(request.getPassword())){
             return ResponseEntity.status(401).body(new ResponseWrapper("Unauthorized"));
         }
 
-        if(!localLoginEnabled){
-            val captchaWord = userSessionService.getCaptchaWord(sessionId);
+        val captchaWord = userSessionService.getCaptchaWord(sessionId);
 
-            if(!StringUtils.equals(captchaWord, request.getCaptcha())){
-                return ResponseEntity.status(530).body(new ResponseWrapper("Invalid Captcha"));
-            }
+        if(!StringUtils.equals(captchaWord, request.getCaptcha())){
+            return ResponseEntity.status(530).body(new ResponseWrapper("Invalid Captcha"));
         }
 
         val user = userService.findActiveUserByEmail(request.getEmail());
@@ -187,6 +172,19 @@ public class ExternalLoginController {
         if(user == null){
             return ResponseEntity.status(401).body(new ResponseWrapper("Unauthorized"));
         }
+
+        if (!userPasswordEncoder.matches(request.getPassword(), user.getPassword())) {
+            // add times of Failed Login Attempts
+            if (user.getFailedLoginAttempts() >= 4){
+                userService.updateFailedLoginAttempts(user.getId(), true);
+            }else{
+                userService.updateFailedLoginAttempts(user.getId(), false);
+            }
+//            auditLogMapper.insertAuditLog(new AuditLog(new Date(), String.valueOf(user.getId()), user.getStaffName(),
+//                    Constant.AUDIT_TYPE_DESCRIPTION_ADM, Constant.AUDIT_ACTION_DESCRIPTION_LOGIN_FAILED, "", loginFailedMsg));
+            return ResponseEntity.status(530).body(new ResponseWrapper("Unauthorized"));
+        }
+        logger.info("after authen");
 
         val otpToken = JwtUtil.generateTokenForOTP(String.valueOf(user.getId()));
 

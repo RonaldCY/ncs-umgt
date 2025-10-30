@@ -785,4 +785,8 @@ public class UserService {
         sysMailService.sendOtpForInternalNonPics(user.getId(), user.getEmail());
     }
 
+    public void updateFailedLoginAttempts(Long userId, Boolean locked){
+        dao.updateFailedLoginAttempts(userId, locked);
+    }
+
 }

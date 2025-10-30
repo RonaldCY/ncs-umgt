@@ -55,5 +55,3 @@ s3:
   bucketNameForHousekeep: ${S3_BUCKET_NAME_HOUSEKEEP}
   endpointForHousekeep: ${S3_ENDPOINT_HOUSEKEEP}
 
-
-local.login.enable: true

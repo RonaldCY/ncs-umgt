@@ -334,6 +334,7 @@
         from user U
         where email = #{email}
         and disabled = 0
+        and locked = 0
         and deleted = 0
     </select>
     
@@ -343,6 +344,7 @@
         from user U
         where deleted = 0
         and disabled = 0
+        and locked = 0
         and id = #{id}
     </select>
 
@@ -355,5 +357,18 @@
         set one_time_pwd = #{otp},
             one_time_pwd_expire_time = DATE_ADD(NOW(), INTERVAL 1 hour)
         where id = #{userId}
+    </update>
+
+    <update id="updateFailedLoginAttempts">
+        update user
+
+        set failed_login_attempts = failed_login_attempts + 1,
+        locked = #{locked},
+        update_time = CURRENT_TIMESTAMP,
+        update_by = 0
+
+        where id = #{userId}
+        and disabled = 0
+        and deleted = 0
     </update>
 </mapper>
