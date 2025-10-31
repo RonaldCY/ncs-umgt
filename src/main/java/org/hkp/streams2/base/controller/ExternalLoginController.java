@@ -16,13 +16,11 @@ import org.hkp.streams2.base.dto.user.ExternalLoginRequest;
 import org.hkp.streams2.base.dto.user.search.ExternalUserInfo;
 import org.hkp.streams2.base.exception.SystemException;
 import org.hkp.streams2.base.model.InternalNoPicsUser;
+import org.hkp.streams2.base.model.Streams2Org;
 import org.hkp.streams2.base.model.User;
 import org.hkp.streams2.base.response.ResponseWrapper;
 import org.hkp.streams2.base.response.SystemResponseHelper;
-import org.hkp.streams2.base.service.LoginCaptchaService;
-import org.hkp.streams2.base.service.SysMailService;
-import org.hkp.streams2.base.service.UserService;
-import org.hkp.streams2.base.service.UserSessionService;
+import org.hkp.streams2.base.service.*;
 import org.hkp.streams2.base.util.JwtUtil;
 import org.hkp.streams2.base.util.UserPasswordEncoder;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -60,6 +58,9 @@ public class ExternalLoginController {
 
     @Autowired
     private LoginCaptchaService loginCaptchaService;
+
+    @Autowired
+    private Streams2OrgService streams2OrgService;
 
     @RequestMapping(value = "/api/v1/authorization/ext/otp/generate", method = RequestMethod.POST)
     public ResponseEntity<ResponseWrapper> generateOTPTokenForExternal(
@@ -331,13 +332,24 @@ public class ExternalLoginController {
 
         Map<String, PrivilegeItem> privilegeMap;
         User user = userService.findActiveUserById(accId);
-        val userInfo = new ExternalUserInfo();
         privilegeMap = userService.findUserPrivilegesByAccId(user.getId());
+        String institutionId = user.getInstitutionId();
+        Streams2Org streams2Org = streams2OrgService.getStreamsOrgByInstitutionId(Long.valueOf(institutionId));
 
+        val userInfo = new ExternalUserInfo();
+        if (null != streams2Org){
+            userInfo.setOrganName(streams2Org.getName());
+        }
         userInfo.setPrivilegeMap(privilegeMap);
         userInfo.setAccId(Long.valueOf(accId));
-        userInfo.setAccUi(ui);
+        userInfo.setAccUi(user.getStaffName());
+        userInfo.setAccName(user.getStaffName());
         userInfo.setLoginType(loginType);
+
+        userInfo.setInstId(institutionId);
+        userInfo.setFax(user.getFax());
+        userInfo.setPhoneNumber(user.getPhoneNumber());
+        userInfo.setEmail(user.getEmail());
 
         logger.info("after load privilegeMap");
 

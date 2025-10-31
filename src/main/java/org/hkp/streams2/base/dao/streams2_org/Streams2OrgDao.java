@@ -42,4 +42,8 @@ public class Streams2OrgDao extends BaseDao<Streams2Org> {
         request.put("industryCategory", industryCategory);
         return this.sqlSession.selectOne("%s.checkDuplicateUserOrganisation".formatted(getNamespace()), request);
     }
+
+    public Streams2Org findStreamsOrgByInstitutionId(Long institutionId) {
+        return this.sqlSession.selectOne("%s.findStreamsOrgByInstitutionId".formatted(getNamespace()), institutionId);
+    }
 }

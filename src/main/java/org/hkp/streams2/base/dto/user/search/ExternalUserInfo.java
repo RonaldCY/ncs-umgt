@@ -11,13 +11,25 @@ public class ExternalUserInfo {
 
     private Long accId;
 
+    private String accUi;
+
+    private String accName;
+
+    private String instId;
+
+    private String organName;
+
     private String status;
 
     private Map<String, PrivilegeItem> privilegeMap;
 
-    private String accUi;
-
     private String loginType;
+
+    private String email;
+
+    private String phoneNumber;
+
+    private String fax;
 
     private String createByType;
 

@@ -192,5 +192,12 @@
             </if>
         )
     </select>
+    <select id="findStreamsOrgByInstitutionId" resultType="Streams2Org">
+        SELECT
+        <include refid="selectFields"/>
 
+        FROM streams2_org
+        WHERE deleted = 0
+        and institution_str = #{institutionId}
+    </select>
 </mapper>
