@@ -17,6 +17,8 @@ public class ExternalUserInfo {
 
     private String instId;
 
+    private String ddlIndustryCategory;
+
     private String organName;
 
     private String status;

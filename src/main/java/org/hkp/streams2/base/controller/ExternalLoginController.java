@@ -317,15 +317,31 @@ public class ExternalLoginController {
 
         try {
             accId = JwtUtil.getUsernameFromToken(accessToken);
+            if(StringUtils.isBlank(accId)){
+                return ResponseEntity.status(401).body(new ResponseWrapper("Unauthorized"));
+            }
+
+            val user = userService.findActiveUserById(accId);
+            if (user == null) {
+                return ResponseEntity.status(401).body(new ResponseWrapper("Unauthorized"));
+            }
+
+            if(user.getId() != Long.parseLong(accId)){
+                return ResponseEntity.status(401).body(new ResponseWrapper("Unauthorized"));
+            }
+
+            logger.info("user login ,id:{},email:{},",user.getId(),user.getEmail());
+
+//            accId = JwtUtil.getUsernameFromToken(accessToken);
             val claims = JwtUtil.getAllClaimsFromToken(accessToken);
             ui = claims.get("ui").toString();
             loginType = claims.get("loginType").toString();
         } catch (IllegalArgumentException e) {
-            System.out.println("Unable to get JWT Token");
+            logger.error("Unable to get JWT Token");
         } catch (ExpiredJwtException e) {
-            System.out.println("JWT Token has expired");
+            logger.error("JWT Token has expired");
         } catch (SignatureException e) {
-            System.out.println("Invalid Token");
+            logger.error("Invalid Token");
         }
 
         logger.info("after get tokenxxxxxxxxxxxxxxxxxxxxx");
@@ -339,6 +355,7 @@ public class ExternalLoginController {
         val userInfo = new ExternalUserInfo();
         if (null != streams2Org){
             userInfo.setOrganName(streams2Org.getName());
+            userInfo.setDdlIndustryCategory(streams2Org.getIndustryCategory());
         }
         userInfo.setPrivilegeMap(privilegeMap);
         userInfo.setAccId(Long.valueOf(accId));
