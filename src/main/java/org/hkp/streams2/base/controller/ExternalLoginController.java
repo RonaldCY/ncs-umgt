@@ -334,7 +334,7 @@ public class ExternalLoginController {
         User user = userService.findActiveUserById(accId);
         privilegeMap = userService.findUserPrivilegesByAccId(user.getId());
         String institutionId = user.getInstitutionId();
-        Streams2Org streams2Org = streams2OrgService.getStreamsOrgByInstitutionId(Long.valueOf(institutionId));
+        Streams2Org streams2Org = streams2OrgService.loadStreamsOrgDetail(Long.valueOf(institutionId));
 
         val userInfo = new ExternalUserInfo();
         if (null != streams2Org){
