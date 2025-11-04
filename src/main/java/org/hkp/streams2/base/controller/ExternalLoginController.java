@@ -155,7 +155,7 @@ public class ExternalLoginController {
     @PostMapping("/api/v1/external/authorization/otpToken/generate")
     public ResponseEntity<ResponseWrapper> generateDPTokenForLoginPage(
             @RequestBody GenerateOTPTokenRequest request,
-            @CookieValue(name = "es_session_id", required = false) String sessionId,
+            @CookieValue(name = "e_session_id", required = false) String sessionId,
             HttpServletResponse response) throws SystemException {
 
         logger.info("----- External Login - Generate OTP Token for email : %s, captcha: %s -----".formatted(request.getEmail(), request.getCaptcha()));
