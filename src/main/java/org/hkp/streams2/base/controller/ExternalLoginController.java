@@ -37,7 +37,8 @@ public class ExternalLoginController {
 
     @Value("#{new Boolean('${cookie.secure}')}")
     private Boolean cookieSecure;
-
+    @Value("#{new Boolean('${local.login.enable}')}")
+    private Boolean localLoginEnabled;
 
     @Autowired
     private UserSessionService userSessionService;
@@ -61,6 +62,7 @@ public class ExternalLoginController {
           HttpServletResponse response) throws Exception {
 
         logger.info("auth/login begins");
+
 
         if(StringUtils.isBlank(otpToken)){
             return ResponseEntity.status(530).body(new ResponseWrapper("No Data is found"));
@@ -149,23 +151,26 @@ public class ExternalLoginController {
         return SystemResponseHelper.ok("Send OTP Success", null);
     }
 
+
     @PostMapping("/api/v1/external/authorization/otpToken/generate")
     public ResponseEntity<ResponseWrapper> generateDPTokenForLoginPage(
             @RequestBody GenerateOTPTokenRequest request,
-            @CookieValue(name = "s_session_id", required = false) String sessionId,
+            @CookieValue(name = "e_session_id", required = false) String sessionId,
             HttpServletResponse response) throws SystemException {
 
         logger.info("----- External Login - Generate OTP Token for email : %s, captcha: %s -----".formatted(request.getEmail(), request.getCaptcha()));
 
-        if((StringUtils.isBlank(sessionId)) || StringUtils.isBlank(request.getEmail()) || StringUtils.isBlank(request.getPassword())){
-            return ResponseEntity.status(401).body(new ResponseWrapper("Unauthorized"));
+//        if((StringUtils.isBlank(sessionId)) || StringUtils.isBlank(request.getEmail()) || StringUtils.isBlank(request.getPassword())){
+//            return ResponseEntity.status(401).body(new ResponseWrapper("Unauthorized"));
+//        }
+        if(!localLoginEnabled){
+            val captchaWord = userSessionService.getCaptchaWord(sessionId);
+
+            if(!StringUtils.equals(captchaWord, request.getCaptcha())){
+                return ResponseEntity.status(530).body(new ResponseWrapper("Invalid Captcha"));
+            }
         }
 
-        val captchaWord = userSessionService.getCaptchaWord(sessionId);
-
-        if(!StringUtils.equals(captchaWord, request.getCaptcha())){
-            return ResponseEntity.status(530).body(new ResponseWrapper("Invalid Captcha"));
-        }
 
         val user = userService.findActiveUserByEmail(request.getEmail());
 
@@ -236,7 +241,7 @@ public class ExternalLoginController {
             return ResponseEntity.status(401).body(new ResponseWrapper("Invalid One-Time Password"));
         }
 
-        val token = JwtUtil.generateTokenForInternal(String.valueOf(userId), user.getStaffName(), "N");
+        val token = JwtUtil.generateTokenForInternal(String.valueOf(userId), user.getStaffName(), "E");
 
         val cookie =
                 ResponseCookie.from("access_token", token).maxAge(12 * 3600)
