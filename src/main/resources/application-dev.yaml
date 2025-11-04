@@ -56,3 +56,9 @@ s3:
   endpointForHousekeep: ${S3_ENDPOINT_HOUSEKEEP}
 
 local.login.enable: false
+
+cache:
+  url: ${CACHE_URL}
+  servername: ${CACHE_SVR_NAME}
+  username: ${CACHE_USER}
+  password: ${CACHE_PWD}

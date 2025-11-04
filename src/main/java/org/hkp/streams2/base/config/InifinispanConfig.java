@@ -50,7 +50,7 @@ public class InifinispanConfig {
         builder.connectionPool().maxActive(200).maxWait(1500);
 
         RemoteCacheManager cacheManager = new RemoteCacheManager(builder.build());
-        
+
         return cacheManager;
     }
 }
