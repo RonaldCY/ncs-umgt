@@ -89,36 +89,34 @@ public class UserController {
 
     @PostMapping(value = "/api/v1/external-svc/user/create-external-user",
             consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<ResponseWrapper> createExternalUser(@RequestPart("request") CreateCorporateUserRequest request,
-                                                               @RequestPart(value = "file", required = false) MultipartFile file,
+    public ResponseEntity<ResponseWrapper> createExternalUser(@ModelAttribute CreateCorporateUserRequest request,
                                                                @RequestHeader(value="accUi") String accUi,
                                                       @RequestHeader(value="accId") String accId,
                                                       @RequestHeader(value="loginType") String loginType) throws SystemException {
         //校驗驗證 返回錯誤消息
         if(ObjectUtils.isEmpty(request)) throw new SystemException("no user", null);
 
-        if (file != null && !userService.isCerFile(file)) {
+        if (request.getFile() != null && !userService.isCerFile(request.getFile())) {
             throw new SystemException("Invalid file type", "Only .cer files are allowed");
         }
 
         val validate = userService.validate(request, true, "Create");
         if(ObjectUtils.isNotEmpty(validate)) throw new SystemException("Invalid", validate);
 
-        val result = userService.createCorporateUser(request,file, accId);
+        val result = userService.createCorporateUser(request,request.getFile(), accId);
         return SystemResponseHelper.ok("Create User successfully", result);
     }
 
     @PostMapping(value = "/api/v1/external-svc/user/update-external-user",
             consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
-    public ResponseEntity<ResponseWrapper> updateExternalUser(@RequestPart("request") CreateCorporateUserRequest request,
-                                                              @RequestPart(value = "file", required = false) MultipartFile file,
+    public ResponseEntity<ResponseWrapper> updateExternalUser(@ModelAttribute CreateCorporateUserRequest request,
                                                               @RequestHeader(value="accUi") String accUi,
                                                               @RequestHeader(value="accId") String accId,
                                                               @RequestHeader(value="loginType") String loginType) throws SystemException {
         //校驗驗證 返回錯誤消息
         if(ObjectUtils.isEmpty(request)) throw new SystemException("no user", null);
 
-        if (file != null && !userService.isCerFile(file)) {
+        if (request.getFile() != null && !userService.isCerFile(request.getFile())) {
             throw new SystemException("Invalid file type", "Only .cer files are allowed");
         }
 
@@ -127,7 +125,7 @@ public class UserController {
 
         if(ObjectUtils.isNotEmpty(validate)) throw new SystemException("Invalid", validate);
 
-        val result = userService.updateCorporateUser(request,file, accId);
+        val result = userService.updateCorporateUser(request,request.getFile(), accId);
         return SystemResponseHelper.ok("Update User successfully", result);
     }
 

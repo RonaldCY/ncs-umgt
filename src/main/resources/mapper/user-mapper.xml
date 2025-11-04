@@ -352,6 +352,10 @@
         select NOW()
     </select>
 
+    <select id="getUserMaxId" resultType="Long">
+        SELECT MAX(id +1) FROM user
+    </select>
+
     <update id="updateOtp">
         update user
         set one_time_pwd = #{otp},

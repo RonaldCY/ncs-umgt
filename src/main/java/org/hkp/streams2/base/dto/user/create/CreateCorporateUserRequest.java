@@ -51,6 +51,7 @@ public class CreateCorporateUserRequest {
     private String fileName;
 
     private String userCertS3Path;
+    private MultipartFile file;
 
     public void encodePasswordAndSetChangeFlag() {
         UserPasswordEncoder passwordEncoder = new UserPasswordEncoder();

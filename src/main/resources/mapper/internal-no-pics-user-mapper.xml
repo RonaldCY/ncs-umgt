@@ -21,7 +21,7 @@
     <insert id="insert" useGeneratedKeys="true" keyProperty="id" parameterType="InternalNoPicsUser" flushCache="true">
         insert into internal_no_pics_user(<include refid="insertFields"></include>)
         values(
-        #{officerUi}, #{officerName}, #{status}, #{email}, #{securityLevel}, #{post}, #{oneTimePwd}, #{one_time_pwd_expire_time},
+        #{officerUi}, #{officerName}, #{status}, #{email}, #{securityLevel}, #{post}, #{oneTimePwd}, #{oneTimePwdExpireTime},
         #{createByType},#{updateByType}, #{deleteByType},
         CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy})
     </insert>
@@ -36,7 +36,7 @@
             security_level = #{securityLevel},
             post = #{post},
             one_time_pwd = #{oneTimePwd},
-            one_time_pwd_expire_time = #{one_time_pwd_expire_time},
+            one_time_pwd_expire_time = #{oneTimePwdExpireTime},
             update_by = #{updateBy},
             create_by_type = #{createByType},
             update_by_type = #{updateByType},
