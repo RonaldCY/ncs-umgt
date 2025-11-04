@@ -241,7 +241,7 @@ public class ExternalLoginController {
             return ResponseEntity.status(401).body(new ResponseWrapper("Invalid One-Time Password"));
         }
 
-        val token = JwtUtil.generateTokenForInternal(String.valueOf(userId), user.getStaffName(), "N");
+        val token = JwtUtil.generateTokenForInternal(String.valueOf(userId), user.getStaffName(), "E");
 
         val cookie =
                 ResponseCookie.from("access_token", token).maxAge(12 * 3600)
