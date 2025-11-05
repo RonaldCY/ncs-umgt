@@ -338,12 +338,14 @@ public class ExternalLoginController {
 
         var tokenUserId = JwtUtil.getUsernameFromOTPToken(otpToken);
         if(StringUtils.isBlank(tokenUserId)){
+            response.addHeader("X-Error-Code", "E-OTP-001");
             return ResponseEntity.status(401).body(new ResponseWrapper("Unauthorized"));
         }
 
         val user = userService.findActiveUserById(userId);
 
         if(user.getId() != Long.parseLong(tokenUserId)){
+            response.addHeader("X-Error-Code", "E-OTP-002");
             return ResponseEntity.status(401).body(new ResponseWrapper("Unauthorized"));
         }
 
@@ -352,6 +354,7 @@ public class ExternalLoginController {
         if(!StringUtils.equals(user.getOneTimePwd(), request.getOtp()) ||
                 currentTime.isAfter(user.getOneTimePwdExpireTime())
         ){
+            response.addHeader("X-Error-Code", "E-OTP-003");
             return ResponseEntity.status(401).body(new ResponseWrapper("Invalid One-Time Password"));
         }
 
