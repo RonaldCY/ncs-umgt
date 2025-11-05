@@ -65,3 +65,10 @@ s3:
 
 
 local.login.enable: true
+
+cache:
+  url: localhost
+  port: 11222
+  servername: localhost
+  username: admin
+  password: changeme

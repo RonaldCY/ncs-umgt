@@ -82,4 +82,8 @@ public class UserDao extends BaseDao<User> {
     public void updateFailedLoginAttempts(Long userId, Boolean locked){
         sqlSession.update("%s.updateFailedLoginAttempts".formatted(getNamespace()), CriteriaMap.create().add("userId", userId).add("locked", locked).toMap());
     }
+
+    public User findByEmail(String email){
+        return sqlSession.selectOne("%s.findByEmail".formatted(getNamespace()), email);
+    }
 }

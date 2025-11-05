@@ -801,4 +801,8 @@ public class UserService {
         dao.updateFailedLoginAttempts(userId, locked);
     }
 
+    public User findByEmail(String email){
+        return dao.findByEmail(email);
+    }
+
 }

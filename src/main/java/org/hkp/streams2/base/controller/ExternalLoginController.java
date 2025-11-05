@@ -164,17 +164,34 @@ public class ExternalLoginController {
 //            return ResponseEntity.status(401).body(new ResponseWrapper("Unauthorized"));
 //        }
         if(!localLoginEnabled){
-            val captchaWord = userSessionService.getCaptchaWord(sessionId);
+            String captchaWord;
+            try {
+                captchaWord = userSessionService.getCaptchaWord(sessionId);
+            }catch (Exception e){
+                response.addHeader("X-Error-Code", "E-001");
+                return ResponseEntity.status(401).body(new ResponseWrapper("Invalid Session"));
+            }
 
             if(!StringUtils.equals(captchaWord, request.getCaptcha())){
-                return ResponseEntity.status(530).body(new ResponseWrapper("Invalid Captcha"));
+                response.addHeader("X-Error-Code", "E-002");
+                return ResponseEntity.status(401).body(new ResponseWrapper("Invalid Captcha"));
             }
         }
 
-
-        val user = userService.findActiveUserByEmail(request.getEmail());
+        val user = userService.findByEmail(request.getEmail());
 
         if(user == null){
+            response.addHeader("X-Error-Code", "E-003");
+            return ResponseEntity.status(401).body(new ResponseWrapper("Unauthorized"));
+        }
+
+        if(user.isLocked()){
+            response.addHeader("X-Error-Code", "E-004");
+            return ResponseEntity.status(401).body(new ResponseWrapper("Unauthorized"));
+        }
+
+        if(user.isDisabled()){
+            response.addHeader("X-Error-Code", "E-005");
             return ResponseEntity.status(401).body(new ResponseWrapper("Unauthorized"));
         }
 
@@ -187,7 +204,8 @@ public class ExternalLoginController {
             }
 //            auditLogMapper.insertAuditLog(new AuditLog(new Date(), String.valueOf(user.getId()), user.getStaffName(),
 //                    Constant.AUDIT_TYPE_DESCRIPTION_ADM, Constant.AUDIT_ACTION_DESCRIPTION_LOGIN_FAILED, "", loginFailedMsg));
-            return ResponseEntity.status(530).body(new ResponseWrapper("Unauthorized"));
+            response.addHeader("X-Error-Code", "E-006");
+            return ResponseEntity.status(401).body(new ResponseWrapper("Unauthorized"));
         }
         logger.info("after authen");
 

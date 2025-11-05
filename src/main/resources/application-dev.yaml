@@ -59,6 +59,7 @@ local.login.enable: false
 
 cache:
   url: ${CACHE_URL}
+  port: ${CACHE_PORT}
   servername: ${CACHE_SVR_NAME}
   username: ${CACHE_USER}
   password: ${CACHE_PWD}

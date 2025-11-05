@@ -375,4 +375,12 @@
         and disabled = 0
         and deleted = 0
     </update>
+
+    <select id="findByEmail" resultType="User">
+        select
+        <include refid="selectFields"></include>
+        from user U
+        where deleted = 0
+        and email = #{email}
+    </select>
 </mapper>
