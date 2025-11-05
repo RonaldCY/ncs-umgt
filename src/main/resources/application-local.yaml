@@ -67,7 +67,8 @@ s3:
 local.login.enable: true
 
 cache:
-  url: ${CACHE_URL}
-  servername: ${CACHE_SVR_NAME}
-  username: ${CACHE_USER}
-  password: ${CACHE_PWD}
+  url: localhost
+  port: 11222
+  servername: localhost
+  username: admin
+  password: changeme
