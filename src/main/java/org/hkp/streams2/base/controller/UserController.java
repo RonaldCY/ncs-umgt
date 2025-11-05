@@ -132,8 +132,9 @@ public class UserController {
     @PostMapping("/api/v1/external-svc/user/user-managements")
     public ResponseEntity<ResponseWrapper> searchUserList(@RequestBody SearchUserListRequest request,
                                                           @RequestHeader(value="accUi") String accUi,
-                                                          @RequestHeader(value="accId") String accId,
-                                                          @RequestHeader(value="loginType") String loginType){
+                                                          @RequestHeader(value="accId") String accId
+//                                                          @RequestHeader(value="loginType") String loginType
+    ){
         val result  = userService.searchUserList(request);
         return SystemResponseHelper.ok("Search User List successfully", result);
     }
@@ -156,8 +157,9 @@ public class UserController {
     @GetMapping(path = "/api/v1/user-managements/{id}")
     public ResponseEntity<ResponseWrapper> searchUserById(@PathVariable("id") Long id,
                                                           @RequestHeader(value="accUi") String accUi,
-                                                          @RequestHeader(value="accId") String accId,
-                                                          @RequestHeader(value="loginType") String loginType) throws SystemException {
+                                                          @RequestHeader(value="accId") String accId
+//                                                          @RequestHeader(value="loginType") String loginType
+    ) throws SystemException {
         val result = userService.getCreateCorporateUserRequestById(id);
         if(ObjectUtils.isEmpty(result)) throw new SystemException(" get user info failed", null);
 
@@ -168,8 +170,9 @@ public class UserController {
     @PostMapping(path = "/api/v1/user-managements/delete")
     public ResponseEntity<ResponseWrapper> deleteUser(@RequestBody CreateCorporateUserRequest corporateUserResponse,
                                                       @RequestHeader(value="accUi") String accUi,
-                                                      @RequestHeader(value="accId") String accId,
-                                                      @RequestHeader(value="loginType") String loginType) throws SystemException {
+                                                      @RequestHeader(value="accId") String accId
+//                                                      @RequestHeader(value="loginType") String loginType
+    ) throws SystemException {
         corporateUserResponse.setLoginId(accId);
         String validation = userService.deleteValidation(corporateUserResponse);
 

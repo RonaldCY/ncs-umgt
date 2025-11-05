@@ -31,8 +31,9 @@ public class Streams2OrgController {
 
     @GetMapping("/api/v1/external-svc/streams2-org/industry-category/map")
     public ResponseEntity<ResponseWrapper> getBankMap(@RequestHeader(value="accUi") String accUi,
-                                                      @RequestHeader(value="accId") String accId,
-                                                      @RequestHeader(value="loginType") String loginType){
+                                                      @RequestHeader(value="accId") String accId
+//                                                      @RequestHeader(value="loginType") String loginType
+    ){
         val result = streams2OrgService.getIndustryCategoryMap();
         return SystemResponseHelper.ok("Search Industry Category successfully", result);
     }
