@@ -326,6 +326,40 @@ public class ExternalLoginController {
         return SystemResponseHelper.ok("Generate Token Success", user.getId());
     }
 
+    @PostMapping("/api/v1/external/authorization/logout")
+    public ResponseEntity<Object> logout(
+            @CookieValue(name = "access_token") String accessToken,
+            HttpServletResponse response) throws SystemException {
+
+        var tokenUserId = JwtUtil.getUsernameFromToken(accessToken);
+        if(StringUtils.isBlank(tokenUserId)){
+            response.addHeader("X-Error-Code", "E-OTP-001");
+            return ResponseEntity.status(401).body(new ResponseWrapper("Unauthorized"));
+        }
+
+        logger.info("----External User logout begins---- Id: %s".formatted(String.valueOf(tokenUserId)));
+
+        val deleteCookie =
+                ResponseCookie.from("access_token", null)
+                        .path("/")
+                        .maxAge(0)
+                        .httpOnly(true)
+                        .sameSite("lax")
+                        .secure(cookieSecure)
+                        .build();
+
+        response.addHeader(HttpHeaders.SET_COOKIE, deleteCookie.toString());
+
+        Date now = new Date();
+        StringBuffer sb = new StringBuffer();
+        sb.append("Success");
+        String logDetails = sb.toString();
+//        auditLogMapper.insertAuditLog(new AuditLog(now, request.getAkPost(), ui,
+//                Constant.AUDIT_TYPE_DESCRIPTION_ADM, Constant.AUDIT_ACTION_DESCRIPTION_LOGIN, "", logDetails));
+
+        return ResponseEntity.ok(new ResponseWrapper("Login success", null));
+    }
+
     @PostMapping("/api/v1/external/authorization/login")
     public ResponseEntity<Object> loginForExternal(
             @RequestBody ExternalLoginRequest request,
