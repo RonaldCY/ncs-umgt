@@ -136,6 +136,7 @@ public class SysMailService {
                         "<br/>" +
                         otp +
                         "<br/>" +
+                        "<br/>" +
                         "This is a system-generated email. Please do not reply to this email.<br/>",
                 MailTypeEnum.SMTP,
                 email
