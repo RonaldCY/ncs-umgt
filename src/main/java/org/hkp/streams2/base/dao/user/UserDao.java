@@ -4,6 +4,8 @@ import org.apache.ibatis.session.SqlSession;
 import org.hkp.streams2.base.criteria.Criteria;
 import org.hkp.streams2.base.criteria.CriteriaMap;
 import org.hkp.streams2.base.dao.BaseDao;
+import org.hkp.streams2.base.dto.internal_pics_user.InternalUserPrivilege;
+import org.hkp.streams2.base.dto.user.search.ExternalUserPrivilege;
 import org.hkp.streams2.base.dto.user.search.SearchUserListRequest;
 import org.hkp.streams2.base.dto.user.search.UserCountResult;
 import org.hkp.streams2.base.exception.SystemException;
@@ -77,6 +79,10 @@ public class UserDao extends BaseDao<User> {
 
     public void updateFailedLoginAttempts(Long userId, Boolean locked){
         sqlSession.update("%s.updateFailedLoginAttempts".formatted(getNamespace()), CriteriaMap.create().add("userId", userId).add("locked", locked).toMap());
+    }
+
+    public List<ExternalUserPrivilege> getUserPrivilegeByAccId(Long accId){
+        return sqlSession.selectList("%s.getUserPrivilegeByAccId".formatted(getNamespace()), accId);
     }
 
     public User findByEmail(String email){

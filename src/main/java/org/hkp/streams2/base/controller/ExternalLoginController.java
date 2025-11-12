@@ -8,17 +8,19 @@ import lombok.val;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.hkp.streams2.base.dto.internal_pics_user.PrivilegeItem;
+import org.hkp.streams2.base.dto.internal_pics_user.search.InternalUserInfo;
 import org.hkp.streams2.base.dto.login.ExternalAuthRequest;
 import org.hkp.streams2.base.dto.login.GenerateOTPTokenRequest;
 import org.hkp.streams2.base.dto.user.ExternalLoginRequest;
+import org.hkp.streams2.base.dto.user.search.ExternalUserInfo;
 import org.hkp.streams2.base.exception.SystemException;
+import org.hkp.streams2.base.model.InternalNoPicsUser;
+import org.hkp.streams2.base.model.Streams2Org;
 import org.hkp.streams2.base.model.User;
 import org.hkp.streams2.base.response.ResponseWrapper;
 import org.hkp.streams2.base.response.SystemResponseHelper;
-import org.hkp.streams2.base.service.LoginCaptchaService;
-import org.hkp.streams2.base.service.SysMailService;
-import org.hkp.streams2.base.service.UserService;
-import org.hkp.streams2.base.service.UserSessionService;
+import org.hkp.streams2.base.service.*;
 import org.hkp.streams2.base.util.JwtUtil;
 import org.hkp.streams2.base.util.UserPasswordEncoder;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -29,6 +31,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.Date;
+import java.util.Map;
 
 @RestController
 @RequestMapping("external-usr-mgmt-svc")
@@ -37,6 +40,7 @@ public class ExternalLoginController {
 
     @Value("#{new Boolean('${cookie.secure}')}")
     private Boolean cookieSecure;
+
     @Value("#{new Boolean('${local.login.enable}')}")
     private Boolean localLoginEnabled;
 
@@ -54,6 +58,9 @@ public class ExternalLoginController {
 
     @Autowired
     private LoginCaptchaService loginCaptchaService;
+
+    @Autowired
+    private Streams2OrgService streams2OrgService;
 
     @RequestMapping(value = "/api/v1/authorization/ext/otp/generate", method = RequestMethod.POST)
     public ResponseEntity<ResponseWrapper> generateOTPTokenForExternal(
@@ -435,4 +442,85 @@ public class ExternalLoginController {
 //        return loginCaptchaService.getCaptchaImage(httpServletRequest, captchaWord);
 //    }
 
+    @PostMapping(path = "/api/v1/external/authorization/user-info")
+    public ResponseEntity<ResponseWrapper> getInternalUserInfo(HttpServletRequest request, @CookieValue(name = "access_token") String accessToken) {
+
+        logger.info("---------- get User Info ---------");
+
+        if (StringUtils.isBlank(accessToken)) {
+            return ResponseEntity.status(530).body(new ResponseWrapper("No Data is found"));
+        }
+
+        logger.info("after checking empty access token");
+
+        final String requestTokenHeader = request.getHeader("Authorization");
+
+        logger.debug("access token : xxxxxxxxxxxxxxxxxxxx : %s".formatted(accessToken));
+
+        logger.info("access token : xxxxxxxxxxxxxxxxxxxx : %s".formatted(accessToken));
+
+        // JWT Token is in the form "Bearer token". Remove Bearer word and get
+        // only the Token
+
+        String accId = null;
+        String ui = null;
+        String loginType = null;
+
+        try {
+            accId = JwtUtil.getUsernameFromToken(accessToken);
+            if(StringUtils.isBlank(accId)){
+                return ResponseEntity.status(401).body(new ResponseWrapper("Unauthorized"));
+            }
+
+            val user = userService.findActiveUserById(accId);
+            if (user == null) {
+                return ResponseEntity.status(401).body(new ResponseWrapper("Unauthorized"));
+            }
+
+            if(user.getId() != Long.parseLong(accId)){
+                return ResponseEntity.status(401).body(new ResponseWrapper("Unauthorized"));
+            }
+
+            logger.info("user login ,id:{},email:{},",user.getId(),user.getEmail());
+
+//            accId = JwtUtil.getUsernameFromToken(accessToken);
+            val claims = JwtUtil.getAllClaimsFromToken(accessToken);
+            ui = claims.get("ui").toString();
+            loginType = claims.get("loginType").toString();
+        } catch (IllegalArgumentException e) {
+            logger.error("Unable to get JWT Token");
+        } catch (ExpiredJwtException e) {
+            logger.error("JWT Token has expired");
+        } catch (SignatureException e) {
+            logger.error("Invalid Token");
+        }
+
+        logger.info("after get tokenxxxxxxxxxxxxxxxxxxxxx");
+
+        Map<String, PrivilegeItem> privilegeMap;
+        User user = userService.findActiveUserById(accId);
+        privilegeMap = userService.findUserPrivilegesByAccId(user.getId());
+        String institutionId = user.getInstitutionId();
+        Streams2Org streams2Org = streams2OrgService.loadStreamsOrgDetail(Long.valueOf(institutionId));
+
+        val userInfo = new ExternalUserInfo();
+        if (null != streams2Org){
+            userInfo.setOrganName(streams2Org.getName());
+            userInfo.setDdlIndustryCategory(streams2Org.getIndustryCategory());
+        }
+        userInfo.setPrivilegeMap(privilegeMap);
+        userInfo.setAccId(Long.valueOf(accId));
+        userInfo.setAccUi(user.getStaffName());
+        userInfo.setAccName(user.getStaffName());
+        userInfo.setLoginType(loginType);
+
+        userInfo.setInstId(institutionId);
+        userInfo.setFax(user.getFax());
+        userInfo.setPhoneNumber(user.getPhoneNumber());
+        userInfo.setEmail(user.getEmail());
+
+        logger.info("after load privilegeMap");
+
+        return SystemResponseHelper.ok("Get User Info Succeeded", userInfo);
+    }
 }

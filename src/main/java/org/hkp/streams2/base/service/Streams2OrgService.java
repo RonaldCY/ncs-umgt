@@ -115,4 +115,10 @@ public class Streams2OrgService {
     public List<LabelValueBean> getIndustryCategoryMap() {
         return dao.getIndustryCategoryMap();
     }
+
+    public Streams2Org getStreamsOrgByInstitutionId(Long institutionId){
+        logger.info("create streams2 Org detail");
+
+        return dao.findStreamsOrgByInstitutionId(institutionId);
+    }
 }

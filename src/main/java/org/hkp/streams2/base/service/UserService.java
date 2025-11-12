@@ -14,6 +14,8 @@ import org.hkp.streams2.base.dao.user_group.UserGroupDao;
 import org.hkp.streams2.base.dao.user_group_assignment.UserGroupAssignmentDao;
 import org.hkp.streams2.base.dao.user_role.UserRoleDao;
 import org.hkp.streams2.base.dto.SearchResponse;
+import org.hkp.streams2.base.dto.internal_pics_user.InternalUserPrivilege;
+import org.hkp.streams2.base.dto.internal_pics_user.PrivilegeItem;
 import org.hkp.streams2.base.dto.user.ChangePasswordResponse;
 import org.hkp.streams2.base.dto.user.create.CreateCorporateUserRequest;
 import org.hkp.streams2.base.dto.user.create.CreateUserRequest;
@@ -22,10 +24,7 @@ import org.hkp.streams2.base.dto.user.create.mapper.CreateUserMapper;
 import org.hkp.streams2.base.dto.user.delete.DeleteUserRequest;
 import org.hkp.streams2.base.dto.user.delete.DeleteUserResponse;
 import org.hkp.streams2.base.dto.user.delete.mapper.DeleteUserMapper;
-import org.hkp.streams2.base.dto.user.search.SearchUserListRequest;
-import org.hkp.streams2.base.dto.user.search.SearchUserResponse;
-import org.hkp.streams2.base.dto.user.search.SearchUsersRequest;
-import org.hkp.streams2.base.dto.user.search.UserCountResponse;
+import org.hkp.streams2.base.dto.user.search.*;
 import org.hkp.streams2.base.dto.user.search.mapper.SearchUserMapper;
 import org.hkp.streams2.base.dto.user.update.UpdateUserRequest;
 import org.hkp.streams2.base.dto.user.update.UpdateUserResponse;
@@ -789,6 +788,22 @@ public class UserService {
         dao.updateFailedLoginAttempts(userId, locked);
     }
 
+    public Map<String, PrivilegeItem> findUserPrivilegesByAccId(Long accid){
+        Map<String, PrivilegeItem> privilegesMap = new HashMap<>();
+
+        List<ExternalUserPrivilege> userPrivilegeList = dao.getUserPrivilegeByAccId(accid);
+
+        for (ExternalUserPrivilege privilege: userPrivilegeList) {
+            PrivilegeItem privilegeItem = new PrivilegeItem();
+            privilegeItem.setCanCreate(privilege.isCanCreate());
+            privilegeItem.setCanDelete(privilege.isCanCreate());
+            privilegeItem.setCanView(privilege.isCanView());
+            privilegeItem.setCanEdit(privilege.isCanEdit());
+
+            privilegesMap.put(privilege.getFunctionCode(), privilegeItem);
+        }
+        return privilegesMap;
+    }
     public User findByEmail(String email){
         return dao.findByEmail(email);
     }
