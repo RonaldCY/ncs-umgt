@@ -31,6 +31,7 @@ import org.hkp.streams2.base.dto.internal_pics_user.update.mapper.UpdateInternal
 import org.hkp.streams2.base.dto.user.create.mapper.CreateUserMapper;
 import org.hkp.streams2.base.exception.SystemException;
 import org.hkp.streams2.base.model.InternalPicsUser;
+import org.hkp.streams2.base.model.PicsUserRole;
 import org.hkp.streams2.base.util.Constant;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -38,6 +39,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.util.CollectionUtils;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -168,7 +170,7 @@ public class InternalPicsUserService {
         return "Create successfully";
     }
 
-  /*  public InternalUserDetails loadUserProfile(SrchAllUserResult request) {
+    public InternalUserDetails loadUserProfile(SrchAllUserResult request) {
         InternalUserDetails internalUserDetails = new InternalUserDetails();
         if (request == null || request.getId() == null) {
             logger.info("Invalid request: missing user info");
@@ -205,20 +207,20 @@ public class InternalPicsUserService {
             internalUserDetails.setRoleResultList(roleResultList);
         }
         return internalUserDetails;
-    }*/
+    }
 
-    /*public Boolean updateUserProfile(InternalUserDetails request, String userId) {
+    public Boolean updateUserProfile(InternalUserDetails request, String userId) {
         if (request == null || request.getInternalUserInfo() == null || StringUtils.isEmpty(userId)) {
             logger.info("Invalid request");
             return false;
         }
 
-        InternalUserInfo userInfo = request.getInternalUserInfo();
+        InternalPicsUser userInfo = request.getInternalUserInfo();
         userInfo.setUpdateBy(userId);
 
         List<Long> roleList = request.getRoleResultList();
 
-        InternalUserInfo oldPicsUserInfo = dao.findPicsUserById(userInfo.getId());
+        InternalPicsUser oldPicsUserInfo = dao.findPicsUserById(userInfo.getId());
         List<Long> oldUserRoles = picsUserRoleDao.findPicsUserRoles(oldPicsUserInfo);
 
         List<Long> addRoles = new ArrayList<>(roleList);
@@ -294,7 +296,7 @@ public class InternalPicsUserService {
 //            internalNoPicsUserDao.updNoPicsUserById(userInfo);
 //        }
         return true;
-    }*/
+    }
 
     public Boolean deletedUserProfile(SrchAllUserResult request, String userId) {
         if (request == null || request.getId() == null) {
@@ -302,7 +304,7 @@ public class InternalPicsUserService {
             return false;
         }
 
-        InternalUserInfo picsUser = dao.findPicsUserById(request.getId());
+        InternalPicsUser picsUser = dao.findPicsUserById(request.getId());
         if (picsUser == null) {
             logger.warn("PICS user not found for ID: {}", request.getId());
             return false;

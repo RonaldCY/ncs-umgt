@@ -13,7 +13,7 @@ public class SearchNoPicsUserRequest {
 
     private String email;
 
-    private Integer securityLevel;
+    private String securityLevel;
 
     private String post;
 

@@ -35,6 +35,7 @@ public class SearchUserListRequest {
         return switch (orderBy) {
             case "staffName" -> "staff_name";
             case "staffEmail" -> "email";
+            case "fax" -> "fax";
             case "staffPhoneNo" -> "phone_number";
             case "institutionId" -> "institution_id";
             default -> "";

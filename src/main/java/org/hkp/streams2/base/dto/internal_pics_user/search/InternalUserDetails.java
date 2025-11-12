@@ -1,6 +1,7 @@
 package org.hkp.streams2.base.dto.internal_pics_user.search;
 
 import lombok.Data;
+import org.hkp.streams2.base.model.InternalPicsUser;
 
 import java.util.List;
 
@@ -10,6 +11,6 @@ import java.util.List;
  */
 @Data
 public class InternalUserDetails {
-    private InternalUserInfo internalUserInfo;
+    private InternalPicsUser internalUserInfo;
     private List<Long> roleResultList;
 }

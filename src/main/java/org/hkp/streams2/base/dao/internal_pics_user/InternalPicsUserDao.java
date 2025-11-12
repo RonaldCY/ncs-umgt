@@ -41,11 +41,11 @@ public class InternalPicsUserDao extends BaseDao<InternalPicsUser> {
         return this.sqlSession.selectOne("%s.getNextSeqValue".formatted(getNamespace()));
     }
 
-    public InternalUserInfo findPicsUserById(Long id){
+    public InternalPicsUser findPicsUserById(Long id){
         return this.sqlSession.selectOne("%s.findPicsUserById".formatted(getNamespace()),id);
     }
 
-    public void updPicsUserById(InternalUserInfo request){
+    public void updPicsUserById(InternalPicsUser request){
         this.sqlSession.update("%s.updPicsUserById".formatted(getNamespace()),request);
     }
 
