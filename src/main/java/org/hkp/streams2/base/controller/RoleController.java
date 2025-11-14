@@ -44,8 +44,9 @@ public class RoleController {
     @PostMapping("/api/v1/user-management-svc/role/search-role-list")
     public ResponseEntity<ResponseWrapper> searchRoleList(@RequestBody SearchRole request,
                                                           @RequestHeader(value="accUi") String accUi,
-                                                          @RequestHeader(value="accId") String accId,
-                                                          @RequestHeader(value="loginType") String loginType){
+                                                          @RequestHeader(value="accId") String accId
+//            , @RequestHeader(value="loginType") String loginType
+    ){
         val result  = roleService.searchRoleList(request);
         return SystemResponseHelper.ok("Search Role List successfully", result);
     }
