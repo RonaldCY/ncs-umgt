@@ -58,6 +58,33 @@ public class LoginController {
     private SysMailService sysMailService;
 
 
+    @PostMapping(value = "/api/v1/internal/authorization/logout")
+    public ResponseEntity<ResponseWrapper> logout(
+            @CookieValue("access_token") String accessToken,
+            HttpServletResponse response) throws Exception {
+
+        logger.info("internal login begins");
+
+        var accId = JwtUtil.getUsernameFromToken(accessToken);
+
+        if(StringUtils.isBlank(accId)){
+            return ResponseEntity.status(401).body(new ResponseWrapper("Unauthorized"));
+        }
+
+        val deleteCookie =
+                ResponseCookie.from("access_token", null)
+                        .path("/")
+                        .maxAge(0)
+                        .httpOnly(true)
+                        .sameSite("lax")
+                        .secure(cookieSecure)
+                        .build();
+
+        response.addHeader(HttpHeaders.SET_COOKIE, deleteCookie.toString());
+
+        return SystemResponseHelper.ok("logout successfully", null);
+    }
+
     @GetMapping(value = "/api/v1/internal/authorization/postings")
     public ResponseEntity<ResponseWrapper> getPostingsByDpToken(
             @CookieValue("dp_token") String dpToken,
