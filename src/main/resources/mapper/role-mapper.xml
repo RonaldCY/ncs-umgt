@@ -164,6 +164,11 @@
         WHEN status = 'I' THEN 'Inactive'
         ELSE status
         END as status,
+        CASE
+        WHEN staff_ind = 'Y' THEN 'Yes'
+        WHEN staff_ind = 'N' THEN 'No'
+        ELSE ''
+        END AS staffInd,
         update_time as updateTime
 
         from role
@@ -194,6 +199,9 @@
         </if>
         <if test="roleType != null and status neq ''">
             and role_type = #{roleType}
+        </if>
+        <if test="staffInd != null and staffInd neq ''">
+            and staff_ind = #{staffInd}
         </if>
     </sql>
     <sql id="oder_fragment">

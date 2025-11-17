@@ -144,7 +144,13 @@
 
     <sql id="fetch_fragment">
         <if test="searchFields.akPost != null and searchFields.akPost != ''">
-            and picsUser.ak_post LIKE CONCAT('%', #{searchFields.akPost}, '%')
+            AND picsUser.ak_post LIKE CONCAT('%', #{searchFields.akPost}, '%')
+        </if>
+        <if test="searchFields.status != null and searchFields.status != ''">
+            AND picsUser.status = #{searchFields.status}
+        </if>
+        <if test="searchFields.securityLevel != null and searchFields.securityLevel != ''">
+            AND picsUser.security_level = #{searchFields.securityLevel}
         </if>
 
         <if test="searchFields.location != null and searchFields.location != ''">
@@ -159,6 +165,7 @@
         <if test="searchFields.seqNo != null and searchFields.seqNo != ''">
             and picsPosting.seq_no = #{searchFields.seqNo}
         </if>
+
         <if test="searchFields.chineseName != null and searchFields.chineseName != ''">
             and picsOfficer.chinese_name LIKE CONCAT('%', #{searchFields.chineseName}, '%')
         </if>
@@ -173,12 +180,6 @@
         </if>
         <if test="searchFields.rank != null and searchFields.rank != ''">
             and picsOfficer.c_rank = #{searchFields.rank}
-        </if>
-        <if test="searchFields.securityLevel != null and searchFields.securityLevel != ''">
-            and picsUser.security_level = #{searchFields.securityLevel}
-        </if>
-        <if test="searchFields.status != null and searchFields.status != ''">
-            and picsUser.status = #{searchFields.status}
         </if>
     </sql>
 
@@ -199,24 +200,22 @@
         picsOfficer.c_rank AS rank
 
         FROM internal_pics_user AS picsUser
-        LEFT JOIN pics_fda_posting AS picsPosting
-        ON picsUser.ak_post = picsPosting.ak_post
-        LEFT JOIN pics_fda_officer AS picsOfficer
-        ON picsPosting.ui = picsOfficer.ui
-        WHERE deleted = 0
 
+        LEFT JOIN pics_fda_posting AS picsPosting ON picsUser.ak_post = picsPosting.ak_post
+        LEFT JOIN pics_fda_officer AS picsOfficer ON picsPosting.ui = picsOfficer.ui
+
+        WHERE picsUser.deleted = 0
         <include refid="fetch_fragment"/>
         <include refid="oder_fragment"/>
         <include refid="page_fragment"/>
     </select>
 
     <select id="countFetchAllUsers" parameterType="SearchUserRequest" resultType="Integer">
-        SELECT COUNT(*)
+        SELECT COUNT(picsUser.id)
         FROM internal_pics_user AS picsUser
-        LEFT JOIN pics_fda_posting AS picsPosting
-        ON picsUser.ak_post = picsPosting.ak_post
-        LEFT JOIN pics_fda_officer AS picsOfficer
-        ON picsPosting.ui = picsOfficer.ui
+        LEFT JOIN pics_fda_posting AS picsPosting ON picsUser.ak_post = picsPosting.ak_post
+        LEFT JOIN pics_fda_officer AS picsOfficer ON picsPosting.ui = picsOfficer.ui
+
         WHERE deleted = 0
         <include refid="fetch_fragment"/>
     </select>
@@ -242,7 +241,7 @@
         update_time
     </sql>
 
-    <select id="findPicsUserById" resultType="InternalUserInfo">
+    <select id="findPicsUserById" resultType="InternalPicsUser">
         select
         <include refid="findFields"></include>
         from internal_pics_user

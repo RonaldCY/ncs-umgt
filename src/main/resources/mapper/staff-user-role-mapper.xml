@@ -146,7 +146,7 @@
     </update>
 
     <select id="searchStaffRoleList" resultType="role">
-        SELECT ro.* FROM staff_user_role AS staff
+        SELECT DISTINCT ro.* FROM staff_user_role AS staff
         INNER JOIN role AS ro ON staff.role_id = ro.id
         AND staff.deleted = 0 AND ro.deleted = 0
 
@@ -167,7 +167,7 @@
         </if>
 
         <if test="roleIdList != null and roleIdList.size > 0">
-            and id NOT IN (
+            and ro.id NOT IN (
             <foreach collection="roleIdList" item="id" separator=",">
                 #{id}
             </foreach>
@@ -177,7 +177,7 @@
 
 
     <select id="countSearchStaffRoleList" resultType="int">
-        select count(1) from staff_user_role AS staff
+        select count(DISTINCT ro.role_name) from staff_user_role AS staff
         INNER JOIN role AS ro ON staff.role_id = ro.id
         AND staff.deleted = 0 AND ro.deleted = 0
 

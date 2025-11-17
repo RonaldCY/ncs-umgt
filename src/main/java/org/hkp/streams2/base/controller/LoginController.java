@@ -244,11 +244,11 @@ public class LoginController {
             ui = claims.get("ui").toString();
             loginType = claims.get("loginType").toString();
         } catch (IllegalArgumentException e) {
-            System.out.println("Unable to get JWT Token");
+            logger.error("Unable to get JWT Token");
         } catch (ExpiredJwtException e) {
-            System.out.println("JWT Token has expired");
-        } catch (SignatureException e){
-            System.out.println("Invalid Token");
+            logger.error("JWT Token has expired");
+        } catch (SignatureException e) {
+            logger.error("Invalid Token");
         }
 
         logger.info("after get tokenxxxxxxxxxxxxxxxxxxxxx");

@@ -128,7 +128,7 @@
     </insert>
 
     <select id="getIndustryCategoryMap" resultType="LabelValueBean">
-        SELECT data.id AS value,data.industry_category AS label
+        SELECT data.id AS value,data.name AS label
         FROM  streams2_org AS data
 
         WHERE data.deleted = 0 AND data.status = 'A'
@@ -192,5 +192,12 @@
             </if>
         )
     </select>
+    <select id="findStreamsOrgByInstitutionId" resultType="Streams2Org">
+        SELECT
+        <include refid="selectFields"/>
 
+        FROM streams2_org
+        WHERE deleted = 0
+        and institution_str = #{institutionId}
+    </select>
 </mapper>

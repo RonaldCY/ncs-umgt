@@ -14,6 +14,8 @@ import org.hkp.streams2.base.dao.user_group.UserGroupDao;
 import org.hkp.streams2.base.dao.user_group_assignment.UserGroupAssignmentDao;
 import org.hkp.streams2.base.dao.user_role.UserRoleDao;
 import org.hkp.streams2.base.dto.SearchResponse;
+import org.hkp.streams2.base.dto.internal_pics_user.InternalUserPrivilege;
+import org.hkp.streams2.base.dto.internal_pics_user.PrivilegeItem;
 import org.hkp.streams2.base.dto.user.ChangePasswordResponse;
 import org.hkp.streams2.base.dto.user.create.CreateCorporateUserRequest;
 import org.hkp.streams2.base.dto.user.create.CreateUserRequest;
@@ -22,10 +24,7 @@ import org.hkp.streams2.base.dto.user.create.mapper.CreateUserMapper;
 import org.hkp.streams2.base.dto.user.delete.DeleteUserRequest;
 import org.hkp.streams2.base.dto.user.delete.DeleteUserResponse;
 import org.hkp.streams2.base.dto.user.delete.mapper.DeleteUserMapper;
-import org.hkp.streams2.base.dto.user.search.SearchUserListRequest;
-import org.hkp.streams2.base.dto.user.search.SearchUserResponse;
-import org.hkp.streams2.base.dto.user.search.SearchUsersRequest;
-import org.hkp.streams2.base.dto.user.search.UserCountResponse;
+import org.hkp.streams2.base.dto.user.search.*;
 import org.hkp.streams2.base.dto.user.search.mapper.SearchUserMapper;
 import org.hkp.streams2.base.dto.user.update.UpdateUserRequest;
 import org.hkp.streams2.base.dto.user.update.UpdateUserResponse;
@@ -168,8 +167,11 @@ public class UserService {
         if (StringUtils.isBlank(corporateUserResponse.getEmail())) {
             errorMap.put("email", new ArrayList<>(List.of("Staff Email is empty")));
         }
-        if (StringUtils.isBlank(corporateUserResponse.getPhoneNumber())) {
-            errorMap.put("phoneNumber", new ArrayList<>(List.of("Staff Phone Number is empty")));
+//        if (StringUtils.isBlank(corporateUserResponse.getPhoneNumber())) {
+//            errorMap.put("phoneNumber", new ArrayList<>(List.of("Staff Phone Number is empty")));
+//        }
+        if (StringUtils.isBlank(corporateUserResponse.getInstitutionId())) {
+            errorMap.put("institutionId", new ArrayList<>(List.of("institution is empty")));
         }
 
 //        if (corporateUserResponse.getUserGroup() == null || corporateUserResponse.getUserGroup().length == 0) {
@@ -180,21 +182,25 @@ public class UserService {
 
         User u = dao.findById(corporateUserResponse.getId());
 
-        if ("Create".equals(action)) {
-            u = dao.findUserByEmail(corporateUserResponse.getEmail());
-            if (u != null) {
-                errorMap.put("email", new ArrayList<>(List.of("Email has been used, please use another Email")));
-            }
-        } else {
-            u = dao.findUserByIdIgnoreCheckingDisableAndDelete(corporateUserResponse.getId());
-        }
-
         // check formatter of email address
         ConfigTable emailConfigData = configTableDao.selectConfigTableDataByKeyAndType(
                 Map.of(
                         "configKey", "VALIDATE_EMAIL",
                         "configType", "USER_MANAGEMENT_VALIDATE"
                 ));
+
+        if ("Create".equals(action)) {
+            u = dao.findUserByEmail(corporateUserResponse.getEmail());
+            if (u != null) {
+                errorMap.put("email", new ArrayList<>(List.of("Email has been used, please use another Email")));
+            }
+
+            if (!validateEmail(corporateUserResponse.getEmail(), emailConfigData.getConfigValue())) {
+                errorMap.put("email", new ArrayList<>(List.of("Email address is not valid, please input a valid email address")));
+            }
+        } else {
+            u = dao.findUserByIdIgnoreCheckingDisableAndDelete(corporateUserResponse.getId());
+        }
 
         boolean sameEmail = u != null && Objects.equals(corporateUserResponse.getEmail(), u.getEmail());
         if (!("Update".equals(action) && sameEmail)) {
@@ -217,8 +223,8 @@ public class UserService {
             }
         }
 
-        if (corporateUserResponse.getPhoneNumber() != null && corporateUserResponse.getPhoneNumber().length() > 20)
-            errorMap.put("phoneNumber", new ArrayList<>(List.of("The maximum length of Phone Number is 20")));
+        if (corporateUserResponse.getPhoneNumber() != null && corporateUserResponse.getPhoneNumber().length() > 8)
+            errorMap.put("phoneNumber", new ArrayList<>(List.of("The maximum length of Phone Number is 8")));
 
         // check strong password
         ConfigTable passwordConfigData = configTableDao.selectConfigTableDataByKeyAndType(
@@ -465,7 +471,12 @@ public class UserService {
 
     public void saveCerFileField(CreateCorporateUserRequest corporateUserRequest,MultipartFile file){
         if (ObjectUtils.isNotEmpty(corporateUserRequest) && ObjectUtils.isNotEmpty(file)) {
-            String s3Path = USER_S3_FOLDER + Xdeliminator + file.getOriginalFilename();
+            Long userMaxId = 0L;
+            if(ObjectUtils.isEmpty(corporateUserRequest.getId())){
+                userMaxId = dao.getUserMaxId();
+            }else userMaxId = corporateUserRequest.getId();
+
+            String s3Path = USER_S3_FOLDER + Xdeliminator + userMaxId + Xdeliminator + "user_cert.cer";
             logger.info("uploading {} to S3", s3Path);
 
             try {
@@ -789,6 +800,22 @@ public class UserService {
         dao.updateFailedLoginAttempts(userId, locked);
     }
 
+    public Map<String, PrivilegeItem> findUserPrivilegesByAccId(Long accid){
+        Map<String, PrivilegeItem> privilegesMap = new HashMap<>();
+
+        List<ExternalUserPrivilege> userPrivilegeList = dao.getUserPrivilegeByAccId(accid);
+
+        for (ExternalUserPrivilege privilege: userPrivilegeList) {
+            PrivilegeItem privilegeItem = new PrivilegeItem();
+            privilegeItem.setCanCreate(privilege.isCanCreate());
+            privilegeItem.setCanDelete(privilege.isCanCreate());
+            privilegeItem.setCanView(privilege.isCanView());
+            privilegeItem.setCanEdit(privilege.isCanEdit());
+
+            privilegesMap.put(privilege.getFunctionCode(), privilegeItem);
+        }
+        return privilegesMap;
+    }
     public User findByEmail(String email){
         return dao.findByEmail(email);
     }
