@@ -143,6 +143,10 @@ public class LoginController {
             return ResponseEntity.status(530).body(new ResponseWrapper("Invalid Login"));
         }
 
+        if(internalUser != null){
+            sysMailService.sendOtpForInternalNonPics(internalUser.getId(), internalUser.getEmail());
+        }
+
         val token = JwtUtil.generateTokenForDp(request.getUi());
 
         Date now = new Date();
