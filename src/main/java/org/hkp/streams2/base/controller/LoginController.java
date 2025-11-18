@@ -265,7 +265,7 @@ public class LoginController {
             privilegeMap = internalUserService.findUserPrivilegesByAkPost(Long.valueOf(accId));
         }else {
             internalNoPicsUser = internalUserService.getInternalNoPicsUserByUi(ui);
-            privilegeMap = internalUserService.findNoPicsUserPrivilegesByUi(Long.valueOf(ui));
+            privilegeMap = internalUserService.findNoPicsUserPrivilegesByUi(ui);
         }
 
         val userInfo = new InternalUserInfo();

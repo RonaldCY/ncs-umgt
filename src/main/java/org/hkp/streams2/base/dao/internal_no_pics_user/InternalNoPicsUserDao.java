@@ -72,7 +72,7 @@ public class InternalNoPicsUserDao extends BaseDao<InternalNoPicsUser> {
         return sqlSession.selectOne("%s.getCurrentTime".formatted(getNamespace()));
     }
 
-    public List<InternalNoPicsUserPrivilege> getNoPicsUserPrivilegeByUi(Long ui) {
+    public List<InternalNoPicsUserPrivilege> getNoPicsUserPrivilegeByUi(String ui) {
         return sqlSession.selectList("%s.getNoPicsUserPrivilegeByUi".formatted(getNamespace()), ui);
     }
 }
