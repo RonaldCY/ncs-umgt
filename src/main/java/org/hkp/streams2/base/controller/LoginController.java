@@ -58,6 +58,33 @@ public class LoginController {
     private SysMailService sysMailService;
 
 
+    @PostMapping(value = "/api/v1/internal/authorization/logout")
+    public ResponseEntity<ResponseWrapper> logout(
+            @CookieValue("access_token") String accessToken,
+            HttpServletResponse response) throws Exception {
+
+        logger.info("internal login begins");
+
+        var accId = JwtUtil.getUsernameFromToken(accessToken);
+
+        if(StringUtils.isBlank(accId)){
+            return ResponseEntity.status(401).body(new ResponseWrapper("Unauthorized"));
+        }
+
+        val deleteCookie =
+                ResponseCookie.from("access_token", null)
+                        .path("/")
+                        .maxAge(0)
+                        .httpOnly(true)
+                        .sameSite("lax")
+                        .secure(cookieSecure)
+                        .build();
+
+        response.addHeader(HttpHeaders.SET_COOKIE, deleteCookie.toString());
+
+        return SystemResponseHelper.ok("logout successfully", null);
+    }
+
     @GetMapping(value = "/api/v1/internal/authorization/postings")
     public ResponseEntity<ResponseWrapper> getPostingsByDpToken(
             @CookieValue("dp_token") String dpToken,
@@ -116,6 +143,10 @@ public class LoginController {
             return ResponseEntity.status(530).body(new ResponseWrapper("Invalid Login"));
         }
 
+        if(internalUser != null){
+            sysMailService.sendOtpForInternalNonPics(internalUser.getId(), internalUser.getEmail());
+        }
+
         val token = JwtUtil.generateTokenForDp(request.getUi());
 
         Date now = new Date();
@@ -163,7 +194,7 @@ public class LoginController {
                         .sameSite("lax")
                         .secure(cookieSecure)
                         .build();
-        response.setHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
 
         Date now = new Date();
         StringBuffer sb = new StringBuffer();
@@ -234,7 +265,7 @@ public class LoginController {
             privilegeMap = internalUserService.findUserPrivilegesByAkPost(Long.valueOf(accId));
         }else {
             internalNoPicsUser = internalUserService.getInternalNoPicsUserByUi(ui);
-            privilegeMap = internalUserService.findNoPicsUserPrivilegesByUi(Long.valueOf(ui));
+            privilegeMap = internalUserService.findNoPicsUserPrivilegesByUi(ui);
         }
 
         val userInfo = new InternalUserInfo();

@@ -49,7 +49,7 @@ public class InternalUserService {
         return privilegesMap;
     }
 
-    public Map<String, PrivilegeItem> findNoPicsUserPrivilegesByUi(Long ui){
+    public Map<String, PrivilegeItem> findNoPicsUserPrivilegesByUi(String ui){
         Map<String, PrivilegeItem> privilegesMap = new HashMap<>();
 
         List<InternalNoPicsUserPrivilege> userPrivilegeList = internalNoPicsUserDao.getNoPicsUserPrivilegeByUi(ui);
