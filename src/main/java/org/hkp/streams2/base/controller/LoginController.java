@@ -194,7 +194,7 @@ public class LoginController {
                         .sameSite("lax")
                         .secure(cookieSecure)
                         .build();
-        response.setHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
 
         Date now = new Date();
         StringBuffer sb = new StringBuffer();
