@@ -135,6 +135,7 @@
         INNER JOIN code_maint AS codeMaint
 
         on org.industry_category = codeMaint.code_key
+        AND codeMaint.deleted = 0 AND codeMaint.code_subject = 'INDUSTRY_CODE'
 
         WHERE org.deleted = 0 AND org.status = 'A'
     </select>
