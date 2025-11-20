@@ -12,7 +12,7 @@ import java.math.BigDecimal;
 public class UpdateStreams2OrgResponse {
     
         private Integer id;
-    
+        private String institutionStr;
         private String name;
     
         private String industryCategory;

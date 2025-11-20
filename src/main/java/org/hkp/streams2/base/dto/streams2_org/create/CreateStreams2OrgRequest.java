@@ -14,7 +14,7 @@ import java.math.BigDecimal;
 public class CreateStreams2OrgRequest {
     
     private String name;
-    
+    private String institutionStr;
     private String industryCategory;
     
     private String status;

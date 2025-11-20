@@ -115,10 +115,10 @@ public class InternalNoPicsUserService {
             return "Invalid request: missing user info";
         }
 
-        Boolean exists = dao.checkIsUiExists(request.getUserInfo().getOfficerUi());
-        if (exists){
-            return "The current UI already exists and cannot be added";
-        }
+//        Boolean exists = dao.checkIsUiExists(request.getUserInfo().getOfficerUi());
+//        if (exists){
+//            return "The current UI already exists and cannot be added";
+//        }
 
         val internalNoPicsUser = dao.insert(request.getUserInfo(), userId);
 

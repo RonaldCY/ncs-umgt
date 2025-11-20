@@ -6,26 +6,27 @@
 <mapper namespace="Streams2OrgNS">
 
     <sql id="selectFields">
-        id, name, industry_category, status, create_time, 
+        id,institution_str, name, industry_category, status, create_time,
         create_by, update_time, update_by, deleted, delete_time, 
         delete_by 
     </sql>
 
     <sql id="insertFields">
-        name, industry_category, status, 
+        institution_str,name, industry_category, status,
         create_time, create_by, update_time, update_by, deleted, delete_time, delete_by
     </sql>
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id" parameterType="Streams2Org" flushCache="true">
         insert into streams2_org(<include refid="insertFields"></include>)
         values(
-        #{name}, #{industryCategory}, #{status},
+        #{institutionStr},#{name}, #{industryCategory}, #{status},
         CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy})
     </insert>
 
     <update id="update" parameterType="Streams2Org">
         update streams2_org
-        set 
+        set
+            institution_str = #{institutionStr},
             name = #{name},
             industry_category = #{industryCategory},
             status = #{status},
@@ -121,7 +122,7 @@
         values
         <foreach collection="modelList" item="model" separator=",">
         (
-                #{model.name}, #{model.industryCategory}, #{model.status},
+               #{model.institutionStr},#{model.name}, #{model.industryCategory}, #{model.status},
                 CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy}
         )
         </foreach>
@@ -158,6 +159,10 @@
 
         <if test="industryCategory != null and industryCategory != ''">
             and industry_category LIKE CONCAT('%', #{industryCategory}, '%')
+        </if>
+
+        <if test="institutionStr != null and institutionStr != ''">
+            and institution_str  LIKE CONCAT('%', #{institutionStr}, '%')
         </if>
 
         <if test="status != null and status != ''">

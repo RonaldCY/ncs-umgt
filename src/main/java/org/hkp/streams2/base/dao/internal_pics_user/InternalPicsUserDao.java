@@ -4,6 +4,7 @@ import org.apache.ibatis.session.SqlSession;
 import org.hkp.streams2.base.criteria.CriteriaMap;
 import org.hkp.streams2.base.dao.BaseDao;
 import org.hkp.streams2.base.dto.internal_pics_user.create.CreateUserProfile;
+import org.hkp.streams2.base.dto.internal_pics_user.search.InternalNoPicsUserDetailResponse;
 import org.hkp.streams2.base.dto.internal_pics_user.search.InternalUserInfo;
 import org.hkp.streams2.base.dto.internal_pics_user.search.SearchUserRequest;
 import org.hkp.streams2.base.dto.internal_pics_user.search.SrchAllUserResult;
@@ -68,6 +69,9 @@ public class InternalPicsUserDao extends BaseDao<InternalPicsUser> {
        return this.sqlSession.selectOne("%s.findActiveUserByAPost".formatted(getNamespace()), akPost);
     }
 
+    public InternalNoPicsUserDetailResponse findPicsUserDetailById(Long id){
+        return this.sqlSession.selectOne("%s.findPicsUserDetailById".formatted(getNamespace()), id);
+    }
     public void updateCaseRefByAkPost(String akPost, String caseRef){
         Map param = CriteriaMap.create().add("akPost", akPost).add("caseRef", caseRef).toMap();
         this.sqlSession.update("%s.updateCaseRefByAkPost".formatted(getNamespace()), param);

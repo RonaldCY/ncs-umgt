@@ -5,7 +5,7 @@ import org.apache.commons.lang3.StringUtils;
 
 @Data
 public class SearchStreamsOrgRequest {
-
+    private String institutionStr;
     private String name;
 
     private String industryCategory;

@@ -16,7 +16,7 @@ import java.math.BigDecimal;
 public class SearchStreams2OrgRequest extends Criteria {
     
     private Integer id;
-    
+    private String institutionStr;
     private String name;
     
     private String industryCategory;

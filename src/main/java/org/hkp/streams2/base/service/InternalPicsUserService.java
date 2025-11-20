@@ -170,11 +170,10 @@ public class InternalPicsUserService {
         return "Create successfully";
     }
 
-    public InternalUserDetails loadUserProfile(SrchAllUserResult request) {
-        InternalUserDetails internalUserDetails = new InternalUserDetails();
+    public InternalNoPicsUserDetailResponse loadUserProfile(SrchAllUserResult request) {
         if (request == null || request.getId() == null) {
             logger.info("Invalid request: missing user info");
-            return internalUserDetails;
+            return null;
         }
         // getUserInfo by userType
 //        InternalUserInfo userInfo;
@@ -196,17 +195,16 @@ public class InternalPicsUserService {
 //            return internalUserDetails;
 //        }
         // setUserInfo
-       val userInfo = dao.findPicsUserById(request.getId());
-        internalUserDetails.setInternalUserInfo(userInfo);
+       val userInfo = dao.findPicsUserDetailById(request.getId());
 
-       val  userRoles = picsUserRoleDao.findPicsUserRoles(userInfo);
+       val  userRoles = picsUserRoleDao.findPicsUserRoles(userInfo.getId());
 
         // setUserRoles
         if (!CollectionUtils.isEmpty(userRoles)) {
             List<Long> roleResultList = roleDao.selectRolesByRoleIds(userRoles);
-            internalUserDetails.setRoleResultList(roleResultList);
+            userInfo.setRoleResultList(roleResultList);
         }
-        return internalUserDetails;
+        return userInfo;
     }
 
     public Boolean updateUserProfile(InternalUserDetails request, String userId) {
@@ -221,7 +219,7 @@ public class InternalPicsUserService {
         List<Long> roleList = request.getRoleResultList();
 
         InternalPicsUser oldPicsUserInfo = dao.findPicsUserById(userInfo.getId());
-        List<Long> oldUserRoles = picsUserRoleDao.findPicsUserRoles(oldPicsUserInfo);
+        List<Long> oldUserRoles = picsUserRoleDao.findPicsUserRoles(oldPicsUserInfo.getId());
 
         List<Long> addRoles = new ArrayList<>(roleList);
         addRoles.removeAll(oldUserRoles);

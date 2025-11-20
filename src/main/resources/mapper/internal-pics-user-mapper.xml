@@ -144,7 +144,7 @@
 
     <sql id="fetch_fragment">
         <if test="searchFields.akPost != null and searchFields.akPost != ''">
-            AND picsUser.ak_post LIKE CONCAT('%', #{searchFields.akPost}, '%')
+            AND picsPosting.title LIKE CONCAT('%', #{searchFields.akPost}, '%')
         </if>
         <if test="searchFields.status != null and searchFields.status != ''">
             AND picsUser.status = #{searchFields.status}
@@ -186,7 +186,7 @@
     <select id="fetchAllUsers" parameterType="SearchUserRequest" resultType="SrchAllUserResult">
         SELECT
         picsUser.id AS id,
-        picsUser.ak_post as akPost,
+        picsPosting.title as akPost,
         picsUser.status AS status,
         picsUser.security_level as securityLevel,
         picsPosting.c_location AS location,
@@ -202,7 +202,7 @@
         FROM internal_pics_user AS picsUser
 
         LEFT JOIN pics_fda_posting AS picsPosting ON picsUser.ak_post = picsPosting.ak_post
-        LEFT JOIN pics_fda_officer AS picsOfficer ON picsPosting.ui = picsOfficer.ui
+        LEFT JOIN pics_fda_officer AS picsOfficer ON picsOfficer.c_officer_type = picsPosting.c_officer_type and picsOfficer.ui = picsPosting.ui
 
         WHERE picsUser.deleted = 0
         <include refid="fetch_fragment"/>
@@ -310,4 +310,29 @@
         where deleted = 0
         and ak_post = #{akPost}
     </update>
+
+    <select id="findPicsUserDetailById" parameterType="long" resultType="InternalNoPicsUserDetailResponse">
+        SELECT
+        picsUser.id AS id,
+        picsPosting.title as akPost,
+        picsUser.status AS status,
+        picsUser.security_level as securityLevel,
+        picsPosting.c_location AS location,
+        picsPosting.c_post_type AS postType,
+        picsPosting.designation AS designation,
+        picsPosting.seq_no AS seqNo,
+        picsOfficer.chinese_name AS chineseName,
+        picsOfficer.family_name AS familyName,
+        picsOfficer.middle_name AS middleName,
+        picsOfficer.last_name AS givenName,
+        picsOfficer.c_rank AS rank,
+        picsUser.update_time as updateTime
+
+        FROM internal_pics_user AS picsUser
+
+        LEFT JOIN pics_fda_posting AS picsPosting ON picsUser.ak_post = picsPosting.ak_post
+        LEFT JOIN pics_fda_officer AS picsOfficer
+        ON picsOfficer.c_officer_type = picsPosting.c_officer_type and picsOfficer.ui = picsPosting.ui
+        WHERE picsUser.deleted = 0 and picsUser.id = #{id}
+    </select>
 </mapper>

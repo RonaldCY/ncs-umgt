@@ -9,7 +9,9 @@ import java.math.BigDecimal;
 public class Streams2Org extends Entity {
     
     private String name;
-    
+
+    private String institutionStr;
+
     private String industryCategory;
     
     private String status;
