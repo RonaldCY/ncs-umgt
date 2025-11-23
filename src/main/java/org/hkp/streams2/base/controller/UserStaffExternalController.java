@@ -81,7 +81,7 @@ public class UserStaffExternalController {
         }
 
         val validate = userService.validate(request, true, "Create");
-        if(ObjectUtils.isNotEmpty(validate)) return ResponseEntity.status(530).body(new ResponseWrapper("Invalid", null));;
+        if(ObjectUtils.isNotEmpty(validate)) return ResponseEntity.status(530).body(new ResponseWrapper("Invalid", validate));;
 //        throw new SystemException("Invalid", validate);
 
 
