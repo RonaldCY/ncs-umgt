@@ -86,7 +86,7 @@ public class InternalNoPicsUserController {
                                                              @RequestHeader(value="accUi") String accUi,
                                                              @RequestHeader(value="accId") String accId
             , @RequestHeader(value="loginType") String loginType
-    ){
+    ) throws SystemException {
         request.getUserInfo().setCreateByType(loginType);
         request.getUserInfo().setUpdateByType(loginType);
 
@@ -107,7 +107,7 @@ public class InternalNoPicsUserController {
     public ResponseEntity<ResponseWrapper> updateUserProfile(@RequestBody InternalNoPicsUserDetails request,
                                                              @RequestHeader(value="accUi") String accUi,
                                                              @RequestHeader(value="accId") String accId,
-                                                             @RequestHeader(value="loginType") String loginType){
+                                                             @RequestHeader(value="loginType") String loginType) throws SystemException {
         request.getInternalNoPicsUserInfo().setUpdateByType(loginType);
 
         val result = internalNoPicsUserService.updateInternalNoPics(request,accId);

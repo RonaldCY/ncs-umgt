@@ -24,6 +24,9 @@ public class SearchStreamsOrgRequest {
         if (StringUtils.isBlank(orderBy)) return null;
         return switch (orderBy) {
             case "industryCategory" -> "industry_category";
+            case "name" -> "name";
+            case "institutionStr" -> "institution_str";
+            case "status" -> "status";
             default -> "";
         };
     }

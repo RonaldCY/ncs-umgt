@@ -110,15 +110,20 @@ public class InternalNoPicsUserService {
         return DeleteInternalNoPicsUserMapper.INSTANCE.modelToResponse(internalNoPicsUser);
     }
 
-    public String createInternalNoPics(CreateInternalNoPicsUserReq request, String userId) {
+    public InternalNoPicsUser createInternalNoPics(CreateInternalNoPicsUserReq request, String userId) throws SystemException {
         if (request == null || request.getUserInfo() == null || StringUtils.isEmpty(userId)) {
-            return "Invalid request: missing user info";
+            throw new SystemException("Invalid request: missing user info", null);
         }
 
-//        Boolean exists = dao.checkIsUiExists(request.getUserInfo().getOfficerUi());
-//        if (exists){
-//            return "The current UI already exists and cannot be added";
-//        }
+        Boolean exists = dao.checkIsUiExists(request.getUserInfo().getOfficerUi());
+        if (exists){
+            throw new SystemException("The current UI already exists and cannot be added", null);
+        }
+
+        int countByEmailExists = dao.countByEmail(request.getUserInfo().getEmail());
+        if (countByEmailExists > 0){
+            throw new SystemException("The current Email already exists and cannot be added", null);
+        }
 
         val internalNoPicsUser = dao.insert(request.getUserInfo(), userId);
 
@@ -128,7 +133,7 @@ public class InternalNoPicsUserService {
             noPicsUserRoleDao.batchInsertNoPicsUserRoles(request,userId);
         }
 
-        return "Create successfully";
+        return internalNoPicsUser;
     }
 
     public InternalNoPicsUserDetails loadInternalNoPicsUser(SrchAllUserResult request) {
@@ -150,10 +155,15 @@ public class InternalNoPicsUserService {
         return internalNoPicsUserDetails;
     }
 
-    public Boolean updateInternalNoPics(InternalNoPicsUserDetails request, String userId) {
+    public Boolean updateInternalNoPics(InternalNoPicsUserDetails request, String userId) throws SystemException {
         if (request == null || request.getInternalNoPicsUserInfo() == null || StringUtils.isEmpty(userId)) {
             logger.info("Invalid request");
-            return false;
+            throw new SystemException("Invalid request", null);
+        }
+
+        int countByEmailExists = dao.countByEmailAndIdNot(request.getInternalNoPicsUserInfo().getEmail(),request.getInternalNoPicsUserInfo().getId());
+        if (countByEmailExists > 0){
+            throw new SystemException("The current Email already exists and cannot be added", null);
         }
 
         InternalNoPicsUser userInfo = request.getInternalNoPicsUserInfo();

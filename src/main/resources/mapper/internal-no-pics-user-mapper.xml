@@ -312,4 +312,14 @@
         where inpu.deleted = 0
         and inpu.officer_ui = #{ui}
     </select>
+
+    <select id="countByFieldEmail" resultType="int">
+        SELECT COUNT(*) FROM internal_no_pics_user
+        WHERE deleted = 0 and email = #{email}
+    </select>
+
+    <select id="countByEmailAndIdNot" parameterType="map" resultType="int">
+        SELECT COUNT(*) FROM internal_no_pics_user
+        WHERE deleted = 0 and email = #{email} AND id != #{id}
+    </select>
 </mapper>

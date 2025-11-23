@@ -75,4 +75,15 @@ public class InternalNoPicsUserDao extends BaseDao<InternalNoPicsUser> {
     public List<InternalNoPicsUserPrivilege> getNoPicsUserPrivilegeByUi(String ui) {
         return sqlSession.selectList("%s.getNoPicsUserPrivilegeByUi".formatted(getNamespace()), ui);
     }
+
+    public int countByEmail(String email){
+        return  this.sqlSession.selectOne("%s.countByFieldEmail".formatted(getNamespace()),email);
+    }
+
+    public int countByEmailAndIdNot(String email, Long id){
+        Map<String,Object> map= new HashMap<>();
+        map.put("email",email);
+        map.put("id",id);
+        return  this.sqlSession.selectOne("%s.countByEmailAndIdNot".formatted(getNamespace()),map);
+    }
 }
