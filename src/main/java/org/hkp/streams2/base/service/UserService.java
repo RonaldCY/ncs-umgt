@@ -428,6 +428,7 @@ public class UserService {
 
         CreateUserRequest request = CreateUserMapper.INSTANCE.requestToModel(corporateUserRequest);
 //   ?     User loginUser = userMapper.findUserByIdIgnoreCheckingDisableAndDelete(Integer.parseInt(userId));
+        request.setDisabled(false);
 
         saveCerFileField(corporateUserRequest,file);
         request.setUserCertS3Path(corporateUserRequest.getUserCertS3Path());
