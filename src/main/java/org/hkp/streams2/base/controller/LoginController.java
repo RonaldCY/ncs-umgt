@@ -15,6 +15,7 @@ import org.hkp.streams2.base.dto.login.DpLoginRequest;
 import org.hkp.streams2.base.dto.login.GenerateDPTokenRequest;
 import org.hkp.streams2.base.dto.login.NonPicsLoginRequest;
 import org.hkp.streams2.base.model.InternalNoPicsUser;
+import org.hkp.streams2.base.model.InternalPicsUser;
 import org.hkp.streams2.base.response.ResponseWrapper;
 import org.hkp.streams2.base.response.SystemResponseHelper;
 import org.hkp.streams2.base.service.*;
@@ -257,13 +258,15 @@ public class LoginController {
 
         logger.info("after get tokenxxxxxxxxxxxxxxxxxxxxx");
 
-        Map<String, PrivilegeItem> privilegeMap;
+        Map<String, PrivilegeItem> privilegeMap = new HashMap<>();
         InternalNoPicsUser internalNoPicsUser = null;
-
-        val internalPicsUser = internalPicsUserService.findActiveUserByAkPost(Long.valueOf(accId));
-        if(internalPicsUser != null){
+        InternalPicsUser internalPicsUser = null;
+        if("P".equals(loginType)){
+            //load PICS user
+            internalPicsUser = internalPicsUserService.findActiveUserByAkPost(Long.valueOf(accId));
             privilegeMap = internalUserService.findUserPrivilegesByAkPost(Long.valueOf(accId));
-        }else {
+        }else if("N".equals(loginType)){
+            //load Non PICS user
             internalNoPicsUser = internalUserService.getInternalNoPicsUserByUi(ui);
             privilegeMap = internalUserService.findNoPicsUserPrivilegesByUi(ui);
         }
@@ -275,8 +278,8 @@ public class LoginController {
             userInfo.setSecurityLevel(internalNoPicsUser.getSecurityLevel());
         }
 
-        val posting = picsFdaPostingService.getPostingByAkPost(Long.valueOf(accId));
-        if(posting != null){
+        if(internalPicsUser != null){
+            val posting = picsFdaPostingService.getPostingByAkPost(Long.valueOf(accId));
             userInfo.setPostingDesc(posting.getPostingDesc());
         }else{
             userInfo.setPostingDesc(internalNoPicsUser.getPost());
