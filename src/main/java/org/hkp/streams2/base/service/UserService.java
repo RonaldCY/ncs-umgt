@@ -277,7 +277,7 @@ public class UserService {
 //        }
 //    }
 
-    public User updateCorporateUser(CreateCorporateUserRequest corporateUserResponse,MultipartFile file, String userId) throws SystemException {
+    public User updateCorporateUser(CreateCorporateUserRequest corporateUserResponse,MultipartFile file, String userId, String loginType) throws SystemException {
         User editedUser = dao.findUserByIdIgnoreCheckingDisableAndDelete(corporateUserResponse.getId());
 //        User loginUser = userMapper.findUserByIdIgnoreCheckingDisableAndDelete(Integer.parseInt(userId));
 
@@ -305,6 +305,7 @@ public class UserService {
         editedUser.setPhoneNumber(corporateUserResponse.getPhoneNumber());
         editedUser.setType(corporateUserResponse.getType());
         editedUser.setDisabled(corporateUserResponse.getDisabled());
+        editedUser.setUserType(loginType);
 
         if (corporateUserResponse.getPassword() != null) {
             editedUser.setPassword(corporateUserResponse.getPassword());
@@ -423,12 +424,13 @@ public class UserService {
         }
     }
 
-    public CreateUserResponse createCorporateUser(CreateCorporateUserRequest corporateUserRequest,MultipartFile file, String userId) {
+    public CreateUserResponse createCorporateUser(CreateCorporateUserRequest corporateUserRequest,MultipartFile file, String userId,String loginType) {
         corporateUserRequest.encodePasswordAndSetChangeFlag();
 
         CreateUserRequest request = CreateUserMapper.INSTANCE.requestToModel(corporateUserRequest);
 //   ?     User loginUser = userMapper.findUserByIdIgnoreCheckingDisableAndDelete(Integer.parseInt(userId));
         request.setDisabled(false);
+        request.setUserType(loginType);
 
         saveCerFileField(corporateUserRequest,file);
         request.setUserCertS3Path(corporateUserRequest.getUserCertS3Path());
@@ -579,8 +581,9 @@ public class UserService {
         return null;
     }
 
-    public void deleteCorporateUser(CreateCorporateUserRequest corporateUserResponse, String userId) {
+    public void deleteCorporateUser(CreateCorporateUserRequest corporateUserResponse, String userId, String loginType) {
         val editedUser = dao.findUserByIdIgnoreCheckingDisableAndDelete(corporateUserResponse.getId());
+        editedUser.setUserType(loginType);
         dao.deleteUser(editedUser, userId);
 
         val userRoleIdList = userRoleDao.getUserRoleIdList(corporateUserResponse.getId());

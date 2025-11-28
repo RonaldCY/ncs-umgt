@@ -48,7 +48,9 @@ public class UpdateUserRequest {
         private LocalDateTime pwdChangeTime;
     
         private boolean requirePwdChange;
-    
+
+        private String userType;
+
         private boolean createByInternal;
     
         private boolean updateByInternal;

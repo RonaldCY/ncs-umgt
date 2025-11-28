@@ -48,7 +48,8 @@ public class SearchUserDTO {
     private LocalDateTime pwdChangeTime;
   
     private boolean requirePwdChange;
-  
+    private String userType;
+
     private LocalDateTime createTime;
   
     private String createBy;

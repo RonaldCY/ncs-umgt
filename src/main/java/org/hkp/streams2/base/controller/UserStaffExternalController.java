@@ -48,9 +48,7 @@ public class UserStaffExternalController {
     private StaffUserRoleService staffUserRoleService;
     @GetMapping("/api/v1/external-svc/streams2-org/industry-category/map")
     public ResponseEntity<ResponseWrapper> getBankMap(@RequestHeader(value="accUi") String accUi,
-                                                      @RequestHeader(value="accId") String accId
-//            , @RequestHeader(value="loginType") String loginType
-    ){
+                                                      @RequestHeader(value="accId") String accId){
         val result = streams2OrgService.getIndustryCategoryMap();
         return SystemResponseHelper.ok("Search Industry Category successfully", result);
     }
@@ -69,10 +67,9 @@ public class UserStaffExternalController {
     @PostMapping(value = "/api/v1/external-svc/user/create-external-user",
             consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ResponseWrapper> createExternalUser(@ModelAttribute CreateCorporateUserRequest request,
-                                                               @RequestHeader(value="accUi") String accUi,
-                                                      @RequestHeader(value="accId") String accId
-//            , @RequestHeader(value="loginType") String loginType
-    ) throws SystemException {
+                                                              @RequestHeader(value="accUi") String accUi,
+                                                              @RequestHeader(value="accId") String accId,
+                                                              @RequestHeader(value="loginType") String loginType) throws SystemException {
         //校驗驗證 返回錯誤消息
         if(ObjectUtils.isEmpty(request)) throw new SystemException("no user", null);
 
@@ -85,7 +82,7 @@ public class UserStaffExternalController {
 //        throw new SystemException("Invalid", validate);
 
 
-        val result = userService.createCorporateUser(request,request.getFile(), accId);
+        val result = userService.createCorporateUser(request,request.getFile(), accId,loginType);
         return SystemResponseHelper.ok("Create User successfully", result);
     }
 
@@ -93,8 +90,8 @@ public class UserStaffExternalController {
             consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ResponseWrapper> updateExternalUser(@ModelAttribute CreateCorporateUserRequest request,
                                                               @RequestHeader(value="accUi") String accUi,
-                                                              @RequestHeader(value="accId") String accId
-//            , @RequestHeader(value="loginType") String loginType
+                                                              @RequestHeader(value="accId") String accId,
+                                                              @RequestHeader(value="loginType") String loginType
     ) throws SystemException {
         //校驗驗證 返回錯誤消息
         if(ObjectUtils.isEmpty(request)) throw new SystemException("no user", null);
@@ -108,7 +105,7 @@ public class UserStaffExternalController {
 
         if(ObjectUtils.isNotEmpty(validate)) throw new SystemException("Invalid", validate);
 
-        val result = userService.updateCorporateUser(request,request.getFile(), accId);
+        val result = userService.updateCorporateUser(request,request.getFile(), accId,loginType);
         return SystemResponseHelper.ok("Update User successfully", result);
     }
 
@@ -153,15 +150,15 @@ public class UserStaffExternalController {
     @PostMapping(path = "/api/v1/user-managements/delete")
     public ResponseEntity<ResponseWrapper> deleteUser(@RequestBody CreateCorporateUserRequest corporateUserResponse,
                                                       @RequestHeader(value="accUi") String accUi,
-                                                      @RequestHeader(value="accId") String accId
-//                                                     , @RequestHeader(value="loginType") String loginType
+                                                      @RequestHeader(value="accId") String accId,
+                                                      @RequestHeader(value="loginType") String loginType
     ) throws SystemException {
         corporateUserResponse.setLoginId(accId);
         String validation = userService.deleteValidation(corporateUserResponse);
 
         if(StringUtils.isNotBlank(validation)) throw new SystemException(" get user info failed", validation);
 
-        userService.deleteCorporateUser(corporateUserResponse, accId);
+        userService.deleteCorporateUser(corporateUserResponse, accId,loginType);
         return SystemResponseHelper.ok("Delete successful", null);
     }
 
