@@ -1,0 +1,149 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--connect to which mapper namespace-->
+<mapper namespace="SecurityOrderNS">
+
+    <sql id="selectFields">
+        id, disclaimer_detail, order_summary, order_detail, create_time_old, 
+        create_by_old, update_time_old, update_by_old, create_time, create_by, 
+        update_time, update_by, deleted, delete_time, delete_by 
+    </sql>
+
+    <sql id="insertFields">
+        disclaimer_detail, order_summary, order_detail, create_time_old, create_by_old, 
+        update_time_old, update_by_old, 
+        create_time, create_by, update_time, update_by, deleted, delete_time, delete_by
+    </sql>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" parameterType="SecurityOrder" flushCache="true">
+        insert into security_order(<include refid="insertFields"></include>)
+        values(
+        #{disclaimerDetail}, #{orderSummary}, #{orderDetail}, #{createTimeOld}, #{createByOld},
+        #{updateTimeOld}, #{updateByOld},
+        CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy})
+    </insert>
+
+    <update id="update" parameterType="SecurityOrder">
+        update security_order
+        set 
+            disclaimer_detail = #{disclaimerDetail},
+            order_summary = #{orderSummary},
+            order_detail = #{orderDetail},
+            create_time_old = #{createTimeOld},
+            create_by_old = #{createByOld},
+            update_time_old = #{updateTimeOld},
+            update_by_old = #{updateByOld},
+
+            update_by = #{updateBy},
+            update_time = CURRENT_TIMESTAMP(6)
+        where id = #{id}
+        and update_time = #{updateTime}
+        and deleted = 0
+    </update>
+
+    <select id="findById" resultType="SecurityOrder">
+        select
+        <include refid="selectFields"></include>
+        from security_order
+        where id = #{id}
+        and deleted = 0
+    </select>
+
+    <sql id="criteria_fragment">
+        <if test="id != null">
+            and id = #{id}
+        </if>
+        <if test="disclaimerDetail != null">
+            and disclaimer_detail = #{disclaimerDetail}
+        </if>
+        <if test="orderSummary != null">
+            and order_summary = #{orderSummary}
+        </if>
+        <if test="orderDetail != null">
+            and order_detail = #{orderDetail}
+        </if>
+        <if test="createTimeOld != null">
+            and create_time_old = #{createTimeOld}
+        </if>
+        <if test="createByOld != null">
+            and create_by_old = #{createByOld}
+        </if>
+        <if test="updateTimeOld != null">
+            and update_time_old = #{updateTimeOld}
+        </if>
+        <if test="updateByOld != null">
+            and update_by_old = #{updateByOld}
+        </if>
+        <if test="createTime != null">
+            and create_time = #{createTime}
+        </if>
+        <if test="createBy != null">
+            and create_by = #{createBy}
+        </if>
+        <if test="updateTime != null">
+            and update_time = #{updateTime}
+        </if>
+        <if test="updateBy != null">
+            and update_by = #{updateBy}
+        </if>
+        <if test="deleted != null">
+            and deleted = #{deleted}
+        </if>
+        <if test="deleteTime != null">
+            and delete_time = #{deleteTime}
+        </if>
+        <if test="deleteBy != null">
+            and delete_by = #{deleteBy}
+        </if>
+    </sql>
+
+    <select id="findByCriteria" resultType="SecurityOrder">
+        select
+        <include refid="selectFields"></include>
+        from security_order
+        where deleted = 0
+        <include refid="criteria_fragment"></include>
+        order by id asc
+    </select>
+
+    <select id="countByCriteria" resultType="int">
+        select count(1)
+        from security_order where deleted = 0
+        <include refid="criteria_fragment"></include>
+    </select>
+
+    <update id="delete" parameterType="SecurityOrder">
+        update security_order
+
+        set
+        delete_by = #{deleteBy},
+        deleted = 1,
+        delete_time = CURRENT_TIMESTAMP(6)
+
+        where id = #{id}
+        and deleted = 0
+    </update>
+
+    <select id="checkRightByCriteria" resultType="boolean">
+        select 1 = 0
+    </select>
+
+    <select id="checkRightByEntityId" resultType="boolean">
+        select 1 = 0
+    </select>
+
+    <insert id="batchInsert">
+        insert into security_order(<include refid="insertFields"></include>)
+        values
+        <foreach collection="modelList" item="model" separator=",">
+        (
+                #{model.disclaimerDetail}, #{model.orderSummary}, #{model.orderDetail}, #{model.createTimeOld}, #{model.createByOld},
+                #{model.updateTimeOld}, #{model.updateByOld},
+                CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy}
+        )
+        </foreach>
+    </insert>
+
+</mapper>
