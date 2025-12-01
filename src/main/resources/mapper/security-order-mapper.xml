@@ -146,4 +146,16 @@
         </foreach>
     </insert>
 
+    <select id="getLandingInfo" resultType="SearchSecurityOrderDTO">
+        SELECT
+        disclaimer_detail disclaimerDetail,
+        order_detail orderDetail
+        FROM
+        security_order
+        WHERE
+        disclaimer_detail IS NOT NULL
+        AND order_detail IS NOT NULL
+        LIMIT 1
+    </select>
+
 </mapper>

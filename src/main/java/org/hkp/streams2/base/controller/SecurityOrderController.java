@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 
 @RestController
-@RequestMapping("user-management-svc")
+@RequestMapping("internal-usr-mgmt-svc")
 public class SecurityOrderController {
 
     private final Logger logger = LogManager.getLogger(SecurityOrderController.class);
@@ -26,6 +26,12 @@ public class SecurityOrderController {
     @Autowired
     private SecurityOrderService securityOrderService;
 
+
+    @GetMapping("/api/v1/security-order/disclaimer")
+    public ResponseEntity<ResponseWrapper> getLandingInfo(){
+        val result = securityOrderService.getLandingInfo();
+        return SystemResponseHelper.ok("Get Disclaimer successfully", result);
+    }
 
     @PostMapping("/api/v1/security-order")
     public ResponseEntity<ResponseWrapper> searchSecurityOrder(@RequestBody SearchSecurityOrderRequest request){

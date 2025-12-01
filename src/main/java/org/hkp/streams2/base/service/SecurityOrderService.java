@@ -6,6 +6,7 @@ import org.apache.logging.log4j.Logger;
 import org.hkp.streams2.base.dto.security_order.create.CreateSecurityOrderRequest;
 import org.hkp.streams2.base.dto.security_order.create.CreateSecurityOrderResponse;
 import org.hkp.streams2.base.dto.security_order.create.mapper.CreateSecurityOrderMapper;
+import org.hkp.streams2.base.dto.security_order.search.SearchSecurityOrderDTO;
 import org.hkp.streams2.base.dto.security_order.search.SearchSecurityOrderRequest;
 import org.hkp.streams2.base.dto.security_order.search.SearchSecurityOrderResponse;
 import org.hkp.streams2.base.dto.security_order.search.mapper.SearchSecurityOrderMapper;
@@ -81,4 +82,12 @@ public class SecurityOrderService {
         return DeleteSecurityOrderMapper.INSTANCE.modelToResponse(securityOrder);
     }
 
+    public SearchSecurityOrderDTO getLandingInfo() {
+        logger.info("Start get landing info");
+
+        val landingInfo = dao.getLandingInfo();
+
+        logger.info("Done get landing info");
+        return landingInfo;
+    }
 }
