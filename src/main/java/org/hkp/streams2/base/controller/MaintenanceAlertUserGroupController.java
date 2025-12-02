@@ -18,7 +18,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.Map;
 
 @RestController
-@RequestMapping("user-management-svc")
+@RequestMapping("internal-usr-mgmt-svc")
 public class MaintenanceAlertUserGroupController {
 
     private final Logger logger = LogManager.getLogger(MaintenanceAlertUserGroupController.class);
