@@ -132,4 +132,14 @@
         </foreach>
     </insert>
 
+    <select id="getMaintenanceAlertList" resultType="map">
+        SELECT ma.header, ma.content
+        FROM maintenance_alert ma
+        INNER JOIN maintenance_alert_user_group maug
+        ON ma.maint_id = maug.maint_id AND maug.deleted = 0
+
+        WHERE ma.deleted = 0
+        AND maug.user_type = #{userType}
+        AND NOW() BETWEEN ma.start_time AND ma.end_time;
+    </select>
 </mapper>

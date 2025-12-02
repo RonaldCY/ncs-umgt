@@ -26,6 +26,13 @@ public class MaintenanceAlertController {
     @Autowired
     private MaintenanceAlertService maintenanceAlertService;
 
+    @GetMapping("/api/v1/maintenance-alert/get-alert-map")
+    public ResponseEntity<ResponseWrapper> searchMaintenanceAlertList(@RequestHeader(value="accUi") String accUi,
+                                                                    @RequestHeader(value="accId") String accId,
+                                                                    @RequestHeader(value="loginType") String loginType){
+        val result  = maintenanceAlertService.searchMaintenanceAlert(loginType);
+        return SystemResponseHelper.ok("Search MaintenanceAlert List successfully", result);
+    }
 
     @PostMapping("/api/v1/maintenance-alert")
     public ResponseEntity<ResponseWrapper> searchMaintenanceAlert(@RequestBody SearchMaintenanceAlertRequest request){
@@ -47,7 +54,7 @@ public class MaintenanceAlertController {
                                                                @RequestHeader(value="accUi") String accUi,
                                                                @RequestHeader(value="accId") String accId,
                                                                @RequestHeader(value="accName") String accName) throws SystemException {
-        request.setId(id);
+        request.setMaintId(id);
         val result = maintenanceAlertService.updateMaintenanceAlert(request, accId);
         return SystemResponseHelper.ok("Update MaintenanceAlert successfully", result);
     }
@@ -57,7 +64,6 @@ public class MaintenanceAlertController {
                                                                @RequestHeader(value="accUi") String accUi,
                                                                @RequestHeader(value="accId") String accId,
                                                                @RequestHeader(value="accName") String accName) throws SystemException {
-        request.setId(id);
         val result = maintenanceAlertService.deleteMaintenanceAlert(request, accId);
         return SystemResponseHelper.ok("Delete MaintenanceAlert successfully", result);
     }

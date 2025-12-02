@@ -23,6 +23,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.hkp.streams2.base.exception.SystemException;
 
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 import java.lang.Exception;
 
@@ -35,6 +36,14 @@ public class MaintenanceAlertService {
     @Autowired
     private MaintenanceAlertDao dao;
 
+    public List<Map<String,String>> searchMaintenanceAlert(String loginType){
+        logger.info("search maintenanceAlert List");
+
+        val result = dao.getMaintenanceAlertList(loginType);
+
+        logger.info("Done search maintenanceAlert List");
+        return result;
+    }
     public SearchMaintenanceAlertResponse searchQuery(SearchMaintenanceAlertRequest request){
         logger.info("search maintenanceAlert");
 
@@ -65,7 +74,7 @@ public class MaintenanceAlertService {
         MaintenanceAlert maintenanceAlert = UpdateMaintenanceAlertMapper.INSTANCE.dtoToModel(request);
         dao.update(maintenanceAlert, userId);
 
-        MaintenanceAlert updated = dao.findById(request.getId());
+        MaintenanceAlert updated = dao.findById(request.getMaintId());
         logger.info("Done update maintenanceAlert");
 
         return UpdateMaintenanceAlertMapper.INSTANCE.modelToResponse(updated);
