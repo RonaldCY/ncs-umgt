@@ -9,7 +9,7 @@ import java.math.BigDecimal;
 public class SearchStreams2OrgDTO {
   
     private Integer id;
-  
+    private String institutionStr;
     private String name;
   
     private String industryCategory;

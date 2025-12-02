@@ -218,12 +218,12 @@ public class UserService {
 
         boolean samePhoneNumber = u != null && Objects.equals(corporateUserResponse.getPhoneNumber(), u.getPhoneNumber());
         if (!("Update".equals(action) && samePhoneNumber)) {
-            if (!validatePhoneNumber(corporateUserResponse.getPhoneNumber(), phoneNumberConfigData.getConfigValue())) {
+            if (StringUtils.isNotBlank(corporateUserResponse.getPhoneNumber()) && !validatePhoneNumber(corporateUserResponse.getPhoneNumber(), phoneNumberConfigData.getConfigValue())) {
                 errorMap.put("phoneNumber", new ArrayList<>(List.of(phoneNumberConfigData.getRemark1())));
             }
         }
 
-        if (corporateUserResponse.getPhoneNumber() != null && corporateUserResponse.getPhoneNumber().length() > 8)
+        if (StringUtils.isNotBlank(corporateUserResponse.getPhoneNumber()) && corporateUserResponse.getPhoneNumber().length() > 8)
             errorMap.put("phoneNumber", new ArrayList<>(List.of("The maximum length of Phone Number is 8")));
 
         // check strong password
@@ -300,6 +300,7 @@ public class UserService {
         // prepare update object
         editedUser.setInstitutionId(corporateUserResponse.getInstitutionId());
         editedUser.setStaffName(corporateUserResponse.getStaffName());
+        editedUser.setFax(corporateUserResponse.getFax());
         editedUser.setEmail(corporateUserResponse.getEmail());
         editedUser.setPhoneNumber(corporateUserResponse.getPhoneNumber());
         editedUser.setType(corporateUserResponse.getType());
@@ -427,6 +428,7 @@ public class UserService {
 
         CreateUserRequest request = CreateUserMapper.INSTANCE.requestToModel(corporateUserRequest);
 //   ?     User loginUser = userMapper.findUserByIdIgnoreCheckingDisableAndDelete(Integer.parseInt(userId));
+        request.setDisabled(false);
 
         saveCerFileField(corporateUserRequest,file);
         request.setUserCertS3Path(corporateUserRequest.getUserCertS3Path());

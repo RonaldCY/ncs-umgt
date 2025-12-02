@@ -88,8 +88,9 @@ public class InternalPicsUserController {
     @PostMapping("/api/v1/internal-pics-user/fetch-user-list")
     public ResponseEntity<ResponseWrapper> fetchAllUsers(@RequestBody SearchUserRequest request,
                                                                   @RequestHeader(value="accUi") String accUi,
-                                                                  @RequestHeader(value="accId") String accId,
-                                                                  @RequestHeader(value="loginType") String loginType) throws SystemException {
+                                                                  @RequestHeader(value="accId") String accId
+//            , @RequestHeader(value="loginType") String loginType
+    ) throws SystemException {
 
         val result = internalPicsUserService.fetchAllUsers(request);
         return SystemResponseHelper.ok("Search Internal User successfully", result);

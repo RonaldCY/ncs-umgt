@@ -80,8 +80,9 @@ public class UserController {
     @PostMapping("/api/v1/user-management-svc/role/search-external/user-role-list")
     public ResponseEntity<ResponseWrapper> searchSelectRoleList(@RequestBody SearchRole request,
                                                                 @RequestHeader(value="accUi") String accUi,
-                                                                @RequestHeader(value="accId") String accId,
-                                                                @RequestHeader(value="loginType") String loginType){
+                                                                @RequestHeader(value="accId") String accId
+//            , @RequestHeader(value="loginType") String loginType
+    ){
         request.setRoleType("E");
         val result  = roleService.searchSelectRoleList(request);
         return SystemResponseHelper.ok("Search External User Select Role List successfully", result);
@@ -91,8 +92,9 @@ public class UserController {
             consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ResponseWrapper> createExternalUser(@ModelAttribute CreateCorporateUserRequest request,
                                                                @RequestHeader(value="accUi") String accUi,
-                                                      @RequestHeader(value="accId") String accId,
-                                                      @RequestHeader(value="loginType") String loginType) throws SystemException {
+                                                      @RequestHeader(value="accId") String accId
+//            , @RequestHeader(value="loginType") String loginType
+    ) throws SystemException {
         //校驗驗證 返回錯誤消息
         if(ObjectUtils.isEmpty(request)) throw new SystemException("no user", null);
 
@@ -111,8 +113,9 @@ public class UserController {
             consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ResponseWrapper> updateExternalUser(@ModelAttribute CreateCorporateUserRequest request,
                                                               @RequestHeader(value="accUi") String accUi,
-                                                              @RequestHeader(value="accId") String accId,
-                                                              @RequestHeader(value="loginType") String loginType) throws SystemException {
+                                                              @RequestHeader(value="accId") String accId
+//            , @RequestHeader(value="loginType") String loginType
+    ) throws SystemException {
         //校驗驗證 返回錯誤消息
         if(ObjectUtils.isEmpty(request)) throw new SystemException("no user", null);
 
@@ -133,7 +136,7 @@ public class UserController {
     public ResponseEntity<ResponseWrapper> searchUserList(@RequestBody SearchUserListRequest request,
                                                           @RequestHeader(value="accUi") String accUi,
                                                           @RequestHeader(value="accId") String accId
-//                                                          @RequestHeader(value="loginType") String loginType
+//            , @RequestHeader(value="loginType") String loginType
     ){
         val result  = userService.searchUserList(request);
         return SystemResponseHelper.ok("Search User List successfully", result);
@@ -158,7 +161,7 @@ public class UserController {
     public ResponseEntity<ResponseWrapper> searchUserById(@PathVariable("id") Long id,
                                                           @RequestHeader(value="accUi") String accUi,
                                                           @RequestHeader(value="accId") String accId
-//                                                          @RequestHeader(value="loginType") String loginType
+//            , @RequestHeader(value="loginType") String loginType
     ) throws SystemException {
         val result = userService.getCreateCorporateUserRequestById(id);
         if(ObjectUtils.isEmpty(result)) throw new SystemException(" get user info failed", null);
@@ -171,7 +174,7 @@ public class UserController {
     public ResponseEntity<ResponseWrapper> deleteUser(@RequestBody CreateCorporateUserRequest corporateUserResponse,
                                                       @RequestHeader(value="accUi") String accUi,
                                                       @RequestHeader(value="accId") String accId
-//                                                      @RequestHeader(value="loginType") String loginType
+//            , @RequestHeader(value="loginType") String loginType
     ) throws SystemException {
         corporateUserResponse.setLoginId(accId);
         String validation = userService.deleteValidation(corporateUserResponse);
@@ -185,8 +188,9 @@ public class UserController {
     @PostMapping(path = "/api/v1/user-managements/change-password")
     public ResponseEntity<ResponseWrapper> changePassword(@RequestBody ChangePasswordResponse changePasswordResponse,
                                                           @RequestHeader(value="accUi") String accUi,
-                                                          @RequestHeader(value="accId") String accId,
-                                                          @RequestHeader(value="loginType") String loginType) throws SystemException {
+                                                          @RequestHeader(value="accId") String accId
+//            , @RequestHeader(value="loginType") String loginType
+    ) throws SystemException {
 
         val passwordValidation = userService.changePasswordValidation(changePasswordResponse);
         if(ObjectUtils.isNotEmpty(passwordValidation)) throw new SystemException("Change Password failed", passwordValidation);

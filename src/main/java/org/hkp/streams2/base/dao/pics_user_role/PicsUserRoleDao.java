@@ -3,6 +3,7 @@ package org.hkp.streams2.base.dao.pics_user_role;
 import org.apache.ibatis.session.SqlSession;
 import org.hkp.streams2.base.dao.BaseDao;
 import org.hkp.streams2.base.dto.internal_pics_user.create.CreateUserProfileReq;
+import org.hkp.streams2.base.dto.internal_pics_user.search.InternalNoPicsUserDetailResponse;
 import org.hkp.streams2.base.dto.internal_pics_user.search.InternalUserInfo;
 import org.hkp.streams2.base.model.InternalPicsUser;
 import org.hkp.streams2.base.model.PicsUserRole;
@@ -31,8 +32,8 @@ public class PicsUserRoleDao extends BaseDao<PicsUserRole> {
         this.sqlSession.insert("%s.batchInsertPicsUserRole".formatted(getNamespace()),map);
     }
 
-    public List<Long> findPicsUserRoles(InternalPicsUser picsUserInfo){
-        return  this.sqlSession.selectList("%s.findPicsUserRoles".formatted(getNamespace()),picsUserInfo);
+    public List<Long> findPicsUserRoles(Long picsUserId){
+        return  this.sqlSession.selectList("%s.findPicsUserRoles".formatted(getNamespace()),picsUserId);
     }
 
     public void delPicsUserRoles(List<Long> roleIdList,InternalPicsUser userInfo,String deleteBy){
