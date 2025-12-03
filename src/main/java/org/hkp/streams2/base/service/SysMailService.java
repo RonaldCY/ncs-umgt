@@ -112,11 +112,11 @@ public class SysMailService {
 
         val param = new SysMailParam(
                 "One Time Password from STREAMS2",
-                "You are logging from STREAMS2, your one time password is:\n" +
-                        "\n" +
+                "You are logging from STREAMS2, your one time password is:<br/>" +
+                        "<br/>" +
                         otp +
-                        "\n" +
-                        "This is a system-generated email. Please do not reply to this email.\n",
+                        "<br/>" +
+                        "This is a system-generated email. Please do not reply to this email.<br/>",
                 MailTypeEnum.SMTP,
                 email
                 );
