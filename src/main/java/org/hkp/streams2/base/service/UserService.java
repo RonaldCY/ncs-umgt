@@ -91,9 +91,6 @@ public class UserService {
     @Autowired
     private SysMailService sysMailService;
 
-    @Autowired
-    private UserService userService;
-
 
     public SearchResponse<User> searchUserListForInternal(SearchUserListRequest request) {
         logger.info("search user List");
@@ -105,21 +102,11 @@ public class UserService {
         return new SearchResponse<>(result, count);
     }
 
-    public SearchResponse<User> searchUserList(SearchUserListRequest request, String accId) {
+    public SearchResponse<User> searchExternalUserList(SearchUserListRequest request, String accId) {
         logger.info("search user List");
 
-        User user = userService.findActiveUserById(accId);
+        User user = dao.findActiveUserById(accId);
         request.setInstitutionId(user.getInstitutionId());
-
-        val result = dao.findUsers(request);
-        val count = dao.countSearchUser(request);
-
-        logger.info("Done search user List");
-        return new SearchResponse<>(result, count);
-    }
-
-    public SearchResponse<User> searchExternalUserList(SearchUserListRequest request) {
-        logger.info("search user List");
 
         val result = dao.findExternalUsers(request);
         val count = dao.countSearchExternalUser(request);
@@ -127,7 +114,6 @@ public class UserService {
         logger.info("Done search user List");
         return new SearchResponse<>(result, count);
     }
-
 
     public SearchUserResponse searchQuery(SearchUsersRequest request) {
         logger.info("search user");
