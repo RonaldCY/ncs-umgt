@@ -101,6 +101,17 @@ public class UserService {
         return new SearchResponse<>(result, count);
     }
 
+    public SearchResponse<User> searchExternalUserList(SearchUserListRequest request) {
+        logger.info("search user List");
+
+        val result = dao.findExternalUsers(request);
+        val count = dao.countSearchExternalUser(request);
+
+        logger.info("Done search user List");
+        return new SearchResponse<>(result, count);
+    }
+
+
     public SearchUserResponse searchQuery(SearchUsersRequest request) {
         logger.info("search user");
 

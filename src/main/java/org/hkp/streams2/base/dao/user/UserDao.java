@@ -39,6 +39,15 @@ public class UserDao extends BaseDao<User> {
         return super.sqlSession.selectOne("%s.countSearchUser".formatted(getNamespace()),request);
     }
 
+    public List<User> findExternalUsers(SearchUserListRequest request) {
+        return super.sqlSession.selectList("%s.findExternalUsers".formatted(getNamespace()),request);
+    }
+
+    public int countSearchExternalUser(SearchUserListRequest request) {
+        return super.sqlSession.selectOne("%s.countSearchExternalUser".formatted(getNamespace()),request);
+    }
+
+
     public Long getUserMaxId() {
         return super.sqlSession.selectOne("%s.getUserMaxId".formatted(getNamespace()));
     }

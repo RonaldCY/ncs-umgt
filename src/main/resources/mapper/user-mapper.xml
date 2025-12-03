@@ -272,6 +272,13 @@
         <include refid="search_user"></include>
     </select>
 
+    <select id="countSearchExternalUser" resultType="int">
+        select count(1)
+        from user
+        <include refid="search_user"></include>
+    </select>
+
+
     <sql id="search_user">
         where 1=1
 
@@ -302,6 +309,21 @@
         from user
 
         <include refid="search_user"></include>
+
+        <include refid="oder_fragment"></include>
+
+        limit #{offset}, #{limit}
+    </select>
+
+    <select id="findExternalUsers" resultType="User" parameterType="SearchUserListRequest">
+        select
+        <include refid="selectFields"></include>
+
+        from user
+
+        <include refid="search_user"></include>
+
+        and type != 'Manager'
 
         <include refid="oder_fragment"></include>
 
