@@ -91,8 +91,14 @@ public class UserService {
     @Autowired
     private SysMailService sysMailService;
 
-    public SearchResponse<User> searchUserList(SearchUserListRequest request) {
+    @Autowired
+    private UserService userService;
+
+    public SearchResponse<User> searchUserList(SearchUserListRequest request, String accId) {
         logger.info("search user List");
+
+        User user = userService.findActiveUserById(accId);
+        request.setInstitutionId(user.getInstitutionId());
 
         val result = dao.findUsers(request);
         val count = dao.countSearchUser(request);

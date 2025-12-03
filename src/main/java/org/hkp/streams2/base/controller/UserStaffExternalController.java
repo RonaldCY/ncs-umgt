@@ -115,7 +115,7 @@ public class UserStaffExternalController {
                                                           @RequestHeader(value="accId") String accId
 //            , @RequestHeader(value="loginType") String loginType
     ){
-        val result  = userService.searchUserList(request);
+        val result  = userService.searchUserList(request, accId);
         return SystemResponseHelper.ok("Search User List successfully", result);
     }
 
