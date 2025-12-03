@@ -48,7 +48,10 @@ public class UpdateUserResponse {
         private LocalDateTime pwdChangeTime;
     
         private boolean requirePwdChange;
-    
+
+        private String userType;
+
+
         private LocalDateTime createTime;
     
         private String createBy;

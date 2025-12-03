@@ -38,6 +38,7 @@ public class CreateCorporateUserRequest {
     private LocalDateTime currentLoginTime;
     private LocalDateTime pwdChangeTime;
     private boolean requirePwdChange;
+    private String userType;
 
     private String loginId;
 

@@ -91,10 +91,10 @@ public class UserController {
     @PostMapping(value = "/api/v1/external-svc/user/create-external-user",
             consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ResponseWrapper> createExternalUser(@ModelAttribute CreateCorporateUserRequest request,
-                                                               @RequestHeader(value="accUi") String accUi,
-                                                      @RequestHeader(value="accId") String accId
-//            , @RequestHeader(value="loginType") String loginType
-    ) throws SystemException {
+                                                              @RequestHeader(value="accUi") String accUi,
+                                                              @RequestHeader(value="accId") String accId,
+                                                              @RequestHeader(value="loginType") String loginType
+                                                                                        ) throws SystemException {
         //校驗驗證 返回錯誤消息
         if(ObjectUtils.isEmpty(request)) throw new SystemException("no user", null);
 
@@ -105,7 +105,7 @@ public class UserController {
         val validate = userService.validate(request, true, "Create");
         if(ObjectUtils.isNotEmpty(validate)) throw new SystemException("Invalid", validate);
 
-        val result = userService.createCorporateUser(request,request.getFile(), accId);
+        val result = userService.createCorporateUser(request,request.getFile(), accId,loginType);
         return SystemResponseHelper.ok("Create User successfully", result);
     }
 
@@ -113,8 +113,8 @@ public class UserController {
             consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseEntity<ResponseWrapper> updateExternalUser(@ModelAttribute CreateCorporateUserRequest request,
                                                               @RequestHeader(value="accUi") String accUi,
-                                                              @RequestHeader(value="accId") String accId
-//            , @RequestHeader(value="loginType") String loginType
+                                                              @RequestHeader(value="accId") String accId,
+                                                              @RequestHeader(value="loginType") String loginType
     ) throws SystemException {
         //校驗驗證 返回錯誤消息
         if(ObjectUtils.isEmpty(request)) throw new SystemException("no user", null);
@@ -128,7 +128,7 @@ public class UserController {
 
         if(ObjectUtils.isNotEmpty(validate)) throw new SystemException("Invalid", validate);
 
-        val result = userService.updateCorporateUser(request,request.getFile(), accId);
+        val result = userService.updateCorporateUser(request,request.getFile(), accId,loginType);
         return SystemResponseHelper.ok("Update User successfully", result);
     }
 
@@ -173,15 +173,15 @@ public class UserController {
     @PostMapping(path = "/api/v1/user-managements/delete")
     public ResponseEntity<ResponseWrapper> deleteUser(@RequestBody CreateCorporateUserRequest corporateUserResponse,
                                                       @RequestHeader(value="accUi") String accUi,
-                                                      @RequestHeader(value="accId") String accId
-//            , @RequestHeader(value="loginType") String loginType
+                                                      @RequestHeader(value="accId") String accId,
+                                                      @RequestHeader(value="loginType") String loginType
     ) throws SystemException {
         corporateUserResponse.setLoginId(accId);
         String validation = userService.deleteValidation(corporateUserResponse);
 
         if(StringUtils.isNotBlank(validation)) throw new SystemException(" get user info failed", validation);
 
-        userService.deleteCorporateUser(corporateUserResponse, accId);
+        userService.deleteCorporateUser(corporateUserResponse, accId,loginType);
         return SystemResponseHelper.ok("Delete successful", null);
     }
 

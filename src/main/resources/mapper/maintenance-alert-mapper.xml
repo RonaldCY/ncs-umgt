@@ -1,0 +1,145 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--connect to which mapper namespace-->
+<mapper namespace="MaintenanceAlertNS">
+
+    <sql id="selectFields">
+        maint_id, header, content, start_time, end_time, 
+        create_time, create_by, update_time, update_by, deleted, 
+        delete_time, delete_by 
+    </sql>
+
+    <sql id="insertFields">
+        maint_id, header, content, start_time, end_time, 
+        create_time, create_by, update_time, update_by, deleted, delete_time, delete_by
+    </sql>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" parameterType="MaintenanceAlert" flushCache="true">
+        insert into maintenance_alert(<include refid="insertFields"></include>)
+        values(
+        #{maintId}, #{header}, #{content}, #{startTime}, #{endTime},
+        CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy})
+    </insert>
+
+    <update id="update" parameterType="MaintenanceAlert">
+        update maintenance_alert
+        set 
+            maint_id = #{maintId},
+            header = #{header},
+            content = #{content},
+            start_time = #{startTime},
+            end_time = #{endTime},
+
+            update_by = #{updateBy},
+            update_time = CURRENT_TIMESTAMP(6)
+        where id = #{id}
+        and update_time = #{updateTime}
+        and deleted = 0
+    </update>
+
+    <select id="findById" resultType="MaintenanceAlert">
+        select
+        <include refid="selectFields"></include>
+        from maintenance_alert
+        where id = #{id}
+        and deleted = 0
+    </select>
+
+    <sql id="criteria_fragment">
+        <if test="maintId != null">
+            and maint_id = #{maintId}
+        </if>
+        <if test="header != null">
+            and header = #{header}
+        </if>
+        <if test="content != null">
+            and content = #{content}
+        </if>
+        <if test="startTime != null">
+            and start_time = #{startTime}
+        </if>
+        <if test="endTime != null">
+            and end_time = #{endTime}
+        </if>
+        <if test="createTime != null">
+            and create_time = #{createTime}
+        </if>
+        <if test="createBy != null">
+            and create_by = #{createBy}
+        </if>
+        <if test="updateTime != null">
+            and update_time = #{updateTime}
+        </if>
+        <if test="updateBy != null">
+            and update_by = #{updateBy}
+        </if>
+        <if test="deleted != null">
+            and deleted = #{deleted}
+        </if>
+        <if test="deleteTime != null">
+            and delete_time = #{deleteTime}
+        </if>
+        <if test="deleteBy != null">
+            and delete_by = #{deleteBy}
+        </if>
+    </sql>
+
+    <select id="findByCriteria" resultType="MaintenanceAlert">
+        select
+        <include refid="selectFields"></include>
+        from maintenance_alert
+        where deleted = 0
+        <include refid="criteria_fragment"></include>
+        order by id asc
+    </select>
+
+    <select id="countByCriteria" resultType="int">
+        select count(1)
+        from maintenance_alert where deleted = 0
+        <include refid="criteria_fragment"></include>
+    </select>
+
+    <update id="delete" parameterType="MaintenanceAlert">
+        update maintenance_alert
+
+        set
+        delete_by = #{deleteBy},
+        deleted = 1,
+        delete_time = CURRENT_TIMESTAMP(6)
+
+        where id = #{id}
+        and deleted = 0
+    </update>
+
+    <select id="checkRightByCriteria" resultType="boolean">
+        select 1 = 0
+    </select>
+
+    <select id="checkRightByEntityId" resultType="boolean">
+        select 1 = 0
+    </select>
+
+    <insert id="batchInsert">
+        insert into maintenance_alert(<include refid="insertFields"></include>)
+        values
+        <foreach collection="modelList" item="model" separator=",">
+        (
+                #{model.maintId}, #{model.header}, #{model.content}, #{model.startTime}, #{model.endTime},
+                CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy}
+        )
+        </foreach>
+    </insert>
+
+    <select id="getMaintenanceAlertList" resultType="map">
+        SELECT ma.header, ma.content
+        FROM maintenance_alert ma
+        INNER JOIN maintenance_alert_user_group maug
+        ON ma.maint_id = maug.maint_id AND maug.deleted = 0
+
+        WHERE ma.deleted = 0
+        AND maug.user_type = #{userType}
+        AND NOW() BETWEEN ma.start_time AND ma.end_time;
+    </select>
+</mapper>

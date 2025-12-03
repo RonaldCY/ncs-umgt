@@ -9,7 +9,7 @@
         id, institution_id, staff_name, email, fax,user_cert_s3_path,file_name,
         password, phone_number, locked, failed_login_attempts, type, 
         one_time_pwd, one_time_pwd_expire_time, disabled, access_token, access_token_expire_time, 
-        last_login_time, current_login_time, pwd_change_time, require_pwd_change, create_time, 
+        last_login_time, current_login_time, pwd_change_time, require_pwd_change, user_type,create_time,
         create_by, create_by_internal, update_time, update_by, update_by_internal, 
         deleted, delete_time, delete_by, deleted_by_internal, captcha_word 
     </sql>
@@ -18,7 +18,7 @@
         institution_id, staff_name, email, fax,user_cert_s3_path,file_name, password,
         phone_number, locked, failed_login_attempts, type, one_time_pwd, 
         one_time_pwd_expire_time, disabled, access_token, access_token_expire_time, last_login_time, 
-        current_login_time, pwd_change_time, require_pwd_change, create_by_internal, update_by_internal, 
+        current_login_time, pwd_change_time, require_pwd_change,user_type, create_by_internal, update_by_internal,
         deleted_by_internal, captcha_word, 
         create_time, create_by, update_time, update_by, deleted, delete_time, delete_by
     </sql>
@@ -29,7 +29,7 @@
         #{institutionId}, #{staffName}, #{email}, #{fax},#{userCertS3Path},#{fileName},#{password},
         #{phoneNumber}, #{locked}, #{failedLoginAttempts}, #{type}, #{oneTimePwd},
         #{oneTimePwdExpireTime}, #{disabled}, #{accessToken}, #{accessTokenExpireTime}, #{lastLoginTime},
-        #{currentLoginTime}, #{pwdChangeTime}, #{requirePwdChange}, #{createByInternal}, #{updateByInternal},
+        #{currentLoginTime}, #{pwdChangeTime}, #{requirePwdChange},#{userType}, #{createByInternal}, #{updateByInternal},
         #{deletedByInternal}, #{captchaWord},
         CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy})
     </insert>
@@ -57,6 +57,7 @@
             current_login_time = #{currentLoginTime},
             pwd_change_time = #{pwdChangeTime},
             require_pwd_change = #{requirePwdChange},
+            user_type =  #{userType},
             create_by_internal = #{createByInternal},
             update_by_internal = #{updateByInternal},
             deleted_by_internal = #{deletedByInternal},
@@ -135,6 +136,9 @@
         <if test="requirePwdChange != null">
             and require_pwd_change = #{requirePwdChange}
         </if>
+        <if test="userType != null">
+            and user_type =  #{userType}
+        </if>
         <if test="createTime != null">
             and create_time = #{createTime}
         </if>
@@ -199,7 +203,10 @@
 
     <update id="deleteUser" parameterType="User">
         update user
-        set deleted = 1, update_time = CURRENT_TIMESTAMP, update_by = #{updateBy},
+        set deleted = 1,
+        update_time = CURRENT_TIMESTAMP(6),
+        update_by = #{updateBy},
+        user_type = #{userType},
         update_by_internal = FALSE
         where id = #{id}
 <!--        and disabled = 0-->
@@ -233,7 +240,7 @@
     <update id="updateUser" parameterType="User">
         update user
         set institution_id = #{institutionId}, staff_name = #{staffName}, email = #{email}, fax = #{fax}, user_cert_s3_path =  #{userCertS3Path},
-        file_name = #{fileName},phone_number = #{phoneNumber}, type = #{type},disabled = #{disabled}
+        file_name = #{fileName},phone_number = #{phoneNumber}, type = #{type},user_type = #{userType},disabled = #{disabled}
         <if test="password!=null">
             , password = #{password}
         </if>
@@ -246,7 +253,7 @@
         , update_time = CURRENT_TIMESTAMP, update_by = #{updateBy},
         update_by_internal = FALSE
         where id = #{id}
-<!--        and disabled = 0-->
+        and disabled = 0
         and deleted = 0
     </update>
 

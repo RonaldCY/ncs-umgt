@@ -46,6 +46,8 @@ public class User extends Entity {
     private LocalDateTime pwdChangeTime;
     
     private boolean requirePwdChange;
+
+    private String userType;
     
     private boolean createByInternal;
     
