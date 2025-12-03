@@ -138,7 +138,7 @@ public class UserController {
                                                           @RequestHeader(value="accId") String accId
 //            , @RequestHeader(value="loginType") String loginType
     ){
-        val result  = userService.searchUserList(request);
+        val result  = userService.searchUserListForInternal(request);
         return SystemResponseHelper.ok("Search User List successfully", result);
     }
 
