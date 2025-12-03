@@ -4,7 +4,7 @@ import lombok.Data;
 
 @Data
 public class InternalNoPicsUserPrivilege {
-    private Integer officerUi;
+    private String officerUi;
     private boolean canView;
     private boolean canCreate;
     private boolean canEdit;
