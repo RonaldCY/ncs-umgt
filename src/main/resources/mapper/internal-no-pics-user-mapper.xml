@@ -214,11 +214,11 @@
 
     <sql id="fetch_fragment">
         <if test="officerUi != null and officerUi != ''">
-            and officer_ui LIKE CONCAT('%', #{officerUi}, '%')
+            AND UPPER(TRIM(officer_ui)) LIKE CONCAT('%', UPPER(TRIM(#{officerUi})), '%')
         </if>
 
         <if test="officerName != null and officerName != ''">
-            and officer_name LIKE CONCAT('%', #{officerName}, '%')
+            AND UPPER(TRIM(officer_name)) LIKE CONCAT('%', UPPER(TRIM(#{officerName})), '%')
         </if>
 
         <if test="status != null and status != ''">
@@ -230,11 +230,11 @@
         </if>
 
         <if test="email != null and email != ''">
-            and email LIKE CONCAT('%', #{email}, '%')
+            AND UPPER(TRIM(email)) LIKE CONCAT('%', UPPER(TRIM(#{email})), '%')
         </if>
 
         <if test="post != null and post != ''">
-            and post LIKE CONCAT('%', #{post}, '%')
+            AND UPPER(TRIM(post)) LIKE CONCAT('%', UPPER(TRIM(#{post})), '%')
         </if>
     </sql>
 

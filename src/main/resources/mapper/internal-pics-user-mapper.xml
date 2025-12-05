@@ -144,7 +144,7 @@
 
     <sql id="fetch_fragment">
         <if test="searchFields.akPost != null and searchFields.akPost != ''">
-            AND picsPosting.title LIKE CONCAT('%', #{searchFields.akPost}, '%')
+            AND UPPER(TRIM(picsPosting.title)) LIKE CONCAT('%', UPPER(TRIM(#{searchFields.akPost})), '%')
         </if>
         <if test="searchFields.status != null and searchFields.status != ''">
             AND picsUser.status = #{searchFields.status}
@@ -154,32 +154,32 @@
         </if>
 
         <if test="searchFields.location != null and searchFields.location != ''">
-            and picsPosting.c_location LIKE CONCAT('%', #{searchFields.location}, '%')
+            AND UPPER(TRIM(picsPosting.c_location)) LIKE CONCAT('%', UPPER(TRIM(#{searchFields.location})), '%')
         </if>
         <if test="searchFields.postType != null and searchFields.postType != ''">
-            and picsPosting.c_post_type LIKE CONCAT('%', #{searchFields.postType}, '%')
+            and UPPER(TRIM(picsPosting.c_post_type)) = UPPER(TRIM(#{searchFields.postType}))
         </if>
         <if test="searchFields.designation != null and searchFields.designation != ''">
-            and picsPosting.designation LIKE CONCAT('%', #{searchFields.designation}, '%')
+            AND UPPER(TRIM(picsPosting.designation)) LIKE CONCAT('%', UPPER(TRIM(#{searchFields.designation})), '%')
         </if>
         <if test="searchFields.seqNo != null and searchFields.seqNo != ''">
             and picsPosting.seq_no = #{searchFields.seqNo}
         </if>
 
         <if test="searchFields.chineseName != null and searchFields.chineseName != ''">
-            and picsOfficer.chinese_name LIKE CONCAT('%', #{searchFields.chineseName}, '%')
+            AND UPPER(TRIM(picsOfficer.chinese_name)) LIKE CONCAT('%', UPPER(TRIM(#{searchFields.chineseName})), '%')
         </if>
         <if test="searchFields.familyName != null and searchFields.familyName != ''">
-            and picsOfficer.family_name LIKE CONCAT('%', #{searchFields.familyName}, '%')
+            AND UPPER(TRIM(picsOfficer.family_name)) LIKE CONCAT('%', UPPER(TRIM(#{searchFields.familyName})), '%')
         </if>
         <if test="searchFields.middleName != null and searchFields.middleName != ''">
-            and picsOfficer.middle_name LIKE CONCAT('%', #{searchFields.middleName}, '%')
+            AND UPPER(TRIM(picsOfficer.middle_name)) LIKE CONCAT('%', UPPER(TRIM(#{searchFields.middleName})), '%')
         </if>
         <if test="searchFields.givenName != null and searchFields.givenName != ''">
-            and picsOfficer.last_name LIKE CONCAT('%', #{searchFields.givenName}, '%')
+            AND UPPER(TRIM(picsOfficer.last_name)) LIKE CONCAT('%', UPPER(TRIM(#{searchFields.givenName})), '%')
         </if>
         <if test="searchFields.rank != null and searchFields.rank != ''">
-            and picsOfficer.c_rank = #{searchFields.rank}
+            and UPPER(TRIM(picsOfficer.c_rank)) = UPPER(TRIM(#{searchFields.rank}))
         </if>
     </sql>
 
