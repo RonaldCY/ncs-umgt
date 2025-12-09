@@ -699,7 +699,7 @@ public class UserService {
         return isRepeatPassword;
     }
 
-    public void changePassword(String newPassword, Long id, String userId) throws SystemException {
+    public void changePassword(String newPassword, Long id, String userId,String loginType) throws SystemException {
         User user = dao.findUserByIdIgnoreCheckingDisableAndDelete(id);
 
         String encodedNewPassword = new UserPasswordEncoder().encode(newPassword);
@@ -708,6 +708,7 @@ public class UserService {
         user.setPassword(encodedNewPassword);
         user.setRequirePwdChange(false);
         user.setUpdateBy(String.valueOf(user.getId()));
+        user.setUserType(loginType);
         //int requirePwdChange = user.getRequirePwdChange();
         user.setPwdChangeTime(LocalDateTime.now());
         dao.updateUser(user, userId);

@@ -165,23 +165,23 @@ public class UserStaffExternalController {
     @PostMapping(path = "/api/v1/user-managements/change-password")
     public ResponseEntity<ResponseWrapper> changePassword(@RequestBody ChangePasswordResponse changePasswordResponse,
                                                           @RequestHeader(value="accUi") String accUi,
-                                                          @RequestHeader(value="accId") String accId
-//            , @RequestHeader(value="loginType") String loginType
-    ) throws SystemException {
+                                                          @RequestHeader(value="accId") String accId,
+                                                          @RequestHeader(value="loginType") String loginType) throws SystemException {
 
         val passwordValidation = userService.changePasswordValidation(changePasswordResponse);
         if(ObjectUtils.isNotEmpty(passwordValidation)) throw new SystemException("Change Password failed", passwordValidation);
 
 
-        userService.changePassword(changePasswordResponse.getNewPassword(), changePasswordResponse.getUserId(),accId);
+        userService.changePassword(changePasswordResponse.getNewPassword(), changePasswordResponse.getUserId(),accId,loginType);
         return SystemResponseHelper.ok("Change Password successful", null);
     }
 
     @PostMapping("/api/v1/user-management-svc/role/search-external/staff-role-list")
     public ResponseEntity<ResponseWrapper> searchSelectStaffRoleList(@RequestBody SearchRole request,
-                                                                @RequestHeader(value="accUi") String accUi,
-                                                                @RequestHeader(value="accId") String accId,
-                                                                @RequestHeader(value="accName") String accName){
+                                                                    @RequestHeader(value="accUi") String accUi,
+                                                                    @RequestHeader(value="accId") String accId,
+                                                                    @RequestHeader(value="accName") String accName,
+                                                                    @RequestHeader(value="loginType") String loginType){
         val result  = staffUserRoleService.searchStaffSelectRoleList(request);
         return SystemResponseHelper.ok("Search External Staff User Select Role List successfully", result);
     }

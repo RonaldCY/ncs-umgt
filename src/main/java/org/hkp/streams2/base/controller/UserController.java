@@ -185,18 +185,18 @@ public class UserController {
         return SystemResponseHelper.ok("Delete successful", null);
     }
 
-    @PostMapping(path = "/api/v1/user-managements/change-password")
-    public ResponseEntity<ResponseWrapper> changePassword(@RequestBody ChangePasswordResponse changePasswordResponse,
-                                                          @RequestHeader(value="accUi") String accUi,
-                                                          @RequestHeader(value="accId") String accId
-//            , @RequestHeader(value="loginType") String loginType
-    ) throws SystemException {
-
-        val passwordValidation = userService.changePasswordValidation(changePasswordResponse);
-        if(ObjectUtils.isNotEmpty(passwordValidation)) throw new SystemException("Change Password failed", passwordValidation);
-
-
-        userService.changePassword(changePasswordResponse.getNewPassword(), changePasswordResponse.getUserId(),accId);
-        return SystemResponseHelper.ok("Change Password successful", null);
-    }
+//    @PostMapping(path = "/api/v1/user-managements/change-password")
+//    public ResponseEntity<ResponseWrapper> changePassword(@RequestBody ChangePasswordResponse changePasswordResponse,
+//                                                          @RequestHeader(value="accUi") String accUi,
+//                                                          @RequestHeader(value="accId") String accId
+////            , @RequestHeader(value="loginType") String loginType
+//    ) throws SystemException {
+//
+//        val passwordValidation = userService.changePasswordValidation(changePasswordResponse);
+//        if(ObjectUtils.isNotEmpty(passwordValidation)) throw new SystemException("Change Password failed", passwordValidation);
+//
+//
+//        userService.changePassword(changePasswordResponse.getNewPassword(), changePasswordResponse.getUserId(),accId);
+//        return SystemResponseHelper.ok("Change Password successful", null);
+//    }
 }
