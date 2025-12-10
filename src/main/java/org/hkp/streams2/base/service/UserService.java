@@ -537,7 +537,7 @@ public class UserService {
         }
     }
 
-    public void insertPasswordHistory(Long userPkId, String userId, String encodedPassword) {
+    public void insertPasswordHistory(Long userPkId, String encodedPassword, String userId) {
         PasswordHistory passwordHistory = new PasswordHistory();
         passwordHistory.setPassword(encodedPassword);
         passwordHistory.setUserPkId(userPkId);
@@ -649,6 +649,11 @@ public class UserService {
         if (encodedOldPassword.equals(encodedNewPassword)) {
             errorMap.put("oldPassword", new ArrayList<>(List.of("Current password and new password cannot be same")));
             errorMap.put("newPassword", new ArrayList<>(List.of("Current password and new password cannot be same")));
+        }
+
+        if (!request.getNewPassword().equals(request.getNewPasswordReType())) {
+            errorMap.put("newPassword", new ArrayList<>(List.of("Password and re-type password are not same")));
+            errorMap.put("newPasswordReType", new ArrayList<>(List.of("Password and re-type password are not same")));
         }
 
         val passwordConfigData = configTableDao.selectConfigTableDataByKeyAndType(Map.of(
