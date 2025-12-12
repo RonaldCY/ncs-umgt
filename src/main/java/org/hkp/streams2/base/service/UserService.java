@@ -537,7 +537,7 @@ public class UserService {
         }
     }
 
-    public void insertPasswordHistory(Long userPkId, String userId, String encodedPassword) {
+    public void insertPasswordHistory(Long userPkId, String encodedPassword, String userId) {
         PasswordHistory passwordHistory = new PasswordHistory();
         passwordHistory.setPassword(encodedPassword);
         passwordHistory.setUserPkId(userPkId);
@@ -651,6 +651,11 @@ public class UserService {
             errorMap.put("newPassword", new ArrayList<>(List.of("Current password and new password cannot be same")));
         }
 
+        if (!request.getNewPassword().equals(request.getNewPasswordReType())) {
+            errorMap.put("newPassword", new ArrayList<>(List.of("Password and re-type password are not same")));
+            errorMap.put("newPasswordReType", new ArrayList<>(List.of("Password and re-type password are not same")));
+        }
+
         val passwordConfigData = configTableDao.selectConfigTableDataByKeyAndType(Map.of(
                 "configKey", "VALIDATE_PASSWORD",
                 "configType", "USER_MANAGEMENT_VALIDATE"
@@ -699,7 +704,7 @@ public class UserService {
         return isRepeatPassword;
     }
 
-    public void changePassword(String newPassword, Long id, String userId) throws SystemException {
+    public void changePassword(String newPassword, Long id, String userId,String loginType) throws SystemException {
         User user = dao.findUserByIdIgnoreCheckingDisableAndDelete(id);
 
         String encodedNewPassword = new UserPasswordEncoder().encode(newPassword);
@@ -708,6 +713,7 @@ public class UserService {
         user.setPassword(encodedNewPassword);
         user.setRequirePwdChange(false);
         user.setUpdateBy(String.valueOf(user.getId()));
+        user.setUserType(loginType);
         //int requirePwdChange = user.getRequirePwdChange();
         user.setPwdChangeTime(LocalDateTime.now());
         dao.updateUser(user, userId);
