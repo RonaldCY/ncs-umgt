@@ -9,7 +9,6 @@ import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.hkp.streams2.base.dto.internal_pics_user.PrivilegeItem;
-import org.hkp.streams2.base.dto.internal_pics_user.search.InternalUserInfo;
 import org.hkp.streams2.base.dto.login.ExternalAuthRequest;
 import org.hkp.streams2.base.dto.login.GenerateOTPTokenRequest;
 import org.hkp.streams2.base.dto.user.ExternalLoginRequest;
@@ -312,17 +311,32 @@ public class ExternalLoginController {
         }
         logger.info("after authen");
 
+        val newCaptchaPair = userService.generateSessionId();
+
+        val cookieSession =
+                ResponseCookie.from("e_session_id", newCaptchaPair.getLeft())
+                        .path("/")
+                        .httpOnly(true)
+                        .sameSite("lax")
+                        .secure(cookieSecure)
+                        .build();
+
+        response.addHeader(HttpHeaders.SET_COOKIE, cookieSession.toString());
+
+        logger.info("e_session_id value: {}", newCaptchaPair.getLeft());
+
         val otpToken = JwtUtil.generateTokenForOTP(String.valueOf(user.getId()));
 
-        val cookie =
+        val cookieOtp =
                 ResponseCookie.from("e_otp_token", otpToken).maxAge(60 * 60)
                         .path("/")
                         .httpOnly(true)
                         .sameSite("lax")
                         .secure(cookieSecure)
                         .build();
-        response.setHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+        response.addHeader(HttpHeaders.SET_COOKIE, cookieOtp.toString());
 
+        logger.info("e_otp_token cookie string: {}", cookieOtp.toString());
         Date now = new Date();
         StringBuffer sb = new StringBuffer();
         sb.append("Success");

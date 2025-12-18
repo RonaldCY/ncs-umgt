@@ -117,6 +117,11 @@
 			<version>3.12.0</version>
 		</dependency>
 
+		<dependency>
+			<groupId>com.fasterxml.uuid</groupId>
+			<artifactId>java-uuid-generator</artifactId>
+			<version>5.1.0</version>
+		</dependency>
 
 		<!--20230215 Clover add send email component-->
 		<dependency>
