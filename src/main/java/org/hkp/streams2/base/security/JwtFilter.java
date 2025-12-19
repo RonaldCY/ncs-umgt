@@ -39,6 +39,7 @@ public class JwtFilter extends OncePerRequestFilter {
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
             throws ServletException, IOException {
 
+        String reportApiPath = request.getRequestURI();
         if (request.getCookies() == null) {
             chain.doFilter(request, response);
             return;
@@ -61,14 +62,27 @@ public class JwtFilter extends OncePerRequestFilter {
         String jwtToken = CollectionUtils.firstElement(accessTokenList).getValue();
         // JWT Token is in the form "Bearer token". Remove Bearer word and get
         // only the Token
-        try {
-            username = JwtUtil.getUsernameFromToken(jwtToken);
-        } catch (IllegalArgumentException e) {
-            System.out.println("Unable to get JWT Token");
-        } catch (ExpiredJwtException e) {
-            System.out.println("JWT Token has expired");
-        } catch (SignatureException e) {
-            System.out.println("Invalid Token");
+        if(reportApiPath.equals("/error") ||
+                reportApiPath.equals("/internal-usr-mgmt-svc/api/v1/internal/authorization/login") ||
+                reportApiPath.equals("/internal-usr-mgmt-svc/api/v1/authorization/srag-login-proxy") ||
+                reportApiPath.equals("/internal-usr-mgmt-svc/api/v1/internal/authorization/dpToken/generate") ||
+                reportApiPath.equals("/internal-usr-mgmt-svc/api/v1/internal/authorization/dpToken/generate/proxy") ||
+                reportApiPath.equals("/internal-usr-mgmt-svc/api/v1/internal/authorization/postings") ||
+                reportApiPath.equals("/internal-usr-mgmt-svc/api/v1/internal-usr-mgmt-svc/internal-pics-user/chg-case-ref") ||
+                reportApiPath.equals("/internal-usr-mgmt-svc/api/v1/internal/authorization/dp-login")
+//      || reportApiPath.equals("/api/v1/download-svc/str-attachment/download")
+        ){
+            logger.debug("skip token checking");
+        }else {
+            try {
+                username = JwtUtil.getUsernameFromToken(jwtToken);
+            } catch (IllegalArgumentException e) {
+                System.out.println("Unable to get JWT Token");
+            } catch (ExpiredJwtException e) {
+                System.out.println("JWT Token has expired");
+            } catch (SignatureException e) {
+                System.out.println("Invalid Token");
+            }
         }
 
         logger.info("after validate claim");

@@ -76,4 +76,7 @@ public class InternalPicsUserDao extends BaseDao<InternalPicsUser> {
         Map param = CriteriaMap.create().add("akPost", akPost).add("caseRef", caseRef).toMap();
         this.sqlSession.update("%s.updateCaseRefByAkPost".formatted(getNamespace()), param);
     }
+    public InternalPicsUser getInternalPicsUserByUi(String ui){
+        return sqlSession.selectOne("%s.getInternalPicsUserByUi".formatted(getNamespace()), ui);
+    }
 }

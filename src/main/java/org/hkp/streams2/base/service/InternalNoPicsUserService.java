@@ -4,6 +4,7 @@ import lombok.val;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.hkp.streams2.base.criteria.CriteriaMap;
 import org.hkp.streams2.base.dao.internal_no_pics_user.InternalNoPicsUserDao;
 import org.hkp.streams2.base.dao.internal_pics_user.InternalPicsUserDao;
 import org.hkp.streams2.base.dao.no_pics_user_role.NoPicsUserRoleDao;
@@ -32,6 +33,7 @@ import org.springframework.util.CollectionUtils;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
@@ -214,5 +216,15 @@ public class InternalNoPicsUserService {
         dao.delNoPicsUser(request.getId(), userId,loginType);
 
         return true;
+    }
+
+    public InternalNoPicsUser getInternalNoPicsUserByUi(String ui){
+        return dao.getInternalNoPicsUserByUi(ui);
+    }
+    public InternalNoPicsUser findByUi(String ui){
+        return dao.findByUi(ui);
+    }
+    public void updateCaseReferenceByNonPicsUserId(Long internalNoPicsUserId, String caseRef){
+        dao.updateCaseReferenceByNonPicsUserId(internalNoPicsUserId,caseRef);
     }
 }

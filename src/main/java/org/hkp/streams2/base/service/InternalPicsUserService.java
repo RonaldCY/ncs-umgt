@@ -389,5 +389,7 @@ public class InternalPicsUserService {
     public void updateCaseRefByAkPost(String akPost, String caseRef){
         dao.updateCaseRefByAkPost(akPost, caseRef);
     }
-
+    public InternalPicsUser getInternalPicsUserByUi(String ui){
+        return dao.getInternalPicsUserByUi(ui);
+    }
 }

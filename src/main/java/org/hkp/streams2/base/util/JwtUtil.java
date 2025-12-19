@@ -1,12 +1,15 @@
 package org.hkp.streams2.base.util;
 
 import java.io.Serializable;
+import java.nio.charset.StandardCharsets;
+import java.security.Key;
+import java.util.Base64;
 import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.function.Function;
 
-//import org.hkp.streams2.intf.controller.LoginController;
+import jakarta.annotation.PostConstruct;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Value;
@@ -14,51 +17,70 @@ import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.stereotype.Component;
 
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jws;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.SignatureAlgorithm;
+import io.jsonwebtoken.security.Keys;
+
 @Component
 public class JwtUtil implements Serializable {
 
     private static final Logger logger = LoggerFactory.getLogger(JwtUtil.class);
-
-
     private static final long serialVersionUID = -2550185165626007488L;
-
     public static final long JWT_TOKEN_VALIDITY = 12 * 60 * 60;
-    private static String secret;
-    @Value("${jwt.secret}")
-    public void setSecret(String secret) {
-        JwtUtil.secret = secret;
-    }
-
     public static final long OTP_JWT_TOKEN_VALIDITY = 60 * 60;
 
-    private static String otpTokenSecret;
-    @Value("${otp.secret}")
-    public void setOtpTokenSecret(String otpTokenSecret){ JwtUtil.otpTokenSecret = otpTokenSecret; }
+    // instance fields receive decrypted values from Spring / jasypt
+    @Value("${jwt.secret:}")
+    private String jwtSecretInstance;
 
+    @Value("${otp.secret:}")
+    private String otpSecretInstance;
+
+    @Value("${dp.secret:}")
+    private String dpSecretInstance;
+
+    // static copies used by static methods
+    private static String secret;
+    private static String otpTokenSecret;
     private static String dpTokenSecret;
-    @Value("${dp.secret}")
-    public void setDpTokenSecret(String dpTokenSecret){ JwtUtil.dpTokenSecret = dpTokenSecret; }
+
+    @PostConstruct
+    private void init() {
+        secret = jwtSecretInstance;
+        otpTokenSecret = otpSecretInstance;
+        dpTokenSecret = dpSecretInstance;
+        logger.info("JwtUtil initialized - dpSecret set: {}", dpTokenSecret != null && !dpTokenSecret.isBlank());
+    }
+
+    private static Key keyFrom(String secretStr) {
+        if (secretStr == null || secretStr.isBlank()) {
+            throw new IllegalStateException("JWT secret is not configured");
+        }
+        // Always use UTF-8 bytes to match old signWith behavior
+        return Keys.hmacShaKeyFor(secretStr.getBytes(StandardCharsets.UTF_8));
+    }
+
+    public static String getUsernameFromToken(String token) {
+        logger.info("getUsernameFromToken : {}", token);
+        return getClaimFromToken(token, Claims::getSubject);
+    }
 
     public static String getUsernameFromOTPToken(String token) {
-        logger.info("getUsernameFromToken : " + token);
+        logger.info("getUsernameFromOTPToken : {}", token);
         return getClaimFromOTPToken(token, Claims::getSubject);
     }
 
     public static String getUsernameFromDpToken(String token) {
-        logger.info("getUsernameFromToken : " + token);
-        return getClaimFromDpToken(token, Claims::getSubject);
+        logger.info("getUsernameFromDpToken : {}", token);
+        Claims claims = getAllClaimsFromDPToken(token);
+        Object ui = claims.get("ui");
+        return ui != null ? ui.toString() : claims.getSubject();
     }
 
-    public static String generateTokenForOTP(String username){
-        logger.info("do Generate Token for OTP");
-
-        Map<String, Object> claims = new HashMap<>();
-
-        return Jwts.builder().setClaims(claims).setSubject(username).setIssuedAt(new Date(System.currentTimeMillis()))
-                .setExpiration(new Date(System.currentTimeMillis() + OTP_JWT_TOKEN_VALIDITY * 1000))
-                .signWith(SignatureAlgorithm.HS512, otpTokenSecret).compact();
+    public static <T> T getClaimFromToken(String token, Function<Claims, T> claimsResolver) {
+        final Claims claims = getAllClaimsFromToken(token);
+        return claimsResolver.apply(claims);
     }
 
     public static <T> T getClaimFromOTPToken(String token, Function<Claims, T> claimsResolver) {
@@ -71,81 +93,94 @@ public class JwtUtil implements Serializable {
         return claimsResolver.apply(claims);
     }
 
-    public static Claims getAllClaimsFromDPToken(String token) {
-        return Jwts.parser().setSigningKey(dpTokenSecret).build().parseClaimsJws(token).getBody();
+    public static Claims getAllClaimsFromToken(String token) {
+        Jws<Claims> jws = Jwts.parser()
+                .setSigningKey(keyFrom(secret))
+                .build()
+                .parseClaimsJws(token);
+        return jws.getBody();
     }
 
     public static Claims getAllClaimsFromOTPToken(String token) {
-        return Jwts.parser().setSigningKey(otpTokenSecret).build().parseClaimsJws(token).getBody();
+        Jws<Claims> jws = Jwts.parser()
+                .setSigningKey(keyFrom(otpTokenSecret))
+                .build()
+                .parseClaimsJws(token);
+        return jws.getBody();
     }
 
-    //retrieve username from jwt token
-    public static String getUsernameFromToken(String token) {
-        logger.info("getUsernameFromToken : " + token);
-        return getClaimFromToken(token, Claims::getSubject);
+    public static Claims getAllClaimsFromDPToken(String token) {
+        Jws<Claims> jws = Jwts.parser()
+                .setSigningKey(keyFrom(dpTokenSecret))
+                .build()
+                .parseClaimsJws(token);
+        return jws.getBody();
     }
 
-    //retrieve expiration date from jwt token
     public static Date getExpirationDateFromToken(String token) {
         return getClaimFromToken(token, Claims::getExpiration);
     }
 
-    public static <T> T getClaimFromToken(String token, Function<Claims, T> claimsResolver) {
-        final Claims claims = getAllClaimsFromToken(token);
-        return claimsResolver.apply(claims);
-    }
-    //for retrieveing any information from token we will need the secret key
-    public static Claims getAllClaimsFromToken(String token) {
-        return Jwts.parser().setSigningKey(secret).build().parseClaimsJws(token).getBody();
-    }
-
-    //check if the token has expired
     private static Boolean isTokenExpired(String token) {
         final Date expiration = getExpirationDateFromToken(token);
         return expiration.before(new Date());
     }
 
-    public static String generateTokenForDp(String accId){
-        logger.info("xxxxxxxxxxxxxxx generate token");
+    public static String generateTokenForOTP(String username){
         Map<String, Object> claims = new HashMap<>();
-//        claims.put("accId", accId);
-        return Jwts.builder().setClaims(claims).setSubject(accId).setIssuedAt(new Date(System.currentTimeMillis()))
-                .setExpiration(new Date(System.currentTimeMillis() + JWT_TOKEN_VALIDITY * 1000))
-                .signWith(SignatureAlgorithm.HS512, dpTokenSecret).compact();
+        return Jwts.builder()
+                .setClaims(claims)
+                .setSubject(username)
+                .setIssuedAt(new Date())
+                .setExpiration(new Date(System.currentTimeMillis() + OTP_JWT_TOKEN_VALIDITY * 1000))
+                .signWith(keyFrom(otpTokenSecret), SignatureAlgorithm.HS512)
+                .compact();
     }
 
-    //generate token for user
+    public static String generateTokenForDp(String accId){
+        Map<String, Object> claims = new HashMap<>();
+        return Jwts.builder()
+                .setClaims(claims)
+                .setSubject(accId)
+                .setIssuedAt(new Date())
+                .setExpiration(new Date(System.currentTimeMillis() + JWT_TOKEN_VALIDITY * 1000))
+                .signWith(keyFrom(dpTokenSecret), SignatureAlgorithm.HS512)
+                .compact();
+    }
+
+    public static String generateTokenForDp(String accId, String loginType, String accUi){
+        Map<String, Object> claims = new HashMap<>();
+        claims.put("loginType", loginType);
+        claims.put("ui", accUi);
+        return Jwts.builder()
+                .setClaims(claims)
+                .setSubject(accId)
+                .setIssuedAt(new Date())
+                .setExpiration(new Date(System.currentTimeMillis() + JWT_TOKEN_VALIDITY * 1000))
+                .signWith(keyFrom(dpTokenSecret), SignatureAlgorithm.HS512)
+                .compact();
+    }
+
     public static String generateTokenForInternal(String akPost, String ui, String loginType){
-        logger.info("xxxxxxxxxxxxxxx generate token");
         Map<String, Object> claims = new HashMap<>();
         claims.put("ui", ui);
         claims.put("loginType", loginType);
-        return Jwts.builder().setClaims(claims).setSubject(akPost).setIssuedAt(new Date(System.currentTimeMillis()))
+        return Jwts.builder()
+                .setClaims(claims)
+                .setSubject(akPost)
+                .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + JWT_TOKEN_VALIDITY * 1000))
-                .signWith(SignatureAlgorithm.HS512, secret).compact();
-    }
-//    public static String generateToken(User user) {
-//
-//        logger.info("xxxxxxxxxxxxxxx generate token");
-//        Map<String, Object> claims = new HashMap<>();
-//        return doGenerateToken(claims, user.getUserName());
-//    }
-
-    //while creating the token -
-    //1. Define  claims of the token, like Issuer, Expiration, Subject, and the ID
-    //2. Sign the JWT using the HS512 algorithm and secret key.
-    //3. According to JWS Compact Serialization(https://tools.ietf.org/html/draft-ietf-jose-json-web-signature-41#section-3.1)
-    //   compaction of the JWT to a URL-safe string
-    private static String doGenerateToken(Map<String, Object> claims, String subject) {
-logger.info("do Generate Token");
-        return Jwts.builder().setClaims(claims).setSubject(subject).setIssuedAt(new Date(System.currentTimeMillis()))
-                .setExpiration(new Date(System.currentTimeMillis() + JWT_TOKEN_VALIDITY * 1000))
-                .signWith(SignatureAlgorithm.HS512, secret).compact();
+                .signWith(keyFrom(secret), SignatureAlgorithm.HS512)
+                .compact();
     }
 
-    //validate token
     public static Boolean validateToken(String token, UserDetails userDetails) {
         final String username = getUsernameFromToken(token);
-        return (username.equals(userDetails.getUsername()) && !isTokenExpired(token));
+        return (username != null && username.equals(userDetails.getUsername()) && !isTokenExpired(token));
+    }
+
+    public static String getLoginTypeFromDpToken(String token) {
+        Claims claims = getAllClaimsFromDPToken(token);
+        return claims.get("loginType", String.class);
     }
 }

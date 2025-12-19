@@ -7,6 +7,7 @@ import org.hkp.streams2.base.dao.BaseDao;
 import org.hkp.streams2.base.dto.internal_no_pics_user.search.SearchNoPicsUserRequest;
 import org.hkp.streams2.base.dto.internal_no_pics_user.search.SearchNoPicsUserResponse;
 import org.hkp.streams2.base.dto.internal_no_pics_user.update.InternalNoPicsUserPrivilege;
+import org.hkp.streams2.base.dto.internal_pics_user.search.InternalUserInfo;
 import org.hkp.streams2.base.model.InternalNoPicsUser;
 import org.springframework.stereotype.Component;
 
@@ -85,5 +86,15 @@ public class InternalNoPicsUserDao extends BaseDao<InternalNoPicsUser> {
         map.put("email",email);
         map.put("id",id);
         return  this.sqlSession.selectOne("%s.countByEmailAndIdNot".formatted(getNamespace()),map);
+    }
+
+
+
+    public InternalNoPicsUser getInternalNoPicsUserByUi(String ui){
+        return sqlSession.selectOne("%s.getInternalNoPicsUserByUi".formatted(getNamespace()), ui);
+    }
+
+    public void updNoPicsUserById(InternalUserInfo request){
+        this.sqlSession.update("%s.updNoPicsUserById".formatted(getNamespace()),request);
     }
 }
