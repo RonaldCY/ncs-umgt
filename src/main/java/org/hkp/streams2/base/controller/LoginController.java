@@ -148,13 +148,6 @@ public class LoginController {
                         .build();
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
 
-        Date now = new Date();
-        StringBuffer sb = new StringBuffer();
-        sb.append("Success");
-        String logDetails = sb.toString();
-//        auditLogMapper.insertAuditLog(new AuditLog(now, "", ui,
-//                Constant.AUDIT_TYPE_DESCRIPTION_ADM, Constant.AUDIT_ACTION_DESCRIPTION_GENERATE_DP_TOKEN, "", logDetails));
-
         return SystemResponseHelper.ok("Generate Token Success", null);
     }
     @GetMapping(value = "/api/v1/internal/authorization/postings")
@@ -352,7 +345,6 @@ public class LoginController {
         logger.info("========== Generate DP Token for PICS Completed Successfully ==========");
         return ResponseEntity.ok(new ResponseWrapper(responseData));
     }
-    //    @PostMapping("/api/v1/internal/authorization/dpToken/generate/proxy")
     @PostMapping(path="/api/v1/internal/authorization/user-info")
     public ResponseEntity<ResponseWrapper> getInternalUserInfo(HttpServletRequest request,
                                                                @CookieValue(name = "access_token", required = false) String accessToken,
