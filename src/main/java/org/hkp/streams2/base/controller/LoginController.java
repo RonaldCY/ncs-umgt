@@ -76,7 +76,7 @@ public class LoginController {
             accId = JwtUtil.getUsernameFromToken(accessToken);
             logger.info("Logout request for accId: {}", accId);
         } catch (Exception e) {
-            logger.error("Failed to parse access_token during logout: {}", e.getMessage());
+            logger.error("Failed to parse access_token during logout: {}", e);
             return ResponseEntity.status(401).body(new ResponseWrapper("Invalid access token"));
         }
 
@@ -174,7 +174,7 @@ public class LoginController {
             ui = JwtUtil.getUsernameFromDpToken(dpToken);
             logger.info("Get postings request for ui: {}", ui);
         } catch (Exception e) {
-            logger.error("Failed to parse dp_token: {}", e.getMessage());
+            logger.error("Failed to parse dp_token: {}", e);
             return ResponseEntity.status(401).body(new ResponseWrapper("Invalid DP token"));
         }
 
@@ -241,7 +241,7 @@ public class LoginController {
             sysMailService.sendOtpForInternalNonPics(internalNoPicsUser.getId(), internalNoPicsUser.getEmail());
             logger.info("OTP email sent successfully to: {}", internalNoPicsUser.getEmail());
         } catch (Exception e) {
-            logger.error("Failed to send OTP email to {}: {}", internalNoPicsUser.getEmail(), e.getMessage());
+            logger.error("Failed to send OTP email to {}: {}", internalNoPicsUser.getEmail(), e);
             return ResponseEntity.status(500).body(new ResponseWrapper("Failed to send OTP email"));
         }
 
@@ -251,7 +251,7 @@ public class LoginController {
             token = JwtUtil.generateTokenForDp(internalNoPicsUser.getOfficerUi(), "N", request.getUi());
             logger.info("DP token generated successfully for Non-PICS user ui: {}", request.getUi());
         } catch (Exception e) {
-            logger.error("Failed to generate DP token for ui {}: {}", request.getUi(), e.getMessage());
+            logger.error("Failed to generate DP token for ui {}: {}", request.getUi(), e);
             return ResponseEntity.status(500).body(new ResponseWrapper("Failed to generate token"));
         }
 
@@ -318,7 +318,7 @@ public class LoginController {
             token = JwtUtil.generateTokenForDp(String.valueOf(internalPicsUserByUi.getAkPost()), "P", request.getUi());
             logger.info("DP token generated successfully for PICS user ui: {}", request.getUi());
         } catch (Exception e) {
-            logger.error("Failed to generate DP token for PICS ui {}: {}", request.getUi(), e.getMessage());
+            logger.error("Failed to generate DP token for PICS ui {}: {}", request.getUi(), e);
             return ResponseEntity.status(500).body(new ResponseWrapper("Failed to generate token"));
         }
 
@@ -394,16 +394,16 @@ public class LoginController {
                 loginType = claims.get("loginType").toString();
                 logger.info("Extracted claims - ui: {}, loginType: {}", ui, loginType);
             } catch (IllegalArgumentException e) {
-                logger.error("Unable to get JWT Token - IllegalArgumentException: {}", e.getMessage());
+                logger.error("Unable to get JWT Token - IllegalArgumentException: {}", e);
                 return ResponseEntity.status(401).body(new ResponseWrapper("Invalid token format"));
             } catch (ExpiredJwtException e) {
-                logger.error("JWT Token has expired: {}", e.getMessage());
+                logger.error("JWT Token has expired: {}", e);
                 return ResponseEntity.status(401).body(new ResponseWrapper("Token expired"));
             } catch (SignatureException e) {
-                logger.error("Invalid Token signature: {}", e.getMessage());
+                logger.error("Invalid Token signature: {}", e);
                 return ResponseEntity.status(401).body(new ResponseWrapper("Invalid token signature"));
             } catch (Exception e) {
-                logger.error("Unexpected error parsing token: {}", e.getMessage());
+                logger.error("Unexpected error parsing token: {}", e);
                 return ResponseEntity.status(401).body(new ResponseWrapper("Token parsing failed"));
             }
             if (StringUtils.isBlank(accId) || StringUtils.isBlank(loginType) || StringUtils.isBlank(ui)) {
@@ -461,7 +461,7 @@ public class LoginController {
                 logger.error("Invalid accId format - cannot parse as Long: {}", accId);
                 return ResponseEntity.status(401).body(new ResponseWrapper("Invalid account ID format"));
             } catch (Exception e) {
-                logger.error("Error loading user info: {}", e.getMessage());
+                logger.error("Error loading user info: {}", e);
                 return ResponseEntity.status(500).body(new ResponseWrapper("Failed to load user info"));
             }
 
@@ -529,7 +529,7 @@ public class LoginController {
             loginType = JwtUtil.getLoginTypeFromDpToken(dpToken);
             logger.info("Extracted from DP token - ui: {}, loginType: {}", ui, loginType);
         } catch (Exception e) {
-            logger.error("Failed to parse dp_token: {}", e.getMessage());
+            logger.error("Failed to parse dp_token: {}", e);
             return ResponseEntity.status(401).body(new ResponseWrapper("Invalid DP token"));
         }
 
@@ -562,62 +562,137 @@ public class LoginController {
                     internalPicsUserService.updateCaseRefByAkPost(akPost, request.getCaseRef());
                     logger.info("Case reference updated successfully for akPost: {}", akPost);
                 } catch (Exception e) {
-                    logger.error("Failed to update case reference for akPost {}: {}", akPost, e.getMessage());
+                    logger.error("Failed to update case reference for akPost {}: {}", akPost, e);
                     return ResponseEntity.status(500).body(new ResponseWrapper("Failed to update case reference"));
                 }
 
                 logger.info("Generating internal token for PICS user - akPost: {}, ui: {}", akPost, ui);
                 try {
-                    token = JwtUtil.generateTokenForInternal(akPost, ui, "P");
+                    token = JwtUtil.generateTokenForInternal(akPost, ui, "PICS");
                     logger.info("Internal token generated successfully for PICS user");
                 } catch (Exception e) {
-                    logger.error("Failed to generate internal token for PICS user: {}", e.getMessage());
+                    logger.error("Failed to generate internal token for PICS user: {}", e);
                     return ResponseEntity.status(500).body(new ResponseWrapper("Failed to generate token"));
                 }
                 break;
-
-            case "NONPICS":
-                logger.info("Processing Non-PICS user login - ui: {}", ui);
-
-                logger.info("Looking up Non-PICS user by ui: {}", ui);
-                InternalNoPicsUser internalNoPicsUser = internalUserService.getInternalNoPicsUserByUi(ui);
-                if(internalNoPicsUser == null){
-                    logger.warn("Non-PICS login failed - user not found for ui: {}", ui);
-                    return ResponseEntity.status(530).body(new ResponseWrapper("Invalid Login"));
-                }
-                logger.info("Non-PICS user found - id: {}, ui: {}", internalNoPicsUser.getId(), ui);
-
-                logger.info("Looking up Non-PICS user record for case reference update - ui: {}", ui);
-                InternalNoPicsUser userForUpdate = internalNoPicsUserService.findByUi(ui);
-                if(userForUpdate == null){
-                    logger.error("Non-PICS user not found for case reference update - ui: {}", ui);
-                    return ResponseEntity.status(530).body(new ResponseWrapper("User not found for update"));
-                }
-
-                logger.info("Updating case reference for Non-PICS user id: {} with caseRef: {}", userForUpdate.getId(), request.getCaseRef());
-                try {
-                    internalNoPicsUserService.updateCaseReferenceByNonPicsUserId(userForUpdate.getId(), request.getCaseRef());
-                    logger.info("Case reference updated successfully for Non-PICS user id: {}", userForUpdate.getId());
-                } catch (Exception e) {
-                    logger.error("Failed to update case reference for Non-PICS user id {}: {}", userForUpdate.getId(), e.getMessage());
-                    return ResponseEntity.status(500).body(new ResponseWrapper("Failed to update case reference"));
-                }
-
-                logger.info("Generating internal token for Non-PICS user - id: {}, ui: {}", internalNoPicsUser.getId(), ui);
-                try {
-                    token = JwtUtil.generateTokenForInternal(String.valueOf(internalNoPicsUser.getId()), ui, "N");
-                    logger.info("Internal token generated successfully for Non-PICS user");
-                } catch (Exception e) {
-                    logger.error("Failed to generate internal token for Non-PICS user: {}", e.getMessage());
-                    return ResponseEntity.status(500).body(new ResponseWrapper("Failed to generate token"));
-                }
-                break;
-
             default:
                 logger.error("Invalid login type received: {}", loginType);
                 return ResponseEntity.status(401).body(new ResponseWrapper("Invalid login type"));
         }
 
+        if(token == null){
+            logger.error("Token generation failed - token is null after processing");
+            return ResponseEntity.status(401).body(new ResponseWrapper("Token generation failed"));
+        }
+
+        logger.info("Setting cookies for successful DP login");
+        val cookie =
+                ResponseCookie.from("access_token", token).maxAge(12 * 3600)
+                        .path("/")
+                        .httpOnly(true)
+                        .sameSite("lax")
+                        .secure(cookieSecure)
+                        .build();
+
+        val deleteCookie =
+                ResponseCookie.from("dp_token", "")
+                        .path("/")
+                        .maxAge(0)
+                        .httpOnly(true)
+                        .sameSite("lax")
+                        .secure(cookieSecure)
+                        .build();
+
+        val deleteLoggedInCookie =
+                ResponseCookie.from("dp_logged_in", "")
+                        .path("/")
+                        .maxAge(0)
+                        .httpOnly(false)
+                        .sameSite("lax")
+                        .secure(cookieSecure)
+                        .build();
+
+        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+        response.addHeader(HttpHeaders.SET_COOKIE, deleteCookie.toString());
+        response.addHeader(HttpHeaders.SET_COOKIE, deleteLoggedInCookie.toString());
+        logger.info("Cookies set - access_token created, dp_token deleted, dp_logged_in deleted");
+
+        logger.info("DP Login successful for ui: {}, loginType: {}", ui, loginType);
+        logger.info("========== DP Login Process Completed Successfully ==========");
+
+        return ResponseEntity.ok(new ResponseWrapper("Login success"));
+    }
+    @PostMapping(value = "/api/v1/internal/authorization/non-pics-login")
+    public ResponseEntity<ResponseWrapper> NonPicsLoginForDP(
+            @CookieValue(name = "dp_token", required = false) String dpToken,
+            @RequestBody NonPicsLoginRequest request,
+            HttpServletResponse response) {
+
+        logger.info("========== DP Login Process Started ==========");
+
+        if(StringUtils.isBlank(dpToken)){
+            logger.warn("DP Login attempted without dp_token cookie");
+            return ResponseEntity.status(401).body(new ResponseWrapper("Unauthorized - No DP token"));
+        }
+
+        if(request == null){
+            logger.warn("DP Login failed - request body is null");
+            return ResponseEntity.status(400).body(new ResponseWrapper("Bad Request - Missing request body"));
+        }
+
+        Long noPicsUserId = request.getInternalNoPicsUserId();
+        logger.info("DP Login processing - id from request: {}", noPicsUserId);
+
+        String ui = null;
+        String loginType = null;
+        try {
+            ui = JwtUtil.getUsernameFromDpToken(dpToken);
+            loginType = JwtUtil.getLoginTypeFromDpToken(dpToken);
+            logger.info("Extracted from DP token - ui: {}, loginType: {}", ui, loginType);
+        } catch (Exception e) {
+            logger.error("Failed to parse dp_token: {}", e);
+            return ResponseEntity.status(401).body(new ResponseWrapper("Invalid DP token"));
+        }
+
+        if(StringUtils.isBlank(ui) || StringUtils.isBlank(loginType)){
+            logger.warn("DP Login failed - ui or loginType is blank after token parsing: ui={}, loginType={}", ui, loginType);
+            return ResponseEntity.status(401).body(new ResponseWrapper("Unauthorized"));
+        }
+
+        String token = null;
+        logger.info("Processing DP login for loginType: {}", loginType);
+
+        logger.info("Processing Non-PICS user login - ui: {}", ui);
+
+        InternalNoPicsUser internalNoPicsUser = internalUserService.getInternalNoPicsUserByUi(ui);
+        if(internalNoPicsUser == null){
+            logger.warn("Non-PICS login failed - user not found for ui: {}", ui);
+            return ResponseEntity.status(530).body(new ResponseWrapper("Invalid Login"));
+        }
+        logger.info("Non-PICS user found - id: {}, ui: {}", internalNoPicsUser.getId(), ui);
+
+        logger.info("Looking up Non-PICS user record for case reference update - ui: {}", ui);
+        InternalNoPicsUser userForUpdate = internalNoPicsUserService.findByUi(ui);
+        if(userForUpdate == null){
+            logger.error("Non-PICS user not found for case reference update - ui: {}", ui);
+            return ResponseEntity.status(530).body(new ResponseWrapper("User not found for update"));
+        }
+        logger.info("Updating case reference for Non-PICS user id: {} with caseRef: {}", userForUpdate.getId(), request.getCaseRef());
+        try {
+            internalNoPicsUserService.updateCaseReferenceByNonPicsUserId(userForUpdate.getId(), request.getCaseRef());
+            logger.info("Case reference updated successfully for Non-PICS user id: {}", userForUpdate.getId());
+        } catch (Exception e) {
+            logger.error("Failed to update case reference for Non-PICS user id {}: {}", userForUpdate.getId(), e);
+            return ResponseEntity.status(500).body(new ResponseWrapper("Failed to update case reference"));
+        }
+        logger.info("Generating internal token for Non-PICS user - id: {}, ui: {}", internalNoPicsUser.getId(), ui);
+        try {
+            token = JwtUtil.generateTokenForInternal(String.valueOf(internalNoPicsUser.getId()), ui, "NONPICS");
+            logger.info("Internal token generated successfully for Non-PICS user");
+        } catch (Exception e) {
+            logger.error("Failed to generate internal token for Non-PICS user: {}", e);
+            return ResponseEntity.status(500).body(new ResponseWrapper("Failed to generate token"));
+        }
         if(token == null){
             logger.error("Token generation failed - token is null after processing");
             return ResponseEntity.status(401).body(new ResponseWrapper("Token generation failed"));
