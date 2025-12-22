@@ -271,12 +271,12 @@ public class ExternalLoginController {
                 captchaWord = userSessionService.getCaptchaWord(sessionId);
             }catch (Exception e){
                 response.addHeader("X-Error-Code", "E-001");
-                return ResponseEntity.status(401).body(new ResponseWrapper("Invalid Session"));
+                return ResponseEntity.status(401).body(new ResponseWrapper("Renew CAPTCHA"));
             }
 
             if(!StringUtils.equals(captchaWord, request.getCaptcha())){
                 response.addHeader("X-Error-Code", "E-002");
-                return ResponseEntity.status(401).body(new ResponseWrapper("Invalid Captcha"));
+                return ResponseEntity.status(401).body(new ResponseWrapper("Invalid CAPTCHA"));
             }
         }
 
@@ -317,6 +317,7 @@ public class ExternalLoginController {
                 ResponseCookie.from("e_session_id", newCaptchaPair.getLeft())
                         .path("/")
                         .httpOnly(true)
+
                         .sameSite("lax")
                         .secure(cookieSecure)
                         .build();
@@ -410,7 +411,7 @@ public class ExternalLoginController {
                 currentTime.isAfter(user.getOneTimePwdExpireTime())
         ){
             response.addHeader("X-Error-Code", "E-OTP-003");
-            return ResponseEntity.status(401).body(new ResponseWrapper("Invalid One-Time Password"));
+            return ResponseEntity.status(401).body(new ResponseWrapper("Invalid User"));
         }
 
         val token = JwtUtil.generateTokenForInternal(String.valueOf(userId), user.getStaffName(), "E");
