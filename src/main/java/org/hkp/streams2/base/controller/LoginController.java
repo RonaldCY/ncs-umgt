@@ -117,7 +117,7 @@ public class LoginController {
             HttpServletResponse response){
 
         logger.info("----- Internal Login - Generate DP Token for ui : %s -----".formatted(request.getUi()));
-
+        String token = null;
         if(StringUtils.isBlank(request.getUi())){
             return ResponseEntity.status(401).body(new ResponseWrapper("Unauthorized"));
         }
@@ -135,9 +135,12 @@ public class LoginController {
 
         if(internalUser != null){
             sysMailService.sendOtpForInternalNonPics(internalUser.getId(), internalUser.getEmail());
+            token = JwtUtil.generateTokenForDp(String.valueOf(internalUser.getOfficerUi()), "N",request.getUi());
         }
-
-        val token = JwtUtil.generateTokenForDp(request.getUi());
+        InternalPicsUser internalPicsUser = internalPicsUserService.getInternalPicsUserByUi(request.getUi());
+        if(internalPicsUser != null){
+            token = JwtUtil.generateTokenForDp(String.valueOf(internalPicsUser.getAkPost()), "P", request.getUi());
+        }
 
         val cookie =
                 ResponseCookie.from("dp_token", token).maxAge(5 * 3600)
@@ -159,7 +162,7 @@ public class LoginController {
 
         if(StringUtils.isBlank(dpToken)){
             logger.warn("Get postings attempted without dp_token cookie");
-//            return ResponseEntity.status(401).body(new ResponseWrapper("Unauthorized - No DP token"));
+            return ResponseEntity.status(401).body(new ResponseWrapper("Unauthorized - No DP token"));
         }
 
         String ui = null;
@@ -176,30 +179,29 @@ public class LoginController {
             return ResponseEntity.status(401).body(new ResponseWrapper("Unauthorized"));
         }
 
-        logger.info("Fetching active postings for ui: {}", ui);
-        val postingList = picsPostHistoryService.findActivePostingByUi(ui);
-        logger.info("Found {} active postings for ui: {}", postingList != null ? postingList.size() : 0, ui);
-
         InternalNoPicsUser internalUser = null;
-        if(CollectionUtils.isEmpty(postingList)){
-            logger.info("No PICS postings found, checking Non-PICS user for ui: {}", ui);
-            internalUser = internalUserService.getInternalNoPicsUserByUi(ui);
-            logger.info("Non-PICS user lookup result for ui {}: {}", ui, internalUser != null ? "found" : "not found");
-        }
-
-        if(CollectionUtils.isEmpty(postingList) && internalUser == null){
-            logger.warn("Invalid login - no postings and no Non-PICS user found for ui: {}", ui);
-            return ResponseEntity.status(530).body(new ResponseWrapper("Invalid login"));
-        }
-
-        if(!CollectionUtils.isEmpty(postingList)){
-            logger.info("Returning PICS postings for ui: {}, count: {}", ui, postingList.size());
-            logger.info("========== Get Postings By DP Token Completed (PICS) ==========");
-            return SystemResponseHelper.ok("Get Active Posting Successfully", new PostingWrapper("PICS", postingList, null));
-        } else {
-            logger.info("Returning Non-PICS user info for ui: {}", ui);
-            logger.info("========== Get Postings By DP Token Completed (Non-PICS) ==========");
-            return SystemResponseHelper.ok("Get Active Posting Successfully", new PostingWrapper("NONPICS", null, internalUser));
+        switch (JwtUtil.getLoginTypeFromDpToken(dpToken)) {
+            case "P":
+                logger.info("Login type identified as P for ui: {}", ui);
+                logger.info("Fetching active postings for ui: {}", ui);
+                val postingList = picsPostHistoryService.findActivePostingByUi(ui);
+                logger.info("Found {} active postings for ui: {}", postingList != null ? postingList.size() : 0, ui);
+                logger.info("Returning P postings for ui: {}, count: {}", ui, postingList != null ? postingList.size() : 0);
+                logger.info("========== Get Postings By DP Token Completed (P) ==========");
+                return SystemResponseHelper.ok("Get Active Posting Successfully", new PostingWrapper("P", postingList, null));
+            case "N":
+                logger.info("Login type identified as NONPICS for ui: {}", ui);
+                internalUser = internalUserService.getInternalNoPicsUserByUi(ui);
+                if(internalUser == null){
+                    logger.warn("Invalid login - no postings and no Non-PICS user found for ui: {}", ui);
+                    return ResponseEntity.status(530).body(new ResponseWrapper("Invalid login"));
+                }
+                logger.info("Returning Non-PICS user info for ui: {}", ui);
+                logger.info("========== Get Postings By DP Token Completed (Non-PICS) ==========");
+                return SystemResponseHelper.ok("Get Active Posting Successfully", new PostingWrapper("N", null, internalUser));
+            default:
+                logger.warn("Invalid login type in DP token for ui: {}", ui);
+                return ResponseEntity.status(401).body(new ResponseWrapper("Unauthorized - Invalid login type"));
         }
     }
     @PostMapping("/api/v1/internal/authorization/non-pics/dpToken/generate")
@@ -272,7 +274,7 @@ public class LoginController {
 
         // Return non-sensitive info in response body
         Map<String, Object> responseData = new HashMap<>();
-        responseData.put("loginType", "NONPICS");
+        responseData.put("loginType", "N");
         responseData.put("ui", request.getUi());
 
         logger.info("========== Generate DP Token for Non-PICS Completed Successfully ==========");
@@ -339,7 +341,7 @@ public class LoginController {
 
         // Return non-sensitive info in response body
         Map<String, Object> responseData = new HashMap<>();
-        responseData.put("loginType", "PICS");
+        responseData.put("loginType", "P");
         responseData.put("ui", request.getUi());
 
         logger.info("========== Generate DP Token for PICS Completed Successfully ==========");
@@ -407,7 +409,7 @@ public class LoginController {
 
             try {
                 switch (loginType) {
-                    case "PICS":
+                    case "P":
                         logger.info("Processing PICS user - accId (akPost): {}", accId);
                         internalPicsUser = internalPicsUserService.findActiveUserByAkPost(Long.valueOf(accId));
                         if (internalPicsUser == null) {
@@ -430,7 +432,7 @@ public class LoginController {
                             logger.info("PICS user posting description: {}", posting.getPostingDesc());
                         }
                         break;
-                    case "NONPICS":
+                    case "N":
                         logger.info("Processing Non-PICS user - ui: {}", ui);
                         internalNoPicsUser = internalUserService.getInternalNoPicsUserByUi(ui);
                         if (internalNoPicsUser == null) {
@@ -560,7 +562,7 @@ public class LoginController {
 
                 logger.info("Generating internal token for PICS user - akPost: {}, ui: {}", akPost, ui);
                 try {
-                    token = JwtUtil.generateTokenForInternal(akPost, ui, "PICS");
+                    token = JwtUtil.generateTokenForInternal(akPost, ui, "P");
                     logger.info("Internal token generated successfully for PICS user");
                 } catch (Exception e) {
                     logger.error("Failed to generate internal token for PICS user: {}", e);
@@ -679,7 +681,7 @@ public class LoginController {
         }
         logger.info("Generating internal token for Non-PICS user - id: {}, ui: {}", internalNoPicsUser.getId(), ui);
         try {
-            token = JwtUtil.generateTokenForInternal(String.valueOf(internalNoPicsUser.getId()), ui, "NONPICS");
+            token = JwtUtil.generateTokenForInternal(String.valueOf(internalNoPicsUser.getId()), ui, "N");
             logger.info("Internal token generated successfully for Non-PICS user");
         } catch (Exception e) {
             logger.error("Failed to generate internal token for Non-PICS user: {}", e);
