@@ -27,7 +27,7 @@ public class JwtUtil implements Serializable {
 
     private static final Logger logger = LoggerFactory.getLogger(JwtUtil.class);
     private static final long serialVersionUID = -2550185165626007488L;
-    public static final long JWT_TOKEN_VALIDITY = 12 * 60 * 60;
+    public static final long JWT_TOKEN_VALIDITY = 60 * 60 * 1000;
     public static final long OTP_JWT_TOKEN_VALIDITY = 60 * 60;
 
     // instance fields receive decrypted values from Spring / jasypt
@@ -143,7 +143,7 @@ public class JwtUtil implements Serializable {
                 .setClaims(claims)
                 .setSubject(accId)
                 .setIssuedAt(new Date())
-                .setExpiration(new Date(System.currentTimeMillis() + JWT_TOKEN_VALIDITY * 1000))
+                .setExpiration(new Date(System.currentTimeMillis() + JWT_TOKEN_VALIDITY))
                 .signWith(keyFrom(dpTokenSecret), SignatureAlgorithm.HS512)
                 .compact();
     }
@@ -156,7 +156,7 @@ public class JwtUtil implements Serializable {
                 .setClaims(claims)
                 .setSubject(accId)
                 .setIssuedAt(new Date())
-                .setExpiration(new Date(System.currentTimeMillis() + JWT_TOKEN_VALIDITY * 1000))
+                .setExpiration(new Date(System.currentTimeMillis() + JWT_TOKEN_VALIDITY))
                 .signWith(keyFrom(dpTokenSecret), SignatureAlgorithm.HS512)
                 .compact();
     }
@@ -169,7 +169,7 @@ public class JwtUtil implements Serializable {
                 .setClaims(claims)
                 .setSubject(akPost)
                 .setIssuedAt(new Date())
-                .setExpiration(new Date(System.currentTimeMillis() + JWT_TOKEN_VALIDITY * 1000))
+                .setExpiration(new Date(System.currentTimeMillis() + JWT_TOKEN_VALIDITY))
                 .signWith(keyFrom(secret), SignatureAlgorithm.HS512)
                 .compact();
     }
