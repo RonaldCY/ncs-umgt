@@ -536,7 +536,7 @@ public class LoginController {
         logger.info("Processing DP login for loginType: {}", loginType);
 
         switch (loginType){
-            case "PICS":
+            case "P":
                 logger.info("Processing PICS user login - akPost: {}, ui: {}", akPost, ui);
                 if(StringUtils.isBlank(akPost)){
                     logger.warn("PICS login failed - akPost is blank");
