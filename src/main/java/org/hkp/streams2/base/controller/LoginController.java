@@ -243,7 +243,7 @@ public class LoginController {
         logger.info("Generating DP token for Non-PICS user - officerUi: {}, ui: {}", internalNoPicsUser.getOfficerUi(), request.getUi());
         String token;
         try {
-            token = JwtUtil.generateTokenForDp(internalNoPicsUser.getOfficerUi(), "N", request.getUi());
+            token = JwtUtil.generateTokenForDp(String.valueOf(internalNoPicsUser.getId()), "N", request.getUi());
             logger.info("DP token generated successfully for Non-PICS user ui: {}", request.getUi());
         } catch (Exception e) {
             logger.error("Failed to generate DP token for ui {}: {}", request.getUi(), e);
@@ -535,43 +535,41 @@ public class LoginController {
         String token = null;
         logger.info("Processing DP login for loginType: {}", loginType);
 
-        switch (loginType){
-            case "P":
-                logger.info("Processing PICS user login - akPost: {}, ui: {}", akPost, ui);
-                if(StringUtils.isBlank(akPost)){
-                    logger.warn("PICS login failed - akPost is blank");
-                    return ResponseEntity.status(400).body(new ResponseWrapper("Missing akPost for PICS login"));
-                }
+        if (loginType.equals("P")) {
+            logger.info("Processing PICS user login - akPost: {}, ui: {}", akPost, ui);
+            if (StringUtils.isBlank(akPost)) {
+                logger.warn("PICS login failed - akPost is blank");
+                return ResponseEntity.status(400).body(new ResponseWrapper("Missing akPost for PICS login"));
+            }
 
-                logger.info("Validating active posting for akPost: {}, ui: {}", akPost, ui);
-                val postingList = picsPostHistoryService.findActivePostingByUiAkPost(akPost, ui);
-                if(CollectionUtils.isEmpty(postingList)){
-                    logger.warn("PICS login failed - no active posting found for akPost: {}, ui: {}", akPost, ui);
-                    return ResponseEntity.status(530).body(new ResponseWrapper("Invalid Login"));
-                }
-                logger.info("Active posting validated - found {} postings for akPost: {}", postingList.size(), akPost);
+            logger.info("Validating active posting for akPost: {}, ui: {}", akPost, ui);
+            val postingList = picsPostHistoryService.findActivePostingByUiAkPost(akPost, ui);
+            if (CollectionUtils.isEmpty(postingList)) {
+                logger.warn("PICS login failed - no active posting found for akPost: {}, ui: {}", akPost, ui);
+                return ResponseEntity.status(530).body(new ResponseWrapper("Invalid Login"));
+            }
+            logger.info("Active posting validated - found {} postings for akPost: {}", postingList.size(), akPost);
 
-                logger.info("Updating case reference for akPost: {} with caseRef: {}", akPost, request.getCaseRef());
-                try {
-                    internalPicsUserService.updateCaseRefByAkPost(akPost, request.getCaseRef());
-                    logger.info("Case reference updated successfully for akPost: {}", akPost);
-                } catch (Exception e) {
-                    logger.error("Failed to update case reference for akPost {}: {}", akPost, e);
-                    return ResponseEntity.status(500).body(new ResponseWrapper("Failed to update case reference"));
-                }
+            logger.info("Updating case reference for akPost: {} with caseRef: {}", akPost, request.getCaseRef());
+            try {
+                internalPicsUserService.updateCaseRefByAkPost(akPost, request.getCaseRef());
+                logger.info("Case reference updated successfully for akPost: {}", akPost);
+            } catch (Exception e) {
+                logger.error("Failed to update case reference for akPost {}: {}", akPost, e);
+                return ResponseEntity.status(500).body(new ResponseWrapper("Failed to update case reference"));
+            }
 
-                logger.info("Generating internal token for PICS user - akPost: {}, ui: {}", akPost, ui);
-                try {
-                    token = JwtUtil.generateTokenForInternal(akPost, ui, "P");
-                    logger.info("Internal token generated successfully for PICS user");
-                } catch (Exception e) {
-                    logger.error("Failed to generate internal token for PICS user: {}", e);
-                    return ResponseEntity.status(500).body(new ResponseWrapper("Failed to generate token"));
-                }
-                break;
-            default:
-                logger.error("Invalid login type received: {}", loginType);
-                return ResponseEntity.status(401).body(new ResponseWrapper("Invalid login type"));
+            logger.info("Generating internal token for PICS user - akPost: {}, ui: {}", akPost, ui);
+            try {
+                token = JwtUtil.generateTokenForInternal(akPost, ui, "P");
+                logger.info("Internal token generated successfully for PICS user");
+            } catch (Exception e) {
+                logger.error("Failed to generate internal token for PICS user: {}", e);
+                return ResponseEntity.status(500).body(new ResponseWrapper("Failed to generate token"));
+            }
+        } else {
+            logger.error("Invalid login type received: {}", loginType);
+            return ResponseEntity.status(401).body(new ResponseWrapper("Invalid login type"));
         }
 
         if(token == null){
