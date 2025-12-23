@@ -15,4 +15,6 @@ public class ChangePasswordResponse {
     private String oldPassword;
 
     private String newPassword;
+
+    private String newPasswordReType;
 }

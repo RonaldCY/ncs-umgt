@@ -4,6 +4,8 @@ import lombok.val;
 import org.apache.commons.collections.CollectionUtils;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
+import org.apache.commons.lang3.tuple.Pair;
+import com.fasterxml.uuid.Generators;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import org.hkp.streams2.base.dao.config_table.ConfigTableDao;
@@ -34,6 +36,7 @@ import org.hkp.streams2.base.ldap.LDAPAuthentication;
 import org.hkp.streams2.base.model.*;
 import org.hkp.streams2.base.s3.S3Util;
 import org.hkp.streams2.base.util.UserPasswordEncoder;
+import org.infinispan.client.hotrod.RemoteCacheManager;
 import org.springframework.beans.BeanUtils;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
@@ -42,12 +45,13 @@ import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.io.IOException;
+import java.security.SecureRandom;
 import java.time.LocalDateTime;
 import java.util.*;
+import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 import java.util.stream.Collectors;
-
 @Service
 @Transactional(rollbackFor = Exception.class)
 public class UserService {
@@ -91,6 +95,11 @@ public class UserService {
     @Autowired
     private SysMailService sysMailService;
 
+    @Autowired
+    private RemoteCacheManager remoteCacheManager;
+
+    private static final Integer maxLength = 7;
+    private static final Integer minLength = 4;
 
     public SearchResponse<User> searchUserListForInternal(SearchUserListRequest request) {
         logger.info("search user List");
@@ -537,7 +546,7 @@ public class UserService {
         }
     }
 
-    public void insertPasswordHistory(Long userPkId, String userId, String encodedPassword) {
+    public void insertPasswordHistory(Long userPkId, String encodedPassword, String userId) {
         PasswordHistory passwordHistory = new PasswordHistory();
         passwordHistory.setPassword(encodedPassword);
         passwordHistory.setUserPkId(userPkId);
@@ -651,6 +660,11 @@ public class UserService {
             errorMap.put("newPassword", new ArrayList<>(List.of("Current password and new password cannot be same")));
         }
 
+        if (!request.getNewPassword().equals(request.getNewPasswordReType())) {
+            errorMap.put("newPassword", new ArrayList<>(List.of("Password and re-type password are not same")));
+            errorMap.put("newPasswordReType", new ArrayList<>(List.of("Password and re-type password are not same")));
+        }
+
         val passwordConfigData = configTableDao.selectConfigTableDataByKeyAndType(Map.of(
                 "configKey", "VALIDATE_PASSWORD",
                 "configType", "USER_MANAGEMENT_VALIDATE"
@@ -699,7 +713,7 @@ public class UserService {
         return isRepeatPassword;
     }
 
-    public void changePassword(String newPassword, Long id, String userId) throws SystemException {
+    public void changePassword(String newPassword, Long id, String userId,String loginType) throws SystemException {
         User user = dao.findUserByIdIgnoreCheckingDisableAndDelete(id);
 
         String encodedNewPassword = new UserPasswordEncoder().encode(newPassword);
@@ -708,6 +722,7 @@ public class UserService {
         user.setPassword(encodedNewPassword);
         user.setRequirePwdChange(false);
         user.setUpdateBy(String.valueOf(user.getId()));
+        user.setUserType(loginType);
         //int requirePwdChange = user.getRequirePwdChange();
         user.setPwdChangeTime(LocalDateTime.now());
         dao.updateUser(user, userId);
@@ -839,4 +854,48 @@ public class UserService {
         return dao.findByEmail(email);
     }
 
+    public Pair<String, String> generateSessionId(){
+        val remoteCache = remoteCacheManager.getCache("user-session");
+
+        val processSessionId = generateNewSessionId();
+        val captchaWord = getWordForCaptcha();
+        remoteCache.put(processSessionId, captchaWord, 5, TimeUnit.MINUTES);
+        return Pair.of(processSessionId, captchaWord);
+    }
+
+    private String generateNewSessionId(){
+        String newId = Generators.timeBasedEpochGenerator().generate().toString();
+        return newId;
+    }
+
+    private String getWordForCaptcha(){
+        SecureRandom random = new SecureRandom();
+
+        int randomInt = 0;
+        int range = minLength;
+        randomInt = random.nextInt(range);
+
+        int wordLength = maxLength - randomInt;
+
+        return getWordForCaptcha(wordLength);
+    }
+
+    private String getWordForCaptcha(int wordLength){
+        char[] alphabet = "abcdefghijklmnopqrstuvwxyz".toCharArray();
+
+        StringBuilder word = new StringBuilder();
+
+        for (int i = 0; i < wordLength; i++) {
+            SecureRandom random = new SecureRandom();
+            int randomInt;
+            randomInt = random.nextInt(26);
+            char character = alphabet[randomInt];
+            word.append(character);
+            logger.debug("loop: " + String.valueOf(i));
+            logger.debug("password_index: " + String.valueOf(randomInt));
+            logger.debug("charater: " + character);
+        }
+
+        return String.valueOf(word);
+    }
 }
