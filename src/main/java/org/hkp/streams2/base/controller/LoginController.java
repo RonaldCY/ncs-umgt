@@ -1,43 +1,26 @@
 package org.hkp.streams2.base.controller;
 
 import com.alibaba.fastjson2.JSONObject;
-import io.jsonwebtoken.ExpiredJwtException;
-import io.jsonwebtoken.SignatureException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import lombok.val;
-import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
-import org.hkp.streams2.base.dao.internal_no_pics_user.InternalNoPicsUserDao;
-import org.hkp.streams2.base.dao.internal_pics_user.InternalPicsUserDao;
-import org.hkp.streams2.base.dao.pics_fda_posting.PostingWrapper;
-import org.hkp.streams2.base.dto.internal_pics_user.PrivilegeItem;
-import org.hkp.streams2.base.dto.internal_pics_user.search.InternalUserInfo;
 import org.hkp.streams2.base.dto.login.DpLoginRequest;
 import org.hkp.streams2.base.dto.login.GenerateDPTokenRequest;
 import org.hkp.streams2.base.dto.login.NonPicsLoginRequest;
-import org.hkp.streams2.base.feign.DPServiceClient;
-import org.hkp.streams2.base.model.InternalNoPicsUser;
-import org.hkp.streams2.base.model.InternalPicsUser;
-import org.hkp.streams2.base.response.ResponseWrapper;
-import org.hkp.streams2.base.response.SystemResponseHelper;
+import org.hkp.streams2.base.feign.UserManagementServiceClient;
 import org.hkp.streams2.base.service.*;
 import org.hkp.streams2.base.util.HostHolder;
-import org.hkp.streams2.base.util.JwtUtil;
 import org.hkp.streams2.base.util.ResponseEntityUtils;
-import org.infinispan.client.hotrod.RemoteCacheManager;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
-import org.springframework.http.ResponseCookie;
 import org.springframework.http.ResponseEntity;
-import org.springframework.util.CollectionUtils;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
-import java.util.concurrent.TimeUnit;
 
 @RestController
 @RequestMapping("internal-usr-mgmt-svc")
@@ -47,7 +30,7 @@ public class LoginController {
     @Value("#{new Boolean('${cookie.secure}')}")
     private Boolean cookieSecure;
     @Autowired
-    private DPServiceClient dpServiceClient;
+    private UserManagementServiceClient userManagementServiceClient;
     @Autowired
     private InternalNoPicsUserService internalNoPicsUserService;
     @Autowired
@@ -73,7 +56,7 @@ public class LoginController {
         // Forward request through FeignClient
         String reportApiPath = httpServletRequest.getRequestURI();
         HttpHeaders requestHeaders = resetRequestHeader(httpServletRequest);
-        ResponseEntity<Object> feignResponse = dpServiceClient.getRequestForIntelSharingReportWithPost(body, requestHeaders, reportApiPath);
+        ResponseEntity<Object> feignResponse = userManagementServiceClient.getRequestForUserManagementWithPost(body, requestHeaders, reportApiPath);
 
         return ResponseEntityUtils.buildResponse(feignResponse);
     }
@@ -87,7 +70,7 @@ public class LoginController {
         // Forward request through FeignClient
         String reportApiPath = httpServletRequest.getRequestURI();
         HttpHeaders requestHeaders = resetRequestHeader(httpServletRequest);
-        ResponseEntity<Object> feignResponse = dpServiceClient.getRequestForIntelSharingReportWithPost(request, requestHeaders, reportApiPath);
+        ResponseEntity<Object> feignResponse = userManagementServiceClient.getUserManagementUserInfoServicePost(request, requestHeaders, reportApiPath);
 
         return ResponseEntityUtils.buildResponse(feignResponse);
     }
@@ -101,7 +84,7 @@ public class LoginController {
         // Forward request through FeignClient
         String reportApiPath = httpServletRequest.getRequestURI();
         HttpHeaders requestHeaders = resetRequestHeader(httpServletRequest);
-        ResponseEntity<Object> feignResponse = dpServiceClient.getRequestForIntelSharingReportWithGet(requestHeaders, reportApiPath);
+        ResponseEntity<Object> feignResponse = userManagementServiceClient.getRequestForUserManagementWithGet(requestHeaders, reportApiPath);
 
         return ResponseEntityUtils.buildResponse(feignResponse);
     }
@@ -115,7 +98,7 @@ public class LoginController {
         // Forward request through FeignClient
         String reportApiPath = httpServletRequest.getRequestURI();
         HttpHeaders requestHeaders = resetRequestHeader(httpServletRequest);
-        ResponseEntity<Object> feignResponse = dpServiceClient.getRequestForIntelSharingReportWithPost(request, requestHeaders, reportApiPath);
+        ResponseEntity<Object> feignResponse = userManagementServiceClient.getRequestForUserManagementWithPost(request, requestHeaders, reportApiPath);
 
         return ResponseEntityUtils.buildResponse(feignResponse);
     }
@@ -129,7 +112,7 @@ public class LoginController {
         // Forward request through FeignClient
         String reportApiPath = httpServletRequest.getRequestURI();
         HttpHeaders requestHeaders = resetRequestHeader(httpServletRequest);
-        ResponseEntity<Object> feignResponse = dpServiceClient.getRequestForIntelSharingReportWithPost(request, requestHeaders, reportApiPath);
+        ResponseEntity<Object> feignResponse = userManagementServiceClient.getRequestForUserManagementWithPost(request, requestHeaders, reportApiPath);
 
         return ResponseEntityUtils.buildResponse(feignResponse);
     }
@@ -144,7 +127,7 @@ public class LoginController {
         // Forward request through FeignClient
         String reportApiPath = httpServletRequest.getRequestURI();
         HttpHeaders requestHeaders = resetRequestHeader(httpServletRequest);
-        ResponseEntity<Object> feignResponse = dpServiceClient.getRequestForIntelSharingReportWithPost(body, requestHeaders, reportApiPath);
+        ResponseEntity<Object> feignResponse = userManagementServiceClient.getRequestForUserManagementWithPost(body, requestHeaders, reportApiPath);
 
         return ResponseEntityUtils.buildResponse(feignResponse);
     }
@@ -160,7 +143,7 @@ public class LoginController {
         // Forward request through FeignClient
         String reportApiPath = httpServletRequest.getRequestURI();
         HttpHeaders requestHeaders = resetRequestHeader(httpServletRequest);
-        ResponseEntity<Object> feignResponse = dpServiceClient.getRequestForIntelSharingReportWithPost(request, requestHeaders, reportApiPath);
+        ResponseEntity<Object> feignResponse = userManagementServiceClient.getRequestForUserManagementWithPost(request, requestHeaders, reportApiPath);
 
         return ResponseEntityUtils.buildResponse(feignResponse);
     }
@@ -175,7 +158,7 @@ public class LoginController {
         // Forward request through FeignClient
         String reportApiPath = httpServletRequest.getRequestURI();
         HttpHeaders requestHeaders = resetRequestHeader(httpServletRequest);
-        ResponseEntity<Object> feignResponse = dpServiceClient.getRequestForIntelSharingReportWithPost(request, requestHeaders, reportApiPath);
+        ResponseEntity<Object> feignResponse = userManagementServiceClient.getRequestForUserManagementWithPost(request, requestHeaders, reportApiPath);
 
         return ResponseEntityUtils.buildResponse(feignResponse);
     }
