@@ -11,8 +11,6 @@ spring:
     hikari.maximum-pool-size: 5
   mail:
     username: ENC(fW0nNIh7HyGHNAYaUpTWkrSctDVyhq0hBGQG2VbCAYihPSh7owNYfhDkUcao60AEep23wv4BKGPRktlaWH0KCQ==)
-    username.errorHandling: ENC(fW0nNIh7HyGHNAYaUpTWkrSctDVyhq0hBGQG2VbCAYihPSh7owNYfhDkUcao60AEep23wv4BKGPRktlaWH0KCQ==)
-    username.errorHandlingTo: ENC(fW0nNIh7HyGHNAYaUpTWkrSctDVyhq0hBGQG2VbCAYihPSh7owNYfhDkUcao60AEep23wv4BKGPRktlaWH0KCQ==)
     password: ENC(b2cKYHQWl094q/o0aU6CJFx8t8w8NQlagC70BCa8yXgB4qqCys1krD2cPrtZxKcA9mIfx3hdFGqQJNlRRD2Syg==)
     host: ENC(RQ0HsKjGaMdwzeXj6edLDC3fawFFsji7ed5wHA2lY80wiy7iyuIIOVgtbwSdX+3m)
     properties:
