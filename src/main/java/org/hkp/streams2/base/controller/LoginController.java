@@ -162,36 +162,36 @@ public class LoginController {
         }
     }
 
-    @PostMapping("/api/v1/internal/authorization/dpToken/generate")
-    public ResponseEntity<Object> generateDPToken(
+    @PostMapping("/api/v1/internal/authorization/non-pics/dpToken/generate")
+    public ResponseEntity<Object> generateNonPicsDPToken(
             HttpServletRequest httpServletRequest,
             @RequestBody GenerateDPTokenRequest request){
 
-        logger.info("----- Internal Login - Generate DP Token for ui : %s -----".formatted(request.getUi()));
+        logger.info("----- Internal Login - Generate DP Token for non pics ui : %s -----".formatted(request.getUi()));
 
         HttpHeaders requestHeaders = resetRequestHeader(httpServletRequest);
-        String apiPath = "/api/v1/internal/authorization/dpToken/generate";
+        String apiPath = "/api/v1/internal/authorization/non-pics/dpToken/generate";
 
         if(StringUtils.isBlank(request.getUi())){
             JSONObject errorBody = buildErrorBody("Unauthorized");
             return userManagementServiceClient.getRequestForUserManagementWithPost(errorBody, requestHeaders, apiPath);
         }
 
-        val postingList = picsPostHistoryService.findActivePostingByUi(request.getUi());
+//        val postingList = picsPostHistoryService.findActivePostingByUi(request.getUi());
 
         InternalNoPicsUser internalUser = null;
-        if(CollectionUtils.isEmpty(postingList)){
+//        if(CollectionUtils.isEmpty(postingList)){
             internalUser = internalUserService.getInternalNoPicsUserByUi(request.getUi());
-        }
+//        }
+//
+//        if(CollectionUtils.isEmpty(postingList) && internalUser == null){
+//            JSONObject errorBody = buildErrorBody("Invalid Login");
+//            return userManagementServiceClient.getRequestForUserManagementWithPost(errorBody, requestHeaders, apiPath);
+//        }
 
-        if(CollectionUtils.isEmpty(postingList) && internalUser == null){
-            JSONObject errorBody = buildErrorBody("Invalid Login");
-            return userManagementServiceClient.getRequestForUserManagementWithPost(errorBody, requestHeaders, apiPath);
-        }
-
-        if(internalUser != null){
+//        if(internalUser != null){
             sysMailService.sendOtpForInternalNonPics(internalUser.getId(), internalUser.getEmail());
-        }
+//        }
 
         val token = JwtUtil.generateTokenForDp(request.getUi());
 
@@ -202,10 +202,52 @@ public class LoginController {
 //        auditLogMapper.insertAuditLog(new AuditLog(now, "", ui,
 //                Constant.AUDIT_TYPE_DESCRIPTION_ADM, Constant.AUDIT_ACTION_DESCRIPTION_GENERATE_DP_TOKEN, "", logDetails));
 
-        JSONObject body = buildResponseBody("Generate Token Success", token);
+        JSONObject body = buildResponseBody("Generate Non Pics Token Success", token);
         return userManagementServiceClient.getRequestForUserManagementWithPost(body, requestHeaders, apiPath);
     }
+    @PostMapping("/api/v1/internal/authorization/pics/dpToken/generate")
+    public ResponseEntity<Object> generateDPToken(
+            HttpServletRequest httpServletRequest,
+            @RequestBody GenerateDPTokenRequest request){
 
+        logger.info("----- Internal Login - Generate DP Token for pics ui : %s -----".formatted(request.getUi()));
+
+        HttpHeaders requestHeaders = resetRequestHeader(httpServletRequest);
+        String apiPath = "/api/v1/internal/authorization/pics/dpToken/generate";
+
+        if(StringUtils.isBlank(request.getUi())){
+            JSONObject errorBody = buildErrorBody("Unauthorized");
+            return userManagementServiceClient.getRequestForUserManagementWithPost(errorBody, requestHeaders, apiPath);
+        }
+
+        val postingList = picsPostHistoryService.findActivePostingByUi(request.getUi());
+
+//        InternalNoPicsUser internalUser = null;
+//        if(CollectionUtils.isEmpty(postingList)){
+//            internalUser = internalUserService.getInternalNoPicsUserByUi(request.getUi());
+//        }
+
+        if(CollectionUtils.isEmpty(postingList)){
+            JSONObject errorBody = buildErrorBody("Invalid Login");
+            return userManagementServiceClient.getRequestForUserManagementWithPost(errorBody, requestHeaders, apiPath);
+        }
+
+//        if(internalUser != null){
+//            sysMailService.sendOtpForInternalNonPics(internalUser.getId(), internalUser.getEmail());
+//        }
+
+        val token = JwtUtil.generateTokenForDp(request.getUi());
+
+        Date now = new Date();
+        StringBuffer sb = new StringBuffer();
+        sb.append("Success");
+        String logDetails = sb.toString();
+//        auditLogMapper.insertAuditLog(new AuditLog(now, "", ui,
+//                Constant.AUDIT_TYPE_DESCRIPTION_ADM, Constant.AUDIT_ACTION_DESCRIPTION_GENERATE_DP_TOKEN, "", logDetails));
+
+        JSONObject body = buildResponseBody("Generate Pics Token Success", token);
+        return userManagementServiceClient.getRequestForUserManagementWithPost(body, requestHeaders, apiPath);
+    }
     @PostMapping("/api/v1/internal/authorization/dpToken/generate/proxy")
     public ResponseEntity<Object> generateDPTokenForLoginPage(
             HttpServletRequest httpServletRequest,
