@@ -222,19 +222,10 @@ public class LoginController {
 
         val postingList = picsPostHistoryService.findActivePostingByUi(request.getUi());
 
-//        InternalNoPicsUser internalUser = null;
-//        if(CollectionUtils.isEmpty(postingList)){
-//            internalUser = internalUserService.getInternalNoPicsUserByUi(request.getUi());
-//        }
-
         if(CollectionUtils.isEmpty(postingList)){
             JSONObject errorBody = buildErrorBody("Invalid Login");
             return userManagementServiceClient.getRequestForUserManagementWithPost(errorBody, requestHeaders, apiPath);
         }
-
-//        if(internalUser != null){
-//            sysMailService.sendOtpForInternalNonPics(internalUser.getId(), internalUser.getEmail());
-//        }
 
         val token = JwtUtil.generateTokenForDp(request.getUi());
 
@@ -411,7 +402,7 @@ public class LoginController {
 
         val internalNoPicsUser = internalUserService.getInternalNoPicsUserByUi(ui);
 
-        if(internalNoPicsUser.getId() != internalNoPicsUserId){
+        if(!Objects.equals(internalNoPicsUser.getId(), internalNoPicsUserId)){
             JSONObject errorBody = buildErrorBody("Unauthorized");
             return userManagementServiceClient.getRequestForUserManagementWithPost(errorBody, requestHeaders, apiPath);
         }
