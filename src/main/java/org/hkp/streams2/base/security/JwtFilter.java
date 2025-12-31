@@ -71,7 +71,7 @@ public class JwtFilter extends OncePerRequestFilter {
                 reportApiPath.equals("/internal-usr-mgmt-svc/api/v1/internal/authorization/non-pics/dpToken/generate") ||
                 reportApiPath.equals("/internal-usr-mgmt-svc/api/v1/internal/authorization/pics/dpToken/generate") ||
                 reportApiPath.equals("/internal-usr-mgmt-svc/api/v1/internal/authorization/user-info") ||
-                reportApiPath.equals("/internal-usr-mgmt-svc/api/v1/internal/authorization/postings") ||
+                reportApiPath.equals("/internal-usr-mgmt-svc/api/v1/internal/authorization/posting") ||
                 reportApiPath.equals("/internal-usr-mgmt-svc/api/v1/internal-usr-mgmt-svc/internal-pics-user/chg-case-ref") ||
                 reportApiPath.equals("/internal-usr-mgmt-svc/api/v1/internal/authorization/dp-login")||
                 reportApiPath.equals("/internal-usr-mgmt-svc/api/v1/internal/authorization/non-pics-login")

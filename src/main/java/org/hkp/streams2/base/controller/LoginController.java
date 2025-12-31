@@ -114,7 +114,7 @@ public class LoginController {
         return userManagementServiceClient.getRequestForUserManagementWithPost(body, requestHeaders, apiPath);
     }
 
-    @GetMapping(value = "/api/v1/internal/authorization/postings")
+    @GetMapping(value = "/api/v1/internal/authorization/posting")
     public ResponseEntity<Object> getPostingsByDpToken(
             HttpServletRequest httpServletRequest,
             @CookieValue("dp_token") String dpToken,
@@ -125,7 +125,7 @@ public class LoginController {
         var ui = JwtUtil.getUsernameFromDpToken(dpToken);
 
         HttpHeaders requestHeaders = resetRequestHeader(httpServletRequest);
-        String apiPath = "/api/v1/internal/authorization/postings";
+        String apiPath = "/api/v1/internal/authorization/posting";
 
         if(StringUtils.isBlank(ui)){
             JSONObject errorBody = buildErrorBody("Unauthorized");
