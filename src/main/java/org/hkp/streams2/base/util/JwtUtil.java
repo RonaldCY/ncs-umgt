@@ -137,11 +137,11 @@ public class JwtUtil implements Serializable {
                 .compact();
     }
 
-    public static String generateTokenForDp(String accId){
+    public static String generateTokenForDp(String accUi){
         Map<String, Object> claims = new HashMap<>();
         return Jwts.builder()
                 .setClaims(claims)
-                .setSubject(accId)
+                .setSubject(accUi)
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + JWT_TOKEN_VALIDITY))
                 .signWith(keyFrom(dpTokenSecret), SignatureAlgorithm.HS512)

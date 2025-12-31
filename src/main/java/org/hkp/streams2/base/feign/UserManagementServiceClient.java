@@ -10,7 +10,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 
-@FeignClient(name = "userManagementClient", url = "${use-management-service.url}", configuration = FeignClientConfiguration.class)
+@FeignClient(name = "userManagementClient", url = "${dp-service.url}", configuration = FeignClientConfiguration.class)
 public interface UserManagementServiceClient {
     @PostMapping(path = "/api/v1/user-managements/user")
     public User getUserByUsername(@RequestParam("username") String username);
