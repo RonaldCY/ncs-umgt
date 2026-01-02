@@ -257,6 +257,7 @@
         security_level = #{securityLevel},
 
         update_by = #{updateBy},
+        update_by_type = #{updateByType},
         update_time = CURRENT_TIMESTAMP(6)
         where id = #{id}
         and update_time = #{updateTime}

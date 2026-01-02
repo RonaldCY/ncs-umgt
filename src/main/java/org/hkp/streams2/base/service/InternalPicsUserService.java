@@ -207,7 +207,7 @@ public class InternalPicsUserService {
         return userInfo;
     }
 
-    public Boolean updateUserProfile(InternalUserDetails request, String userId) {
+    public Boolean updateUserProfile(InternalUserDetails request, String userId,String loginType) {
         if (request == null || request.getInternalUserInfo() == null || StringUtils.isEmpty(userId)) {
             logger.info("Invalid request");
             return false;
@@ -215,10 +215,17 @@ public class InternalPicsUserService {
 
         InternalPicsUser userInfo = request.getInternalUserInfo();
         userInfo.setUpdateBy(userId);
+        userInfo.setUpdateByType(loginType);
+        userInfo.setCreateByType(loginType);
+        userInfo.setDeleteByType(loginType);
 
         List<Long> roleList = request.getRoleResultList();
 
         InternalPicsUser oldPicsUserInfo = dao.findPicsUserById(userInfo.getId());
+        oldPicsUserInfo.setUpdateByType(loginType);
+        oldPicsUserInfo.setCreateByType(loginType);
+        oldPicsUserInfo.setDeleteByType(loginType);
+
         List<Long> oldUserRoles = picsUserRoleDao.findPicsUserRoles(oldPicsUserInfo.getId());
 
         List<Long> addRoles = new ArrayList<>(roleList);

@@ -119,7 +119,7 @@ public class InternalPicsUserController {
                                                            @RequestHeader(value="accUi") String accUi,
                                                            @RequestHeader(value="accId") String accId,
                                                            @RequestHeader(value="loginType") String loginType){
-        val result = internalPicsUserService.updateUserProfile(request,accId);
+        val result = internalPicsUserService.updateUserProfile(request,accId,loginType);
         return SystemResponseHelper.ok("update InternalPicsUser successfully", result);
     }
 
