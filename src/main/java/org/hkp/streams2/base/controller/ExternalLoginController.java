@@ -265,6 +265,7 @@ public class ExternalLoginController {
 //        if((StringUtils.isBlank(sessionId)) || StringUtils.isBlank(request.getEmail()) || StringUtils.isBlank(request.getPassword())){
 //            return ResponseEntity.status(401).body(new ResponseWrapper("Unauthorized"));
 //        }
+        logger.info(localLoginEnabled);
         if(!localLoginEnabled){
             String captchaWord;
             try {
@@ -310,21 +311,24 @@ public class ExternalLoginController {
             return ResponseEntity.status(401).body(new ResponseWrapper("Unauthorized"));
         }
         logger.info("after authen");
+        if(!localLoginEnabled){
 
-        val newCaptchaPair = userService.generateSessionId();
+            val newCaptchaPair = userService.generateSessionId();
 
-        val cookieSession =
-                ResponseCookie.from("e_session_id", newCaptchaPair.getLeft())
-                        .path("/")
-                        .httpOnly(true)
+            logger.info("e_session_id value: {}", newCaptchaPair.getLeft());
 
-                        .sameSite("lax")
-                        .secure(cookieSecure)
-                        .build();
+            val cookieSession =
+                    ResponseCookie.from("e_session_id", newCaptchaPair.getLeft())
+                            .path("/")
+                            .httpOnly(true)
 
-        response.addHeader(HttpHeaders.SET_COOKIE, cookieSession.toString());
+                            .sameSite("lax")
+                            .secure(cookieSecure)
+                            .build();
 
-        logger.info("e_session_id value: {}", newCaptchaPair.getLeft());
+            response.addHeader(HttpHeaders.SET_COOKIE, cookieSession.toString());
+
+        }
 
         val otpToken = JwtUtil.generateTokenForOTP(String.valueOf(user.getId()));
 
