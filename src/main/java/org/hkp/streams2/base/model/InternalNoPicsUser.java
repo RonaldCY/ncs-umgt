@@ -11,6 +11,8 @@ public class InternalNoPicsUser extends Entity {
     
     private String officerName;
 
+    private String caseReference;
+
     private String status;
     
     private String email;

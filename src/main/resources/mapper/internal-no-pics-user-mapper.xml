@@ -6,7 +6,7 @@
 <mapper namespace="InternalNoPicsUserNS">
 
     <sql id="selectFields">
-        id, officer_ui, officer_name,status, email, security_level, post, one_time_pwd, one_time_pwd_expire_time,
+        id, officer_ui, officer_name,case_reference,status, email, security_level, post, one_time_pwd, one_time_pwd_expire_time,
         create_by_type,update_by_type, delete_by_type,
         create_time, create_by, update_time, update_by, deleted, 
         delete_time, delete_by
@@ -281,7 +281,8 @@
 
     <update id="updateCaseReferenceByNonPicsUserId">
         update internal_no_pics_user
-        set case_reference = #{caseRef}
+        set case_reference = #{caseRef},
+        update_time = CURRENT_TIMESTAMP(6)
         where id = #{internalNoPicsUserId}
     </update>
 

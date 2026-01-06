@@ -11,6 +11,7 @@ import org.hkp.streams2.base.dto.internal_no_pics_user.search.SearchInternalNoPi
 import org.hkp.streams2.base.dto.internal_no_pics_user.search.SearchNoPicsUserRequest;
 import org.hkp.streams2.base.dto.internal_no_pics_user.update.UpdateInternalNoPicsUserRequest;
 import org.hkp.streams2.base.dto.internal_pics_user.search.SrchAllUserResult;
+import org.hkp.streams2.base.dto.internal_pics_user.update.UpdCaseRefReq;
 import org.hkp.streams2.base.exception.SystemException;
 import org.hkp.streams2.base.response.ResponseWrapper;
 import org.hkp.streams2.base.response.SystemResponseHelper;
@@ -121,6 +122,23 @@ public class InternalNoPicsUserController {
                                                               @RequestHeader(value="loginType") String loginType){
         val result = internalNoPicsUserService.deletedInternalNoPics(request,accId,loginType);
         return SystemResponseHelper.ok("delete InternalNoPicsUser successfully", result);
+    }
+
+    @GetMapping("/api/v1/internal-no-pics-user/load-case-ref")
+    public ResponseEntity<ResponseWrapper> updCaseRefByUserId(@RequestHeader(value="accUi") String accUi,
+                                                              @RequestHeader(value="accId") String accId,
+                                                              @RequestHeader(value="loginType") String loginType)throws SystemException{
+        val result = internalNoPicsUserService.loadCaseRefByUserId(accId);
+        return SystemResponseHelper.ok("Load Case Reference successfully", result);
+    }
+
+    @PostMapping("/api/v1/internal-no-pics-user/chg-case-ref")
+    public ResponseEntity<ResponseWrapper> updCaseRefByUserId(@RequestBody UpdCaseRefReq request,
+                                                              @RequestHeader(value="accUi") String accUi,
+                                                              @RequestHeader(value="accId") String accId,
+                                                              @RequestHeader(value="loginType") String loginType)throws SystemException{
+        val result = internalNoPicsUserService.updCaseRefByUserId(request,accId);
+        return SystemResponseHelper.ok("Change Case Reference successfully", result);
     }
 
 }

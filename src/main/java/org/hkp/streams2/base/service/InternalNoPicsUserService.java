@@ -1,6 +1,7 @@
 package org.hkp.streams2.base.service;
 
 import lombok.val;
+import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -22,6 +23,7 @@ import org.hkp.streams2.base.dto.internal_no_pics_user.update.UpdateInternalNoPi
 import org.hkp.streams2.base.dto.internal_no_pics_user.update.UpdateInternalNoPicsUserResponse;
 import org.hkp.streams2.base.dto.internal_no_pics_user.update.mapper.UpdateInternalNoPicsUserMapper;
 import org.hkp.streams2.base.dto.internal_pics_user.search.SrchAllUserResult;
+import org.hkp.streams2.base.dto.internal_pics_user.update.UpdCaseRefReq;
 import org.hkp.streams2.base.exception.SystemException;
 import org.hkp.streams2.base.model.InternalNoPicsUser;
 import org.hkp.streams2.base.model.NoPicsUserRole;
@@ -214,5 +216,25 @@ public class InternalNoPicsUserService {
         dao.delNoPicsUser(request.getId(), userId,loginType);
 
         return true;
+    }
+
+    public InternalNoPicsUser loadCaseRefByUserId(String accId){
+        return dao.findById(Long.valueOf(accId));
+    }
+
+    public InternalNoPicsUser updCaseRefByUserId(UpdCaseRefReq request, String accId)throws SystemException{
+        if (ObjectUtils.isEmpty(request)){
+            throw  new SystemException("Invalid request");
+        }
+
+        InternalNoPicsUser sourcePicsUser = dao.findById(Long.valueOf(accId));
+
+        if (ObjectUtils.isEmpty(sourcePicsUser)){
+            throw  new SystemException("User is not found in database");
+        }
+
+        dao.updateCaseReferenceByNonPicsUserId(Long.valueOf(accId), request.getCaseReference());
+
+        return dao.findById(Long.valueOf(accId));
     }
 }
