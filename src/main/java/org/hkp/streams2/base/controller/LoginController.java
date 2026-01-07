@@ -326,7 +326,7 @@ public class LoginController {
             return ResponseEntity.status(401).body(new ResponseWrapper("Invalid One-Time Password"));
         }
 
-        internalUserService.updateCaseReferenceByNonPicsUserId(internalNoPicsUserId, request.getCaseRef());
+        internalUserService.updateCaseReferenceByNonPicsUserId(internalNoPicsUserId, request.getCaseRef(),"N");
 
         val token = JwtUtil.generateTokenForInternal(String.valueOf(internalNoPicsUserId), ui, "N");
 
@@ -386,7 +386,7 @@ public class LoginController {
             return ResponseEntity.status(530).body(new ResponseWrapper("Please input Case Reference"));
         }
 
-        internalPicsUserService.updateCaseRefByAkPost(akPost, request.getCaseRef());
+        internalPicsUserService.updateCaseRefByAkPost(akPost, request.getCaseRef(),"P");
 
         val token = JwtUtil.generateTokenForInternal(akPost, ui, "P");
 

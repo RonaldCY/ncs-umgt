@@ -137,7 +137,7 @@ public class InternalNoPicsUserController {
                                                               @RequestHeader(value="accUi") String accUi,
                                                               @RequestHeader(value="accId") String accId,
                                                               @RequestHeader(value="loginType") String loginType)throws SystemException{
-        val result = internalNoPicsUserService.updCaseRefByUserId(request,accId);
+        val result = internalNoPicsUserService.updCaseRefByUserId(request,accId,loginType);
         return SystemResponseHelper.ok("Change Case Reference successfully", result);
     }
 

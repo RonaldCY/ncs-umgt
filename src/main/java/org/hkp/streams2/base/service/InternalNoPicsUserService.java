@@ -222,7 +222,7 @@ public class InternalNoPicsUserService {
         return dao.findById(Long.valueOf(accId));
     }
 
-    public InternalNoPicsUser updCaseRefByUserId(UpdCaseRefReq request, String accId)throws SystemException{
+    public InternalNoPicsUser updCaseRefByUserId(UpdCaseRefReq request, String accId,String loginType)throws SystemException{
         if (ObjectUtils.isEmpty(request)){
             throw  new SystemException("Invalid request");
         }
@@ -233,7 +233,7 @@ public class InternalNoPicsUserService {
             throw  new SystemException("User is not found in database");
         }
 
-        dao.updateCaseReferenceByNonPicsUserId(Long.valueOf(accId), request.getCaseReference());
+        dao.updateCaseReferenceByNonPicsUserId(Long.valueOf(accId), request.getCaseReference(),loginType);
 
         return dao.findById(Long.valueOf(accId));
     }

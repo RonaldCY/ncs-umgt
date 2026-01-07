@@ -283,6 +283,7 @@
 
         case_reference = #{caseReference},
         update_by = #{updateBy},
+        update_by_type = #{updateByType},
         update_time = CURRENT_TIMESTAMP(6)
 
         where ak_post = #{akPost}
@@ -307,7 +308,10 @@
 
     <update id="updateCaseRefByAkPost">
         update internal_pics_user
-            set case_reference = #{caseRef}
+        set case_reference = #{caseRef},
+        update_by = #{akPost},
+        update_by_type = #{updateByType},
+        update_time = CURRENT_TIMESTAMP(6)
         where deleted = 0
         and ak_post = #{akPost}
     </update>

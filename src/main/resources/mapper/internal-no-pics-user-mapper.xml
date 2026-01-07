@@ -282,6 +282,8 @@
     <update id="updateCaseReferenceByNonPicsUserId">
         update internal_no_pics_user
         set case_reference = #{caseRef},
+        update_by = #{updateBy},
+        update_by_type = #{updateByType},
         update_time = CURRENT_TIMESTAMP(6)
         where id = #{internalNoPicsUserId}
     </update>

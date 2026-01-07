@@ -72,8 +72,8 @@ public class InternalPicsUserDao extends BaseDao<InternalPicsUser> {
     public InternalNoPicsUserDetailResponse findPicsUserDetailById(Long id){
         return this.sqlSession.selectOne("%s.findPicsUserDetailById".formatted(getNamespace()), id);
     }
-    public void updateCaseRefByAkPost(String akPost, String caseRef){
-        Map param = CriteriaMap.create().add("akPost", akPost).add("caseRef", caseRef).toMap();
+    public void updateCaseRefByAkPost(String akPost, String caseRef,String loginType){
+        Map param = CriteriaMap.create().add("akPost", akPost).add("caseRef", caseRef).add("updateByType", loginType).toMap();
         this.sqlSession.update("%s.updateCaseRefByAkPost".formatted(getNamespace()), param);
     }
 }

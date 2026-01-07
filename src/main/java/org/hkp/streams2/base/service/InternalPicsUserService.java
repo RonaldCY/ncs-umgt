@@ -348,7 +348,7 @@ public class InternalPicsUserService {
         return true;
     }
 
-    public InternalPicsUser updCaseRefByUserId(UpdCaseRefReq request, String accId)throws SystemException{
+    public InternalPicsUser updCaseRefByUserId(UpdCaseRefReq request, String accId,String loginType)throws SystemException{
         if (ObjectUtils.isEmpty(request)){
             throw  new SystemException("Invalid request");
         }
@@ -363,6 +363,7 @@ public class InternalPicsUserService {
         BeanUtils.copyProperties(sourcePicsUser,targetPicsUser);
         BeanUtils.copyProperties(request,targetPicsUser);
 
+        targetPicsUser.setUpdateByType(loginType);
         dao.updCaseRefByUserId(targetPicsUser);
 
         return dao.fetchPicsUserByAkPost(accId);
@@ -393,8 +394,8 @@ public class InternalPicsUserService {
         return dao.findActiveUserByAPost(akPost);
     }
 
-    public void updateCaseRefByAkPost(String akPost, String caseRef){
-        dao.updateCaseRefByAkPost(akPost, caseRef);
+    public void updateCaseRefByAkPost(String akPost, String caseRef,String loginType){
+        dao.updateCaseRefByAkPost(akPost, caseRef,loginType);
     }
 
 }
