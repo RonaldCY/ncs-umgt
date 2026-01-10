@@ -136,7 +136,7 @@ public class LoginController {
 //            return userManagementServiceClient.getRequestForAuthorizationWithGet(requestHeaders, apiPath);
         }
 
-        val postingList = picsPostHistoryService.findActivePostingByUi(ui);
+        val postingList = picsPostHistoryService.findActivePostingByUi(ui.substring(1));
 
         InternalNoPicsUser internalUser = null;
         if(CollectionUtils.isEmpty(postingList)){
@@ -187,7 +187,7 @@ public class LoginController {
 
         InternalNoPicsUser internalUser = null;
 //        if(CollectionUtils.isEmpty(postingList)){
-            internalUser = internalUserService.getInternalNoPicsUserByUi(request.getUi());
+            internalUser = internalUserService.getInternalNoPicsUserByUi(request.getUi().substring(1));
 //        }
 //
 //        if(CollectionUtils.isEmpty(postingList) && internalUser == null){
@@ -237,7 +237,7 @@ public class LoginController {
             return userManagementServiceClient.getRequestForUserManagementWithPost(errorBody, requestHeaders, apiPath);
         }
 
-        val postingList = picsPostHistoryService.findActivePostingByUi(request.getUi());
+        val postingList = picsPostHistoryService.findActivePostingByUi(request.getUi().substring(1));
 
         if(CollectionUtils.isEmpty(postingList)){
             JSONObject errorBody = buildErrorBody("Invalid Login");
@@ -282,7 +282,7 @@ public class LoginController {
 //            return userManagementServiceClient.getRequestForUserManagementWithPost(errorBody, requestHeaders, apiPath);
         }
 
-        val postingList = picsPostHistoryService.findActivePostingByUi(request.getUi());
+        val postingList = picsPostHistoryService.findActivePostingByUi(request.getUi().substring(1));
 
         InternalNoPicsUser internalUser = null;
         if(CollectionUtils.isEmpty(postingList)){
@@ -502,7 +502,7 @@ public class LoginController {
 //            return userManagementServiceClient.getRequestForUserManagementWithPost(errorBody, requestHeaders, apiPath);
         }
 
-        val postingList = picsPostHistoryService.findActivePostingByUiAkPost(akPost, ui);
+        val postingList = picsPostHistoryService.findActivePostingByUiAkPost(akPost, ui.substring(1));
 
         if(CollectionUtils.isEmpty(postingList)){
             JSONObject errorBody = buildErrorBody("Invalid Login");
