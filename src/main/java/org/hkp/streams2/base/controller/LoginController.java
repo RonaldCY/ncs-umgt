@@ -225,7 +225,9 @@ public class LoginController {
             HttpServletRequest httpServletRequest,
             @RequestBody GenerateDPTokenRequest request){
 
-        logger.info("----- Internal Login - Generate DP Token for pics ui : %s -----".formatted(request.getUi()));
+        logger.info("----- Internal Login - Generate DP Token for pics ui : %s -----".formatted(httpServletRequest));
+        logger.info("----- Internal Login - GenerateDPTokenRequest : %s -----".formatted(request));
+//        logger.info("----- Internal Login - Generate DP Token for pics ui : %s -----".formatted(request.getUi()));
 
         HttpHeaders requestHeaders = resetRequestHeader(httpServletRequest);
         String apiPath = "/api/v1/internal/authorization/pics/dpToken/generate";
