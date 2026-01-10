@@ -221,7 +221,7 @@ public class LoginController {
         return userManagementServiceClient.getRequestForUserManagementWithPost(body, requestHeaders, apiPath);
     }
     @PostMapping("/api/v1/internal/authorization/pics/dpToken/generate")
-    public ResponseEntity<Object> generateDPToken(
+    public ResponseEntity<ResponseWrapper> generateDPToken(
             HttpServletRequest httpServletRequest,
             @RequestBody GenerateDPTokenRequest request){
 
@@ -234,14 +234,14 @@ public class LoginController {
 
         if(StringUtils.isBlank(request.getUi())){
             JSONObject errorBody = buildErrorBody("Unauthorized");
-            return userManagementServiceClient.getRequestForUserManagementWithPost(errorBody, requestHeaders, apiPath);
+            return SystemResponseHelper.ok("Unauthorized", errorBody);
         }
 
         val postingList = picsPostHistoryService.findActivePostingByUi(request.getUi().substring(1));
 
         if(CollectionUtils.isEmpty(postingList)){
             JSONObject errorBody = buildErrorBody("Invalid Login");
-            return userManagementServiceClient.getRequestForUserManagementWithPost(errorBody, requestHeaders, apiPath);
+            return SystemResponseHelper.ok("Invalid Login", errorBody);
         }
 
         val token = JwtUtil.generateTokenForDp(request.getUi());
@@ -265,7 +265,13 @@ public class LoginController {
         body.put("ClientIP", clientIP);
         body.put("AppID", dpAppId);
         body.put("DPToken", URLEncoder.encode(token, StandardCharsets.UTF_8));
-        return userManagementServiceClient.getRequestForUserManagementWithPost(body, requestHeaders, apiPath);
+        logger.info("clientIP: {}", clientIP);
+        logger.info("dpAppId: {}", dpAppId);
+        logger.info("token: {}", token);
+        logger.info("requestHeaders: {}", requestHeaders);
+
+        return SystemResponseHelper.ok("Generate Pics Token Success", body);
+
     }
     @PostMapping("/api/v1/internal/authorization/dpToken/generate/proxy")
     public ResponseEntity<ResponseWrapper> generateDPTokenForLoginPage(
