@@ -208,8 +208,8 @@ public class LoginController {
 //        auditLogMapper.insertAuditLog(new AuditLog(now, "", ui,
 //                Constant.AUDIT_TYPE_DESCRIPTION_ADM, Constant.AUDIT_ACTION_DESCRIPTION_GENERATE_DP_TOKEN, "", logDetails));
 
-        String clientIP = httpServletRequest.getHeader("x-Forwarded-for");
-        if (clientIP != null || !clientIP.isEmpty()) {
+        String clientIP = httpServletRequest.getHeader("X-Forwarded-for");
+        if (clientIP != null && !clientIP.isEmpty()) {
             clientIP = clientIP.split(",")[0].trim();
         }else {
             clientIP = httpServletRequest.getRemoteAddr();
