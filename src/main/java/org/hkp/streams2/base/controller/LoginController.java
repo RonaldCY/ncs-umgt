@@ -254,8 +254,9 @@ public class LoginController {
 //                Constant.AUDIT_TYPE_DESCRIPTION_ADM, Constant.AUDIT_ACTION_DESCRIPTION_GENERATE_DP_TOKEN, "", logDetails));
 
 //        JSONObject body = buildResponseBody("Generate Pics Token Success", token);
+        logger.info("httpServletRequest headers: %s".formatted(httpServletRequest.getHeaderNames()));
         String clientIP = httpServletRequest.getHeader("X-Forwarded-For");
-        if (clientIP != null || !clientIP.isEmpty()) {
+        if (clientIP != null && !clientIP.isEmpty()) {
             clientIP = clientIP.split(",")[0].trim();
         }else {
             clientIP = httpServletRequest.getRemoteAddr();
