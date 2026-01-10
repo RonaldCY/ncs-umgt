@@ -6,7 +6,7 @@ import lombok.Data;
 import java.util.List;
 
 @Data
-public class GenerateDPTokenRequest extends JSONObject {
+public class GenerateDPTokenRequest {
     private String ui;
     private List<String> postCodeList;
 }
