@@ -118,7 +118,7 @@ public class LoginController {
         return SystemResponseHelper.ok("logout successfully", null);
     }
 
-    @GetMapping(value = "/api/v1/internal/authorization/posting")
+    @GetMapping(value = "/api/v1/internal/authorization/postings")
     public ResponseEntity<ResponseWrapper> getPostingsByDpToken(
             HttpServletRequest httpServletRequest,
             @CookieValue("dp_token") String dpToken,
@@ -136,11 +136,11 @@ public class LoginController {
 //            return userManagementServiceClient.getRequestForAuthorizationWithGet(requestHeaders, apiPath);
         }
 
-        val postingList = picsPostHistoryService.findActivePostingByUi(ui.substring(1));
+        val postingList = picsPostHistoryService.findActivePostingByUi(ui.replaceAll("\\D", ""));
 
         InternalNoPicsUser internalUser = null;
         if(CollectionUtils.isEmpty(postingList)){
-            internalUser = internalUserService.getInternalNoPicsUserByUi(ui);
+            internalUser = internalUserService.getInternalNoPicsUserByUi(ui.replaceAll("\\D", ""));
         }
 
         if(CollectionUtils.isEmpty(postingList) && internalUser == null){
@@ -187,7 +187,7 @@ public class LoginController {
 
         InternalNoPicsUser internalUser = null;
 //        if(CollectionUtils.isEmpty(postingList)){
-            internalUser = internalUserService.getInternalNoPicsUserByUi(request.getUi().substring(1));
+            internalUser = internalUserService.getInternalNoPicsUserByUi(request.getUi().replaceAll("\\D", ""));
 //        }
 //
 //        if(CollectionUtils.isEmpty(postingList) && internalUser == null){
@@ -199,7 +199,7 @@ public class LoginController {
             sysMailService.sendOtpForInternalNonPics(internalUser.getId(), internalUser.getEmail());
 //        }
 
-        val token = JwtUtil.generateTokenForDp(request.getUi());
+        val token = JwtUtil.generateTokenForDp(request.getUi().replaceAll("\\D", ""));
 
         Date now = new Date();
         StringBuffer sb = new StringBuffer();
@@ -237,14 +237,14 @@ public class LoginController {
             return SystemResponseHelper.ok("Unauthorized", errorBody);
         }
 
-        val postingList = picsPostHistoryService.findActivePostingByUi(request.getUi().substring(1));
+        val postingList = picsPostHistoryService.findActivePostingByUi(request.getUi().replaceAll("\\D", ""));
 
         if(CollectionUtils.isEmpty(postingList)){
             JSONObject errorBody = buildErrorBody("Invalid Login");
             return SystemResponseHelper.ok("Invalid Login", errorBody);
         }
 
-        val token = JwtUtil.generateTokenForDp(request.getUi());
+        val token = JwtUtil.generateTokenForDp(request.getUi().replaceAll("\\D", ""));
 
         Date now = new Date();
         StringBuffer sb = new StringBuffer();
@@ -265,6 +265,7 @@ public class LoginController {
         body.put("ClientIP", clientIP);
         body.put("AppID", dpAppId);
         body.put("DPToken", URLEncoder.encode(token, StandardCharsets.UTF_8));
+        logger.info("body {}", body);
         logger.info("clientIP: {}", clientIP);
         logger.info("dpAppId: {}", dpAppId);
         logger.info("token: {}", token);
@@ -289,11 +290,11 @@ public class LoginController {
 //            return userManagementServiceClient.getRequestForUserManagementWithPost(errorBody, requestHeaders, apiPath);
         }
 
-        val postingList = picsPostHistoryService.findActivePostingByUi(request.getUi().substring(1));
+        val postingList = picsPostHistoryService.findActivePostingByUi(request.getUi().replaceAll("\\D", ""));
 
         InternalNoPicsUser internalUser = null;
         if(CollectionUtils.isEmpty(postingList)){
-            internalUser = internalUserService.getInternalNoPicsUserByUi(request.getUi());
+            internalUser = internalUserService.getInternalNoPicsUserByUi(request.getUi().replaceAll("\\D", ""));
         }
 
         if(CollectionUtils.isEmpty(postingList) && internalUser == null){
@@ -305,7 +306,7 @@ public class LoginController {
             sysMailService.sendOtpForInternalNonPics(internalUser.getId(), internalUser.getEmail());
         }
 
-        val token = JwtUtil.generateTokenForDp(request.getUi());
+        val token = JwtUtil.generateTokenForDp(request.getUi().replaceAll("\\D", ""));
 
         val cookie =
                 ResponseCookie.from("dp_token", token).maxAge(5 * 3600)
@@ -383,8 +384,8 @@ public class LoginController {
             privilegeMap = internalUserService.findUserPrivilegesByAkPost(Long.valueOf(accId));
         }else if("N".equals(loginType)){
             //load Non PICS user
-            internalNoPicsUser = internalUserService.getInternalNoPicsUserByUi(ui);
-            privilegeMap = internalUserService.findNoPicsUserPrivilegesByUi(ui);
+            internalNoPicsUser = internalUserService.getInternalNoPicsUserByUi(ui.replaceAll("\\D", ""));
+            privilegeMap = internalUserService.findNoPicsUserPrivilegesByUi(ui.replaceAll("\\D", ""));
         }
 
         val userInfo = new InternalUserInfo();
@@ -403,7 +404,7 @@ public class LoginController {
 
         userInfo.setPrivilegeMap(privilegeMap);
         userInfo.setAccId(Long.valueOf(accId));
-        userInfo.setAccUi(ui);
+        userInfo.setAccUi(ui.replaceAll("\\D", ""));
         userInfo.setLoginType(loginType);
         //Map<String, PrivilegeItem> privilegesMap = userService.getUserPrivilegesForInternal(Integer.parseInt(akPost));
         //userInfo.privilegesMap = privilegesMap;
@@ -435,7 +436,7 @@ public class LoginController {
 //            return userManagementServiceClient.getRequestForUserManagementWithPost(errorBody, requestHeaders, apiPath);
         }
 
-        val internalNoPicsUser = internalUserService.getInternalNoPicsUserByUi(ui);
+        val internalNoPicsUser = internalUserService.getInternalNoPicsUserByUi(ui.replaceAll("\\D", ""));
 
         if(!Objects.equals(internalNoPicsUser.getId(), internalNoPicsUserId)){
             JSONObject errorBody = buildErrorBody("Unauthorized");
@@ -509,7 +510,7 @@ public class LoginController {
 //            return userManagementServiceClient.getRequestForUserManagementWithPost(errorBody, requestHeaders, apiPath);
         }
 
-        val postingList = picsPostHistoryService.findActivePostingByUiAkPost(akPost, ui.substring(1));
+        val postingList = picsPostHistoryService.findActivePostingByUiAkPost(akPost, ui.replaceAll("\\D", ""));
 
         if(CollectionUtils.isEmpty(postingList)){
             JSONObject errorBody = buildErrorBody("Invalid Login");
