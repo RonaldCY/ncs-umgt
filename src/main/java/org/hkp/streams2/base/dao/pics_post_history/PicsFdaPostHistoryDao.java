@@ -22,6 +22,9 @@ public class PicsFdaPostHistoryDao extends BaseDao<Entity> {
     public List<PicsFdaPostHistoryDisplay> findActivePostingByUi(String ui){
         return sqlSession.selectList("findActivePostingByUi", CriteriaMap.create().add("ui", ui).toMap());
     }
+    public List<PicsFdaPostHistoryDisplay> findActivePostingByAkPostList(List<String> akPost){
+        return sqlSession.selectList("findActivePostingByAkPostList", CriteriaMap.create().add("akPostList", akPost).toMap());
+    }
 
     public List<PicsFdaPostHistoryDisplay> findActivePostingByUiAkPost(String akPost, String ui){
         return sqlSession.selectList("findActivePostingByUiAkPost", CriteriaMap.create().add("akPost", akPost).add("ui", ui).toMap());

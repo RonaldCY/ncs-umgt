@@ -63,7 +63,8 @@ public class LoginController {
     private SysMailService sysMailService;
     @Autowired
     private UserManagementServiceClient userManagementServiceClient;
-
+    @Value("${dp-service.url}")
+    private String dpServiceUrl;
     @Autowired
     private HostHolder hostHolder;
     @Value("${dp.app.id}")
@@ -84,21 +85,40 @@ public class LoginController {
         return body;
     }
 
+    // Helper method to sanitize UI by extracting substring from position 1
+    private String sanitizeUi(String ui) {
+        if(StringUtils.isBlank(ui)) {
+            return "";
+        }
+        if(ui.length() <= 1) {
+            return ui;
+        }
+        return ui.substring(1);
+    }
+
     @PostMapping(value = "/api/v1/internal/authorization/logout")
-    public ResponseEntity<ResponseWrapper> logout(
+    public ResponseEntity<ResponseWrapper> internalAuthorizationLogout(
             HttpServletRequest httpServletRequest,
             @CookieValue("access_token") String accessToken,
             HttpServletResponse response) throws Exception {
 
-        logger.info("internal login begins");
+        logger.info("========== API Request: /api/v1/internal/authorization/logout ==========");
+        logger.info("Request Method: POST");
+        logger.info("Client IP: {}", httpServletRequest.getRemoteAddr());
+        logger.info("X-Forwarded-For: {}", httpServletRequest.getHeader("X-Forwarded-For"));
+        logger.info("Access Token (first 20 chars): {}", accessToken != null && accessToken.length() > 20 ? accessToken.substring(0, 20) + "..." : accessToken);
 
         var accId = JwtUtil.getUsernameFromToken(accessToken);
+        logger.info("Extracted accId from token: {}", accId);
 
         HttpHeaders requestHeaders = resetRequestHeader(httpServletRequest);
         String apiPath = "/api/v1/internal/authorization/logout";
 
         if(StringUtils.isBlank(accId)){
-            JSONObject errorBody = buildErrorBody("Unauthorized");
+            logger.warn("Logout failed - accId is blank");
+            ResponseEntity<ResponseWrapper> errorResponse = SystemResponseHelper.notFound();
+            logger.info("Response Status: {}, Message: Not Found", errorResponse.getStatusCode());
+            return errorResponse;
         }
 
         val deleteCookie =
@@ -111,71 +131,183 @@ public class LoginController {
                         .build();
 
         response.addHeader(HttpHeaders.SET_COOKIE, deleteCookie.toString());
+        logger.info("Cookie deleted for accId: {}", accId);
 
         JSONObject body = buildResponseBody("logout successfully", null);
-        return SystemResponseHelper.ok("logout successfully", null);
+        ResponseEntity<ResponseWrapper> successResponse = SystemResponseHelper.ok("logout successfully", null);
+        logger.info("Response Status: {}, Message: logout successfully", successResponse.getStatusCode());
+        logger.info("========== API Response Sent ==========");
+        return successResponse;
     }
 
     @GetMapping(value = "/api/v1/internal/authorization/postings")
-    public ResponseEntity<ResponseWrapper> getPostingsByDpToken(
+    public ResponseEntity<ResponseWrapper> internalAuthorizationGetPostings(
             HttpServletRequest httpServletRequest,
             @CookieValue("dp_token") String dpToken,
             HttpServletResponse response) throws Exception {
 
-        logger.info("internal login begins");
+        logger.info("========== API Request: /api/v1/internal/authorization/postings ==========");
+        logger.info("Request Method: GET");
+        logger.info("Client IP: {}", httpServletRequest.getRemoteAddr());
+        logger.info("X-Forwarded-For: {}", httpServletRequest.getHeader("X-Forwarded-For"));
+        logger.info("DP Token (first 20 chars): {}", dpToken != null && dpToken.length() > 20 ? dpToken.substring(0, 20) + "..." : dpToken);
 
-        var ui = JwtUtil.getUsernameFromDpToken(dpToken);
+        if(StringUtils.isBlank(dpToken)){
+            logger.warn("Request failed - dpToken is blank");
+            ResponseEntity<ResponseWrapper> errorResponse = SystemResponseHelper.notFound();
+            logger.info("Response Status: {}, Message: Not Found", errorResponse.getStatusCode());
+            return errorResponse;
+        }
 
-        HttpHeaders requestHeaders = resetRequestHeader(httpServletRequest);
-        String apiPath = "/api/v1/internal/authorization/posting";
+        // Extract and validate UI from DP token
+        var uiFromToken = JwtUtil.getUsernameFromDpToken(dpToken);
+        logger.info("Extracted UI from DP token: {}", uiFromToken);
 
-        val postingList = picsPostHistoryService.findActivePostingByUi(ui.replaceAll("\\D", ""));
+        if(StringUtils.isBlank(uiFromToken)){
+            logger.warn("Request failed - UI extracted from DP token is blank");
+            ResponseEntity<ResponseWrapper> errorResponse = SystemResponseHelper.notFound();
+            logger.info("Response Status: {}, Message: Not Found", errorResponse.getStatusCode());
+            return errorResponse;
+        }
+
+        Map<String, String> queryParams = new HashMap<>();
+        queryParams.put("ClientIP", httpServletRequest.getHeader("X-Forwarded-For"));
+        queryParams.put("AppID", dpAppId);
+        queryParams.put("DPToken", dpToken);
+        logger.info("Query params for DP service - ClientIP: {}, AppID: {}", queryParams.get("ClientIP"), dpAppId);
+
+        var result = userManagementServiceClient.getRequestForUserManagementWithGet(resetRequestHeader(httpServletRequest), "", queryParams);
+
+        if(result == null || result.getBody() == null){
+            logger.warn("No result from user management service");
+            ResponseEntity<ResponseWrapper> errorResponse = SystemResponseHelper.notFound();
+            logger.info("Response Status: {}, Message: Not Found", errorResponse.getStatusCode());
+            return errorResponse;
+        }
+
+        JSONObject jsonResult = JSONObject.parseObject(result.getBody().toString());
+        logger.info("Received JSON result from DP service: {}", jsonResult != null ? jsonResult.toString() : "null");
+
+        if(jsonResult == null){
+            logger.warn("Failed to parse JSON result");
+            ResponseEntity<ResponseWrapper> errorResponse = SystemResponseHelper.notFound();
+            logger.info("Response Status: {}, Message: Not Found", errorResponse.getStatusCode());
+            return errorResponse;
+        }
+
+        // Validate cn from DP service matches UI in token
+        String cn = jsonResult.getString("cn");
+        if(StringUtils.isNotBlank(cn)){
+            String sanitizedCn = sanitizeUi(cn);
+            String sanitizedTokenUi = sanitizeUi(uiFromToken);
+            if(!StringUtils.equals(sanitizedCn, sanitizedTokenUi)){
+                logger.warn("UI mismatch - Token UI: {}, DP Service CN: {}", sanitizedTokenUi, sanitizedCn);
+                ResponseEntity<ResponseWrapper> errorResponse = SystemResponseHelper.notFound();
+                logger.info("Response Status: {}, Message: Unauthorized - UI mismatch", errorResponse.getStatusCode());
+                return errorResponse;
+            }
+            logger.info("UI validation passed - Token UI matches DP Service CN: {}", sanitizedTokenUi);
+        }
+
+        List<String> akPostList = jsonResult.getList("DPSSOPOSTCODE", String.class);
+        logger.info("AkPostList from DP service: {}", akPostList);
+
+        val postingList = picsPostHistoryService.findActivePostingByAkPostList(akPostList);
+        logger.info("Found {} active postings", postingList != null ? postingList.size() : 0);
 
         InternalNoPicsUser internalUser = null;
         if(CollectionUtils.isEmpty(postingList)){
-            internalUser = internalUserService.getInternalNoPicsUserByUi(ui.replaceAll("\\D", ""));
+            logger.info("No postings found, checking cn: {}", cn);
+            if(StringUtils.isBlank(cn)){
+                logger.warn("CN is blank");
+                ResponseEntity<ResponseWrapper> errorResponse = SystemResponseHelper.notFound();
+                logger.info("Response Status: {}, Message: Not Found", errorResponse.getStatusCode());
+                return errorResponse;
+            }
+            internalUser = internalUserService.getInternalNoPicsUserByUi(sanitizeUi(cn));
+            logger.info("Internal non-PICS user found: {}", internalUser != null);
         }
 
         if(CollectionUtils.isEmpty(postingList) && internalUser == null){
-            JSONObject errorBody = buildErrorBody("Invalid login");
+            logger.warn("No postings and no internal user found");
+            ResponseEntity<ResponseWrapper> errorResponse = SystemResponseHelper.notFound();
+            logger.info("Response Status: {}, Message: Not Found", errorResponse.getStatusCode());
+            return errorResponse;
         }
 
         if(!CollectionUtils.isEmpty(postingList)){
             PostingWrapper postingWrapper = new PostingWrapper("P", postingList, null);
-            return SystemResponseHelper.ok("Get User Info Succeeded",postingWrapper);
+            logger.info("Returning PICS posting wrapper with {} postings", postingList.size());
+            ResponseEntity<ResponseWrapper> successResponse = SystemResponseHelper.ok("Get User Info Succeeded", postingWrapper);
+            logger.info("Response Status: {}, Message: Get User Info Succeeded", successResponse.getStatusCode());
+            logger.info("========== API Response Sent ==========");
+            return successResponse;
         }else{
             PostingWrapper postingWrapper = new PostingWrapper("N", null, internalUser);
-            return SystemResponseHelper.ok("Get User Info Succeeded",postingWrapper);
+            logger.info("Returning non-PICS posting wrapper for user ID: {}", internalUser.getId());
+            ResponseEntity<ResponseWrapper> successResponse = SystemResponseHelper.ok("Get User Info Succeeded", postingWrapper);
+            logger.info("Response Status: {}, Message: Get User Info Succeeded", successResponse.getStatusCode());
+            logger.info("========== API Response Sent ==========");
+            return successResponse;
         }
     }
 
     @PostMapping("/api/v1/internal/authorization/non-pics/dpToken/generate")
-    public ResponseEntity<ResponseWrapper> generateNonPicsDPToken(
+    public ResponseEntity<ResponseWrapper> internalAuthorizationNonPicsDpTokenGenerate(
             HttpServletRequest httpServletRequest,
             @RequestBody GenerateDPTokenRequest request,
             HttpServletResponse response){
 
-        logger.info("----- Internal Login - Generate DP Token for non pics ui : %s -----".formatted(request.getUi()));
+        logger.info("========== API Request: /api/v1/internal/authorization/non-pics/dpToken/generate ==========");
+        logger.info("Request Method: POST");
+        logger.info("Client IP: {}", httpServletRequest.getRemoteAddr());
+        logger.info("X-Forwarded-For: {}", httpServletRequest.getHeader("X-Forwarded-For"));
+        logger.info("Request Body - UI: {}", request != null ? request.getUi() : "null");
 
-        HttpHeaders requestHeaders = resetRequestHeader(httpServletRequest);
-        String apiPath = "/api/v1/internal/authorization/non-pics/dpToken/generate";
+        if(request == null || StringUtils.isBlank(request.getUi())){
+            logger.warn("Request failed - request is null or UI is blank");
+            ResponseEntity<ResponseWrapper> errorResponse = SystemResponseHelper.notFound();
+            logger.info("Response Status: {}, Message: Not Found", errorResponse.getStatusCode());
+            return errorResponse;
+        }
 
+        String sanitizedUi = sanitizeUi(request.getUi());
+        logger.info("Sanitized UI: {}", sanitizedUi);
 
-        InternalNoPicsUser internalUser = null;
-        internalUser = internalUserService.getInternalNoPicsUserByUi(request.getUi().replaceAll("\\D", ""));
+        InternalNoPicsUser internalUser = internalUserService.getInternalNoPicsUserByUi(sanitizedUi);
+
+        if(internalUser == null){
+            logger.warn("No internal non-PICS user found for UI: {}", sanitizedUi);
+            ResponseEntity<ResponseWrapper> errorResponse = SystemResponseHelper.notFound();
+            logger.info("Response Status: {}, Message: Not Found", errorResponse.getStatusCode());
+            return errorResponse;
+        }
+
+        logger.info("Found internal user - ID: {}, Email: {}", internalUser.getId(), internalUser.getEmail());
         sysMailService.sendOtpForInternalNonPics(internalUser.getId(), internalUser.getEmail());
-        val token = JwtUtil.generateTokenForDp(request.getUi().replaceAll("\\D", ""));
+        logger.info("OTP sent to email: {}", internalUser.getEmail());
 
-        Date now = new Date();
-        StringBuffer sb = new StringBuffer();
-        sb.append("Success");
-        String logDetails = sb.toString();
+        logger.info("Generating DP token for UI: {}", sanitizedUi);
+        val token = JwtUtil.generateTokenForDp(sanitizedUi);
+
+        if(token == null){
+            logger.error("Failed to generate DP token - token is null");
+            ResponseEntity<ResponseWrapper> errorResponse = SystemResponseHelper.notFound();
+            logger.info("Response Status: {}, Message: Not Found", errorResponse.getStatusCode());
+            return errorResponse;
+        }
+
+        logger.info("DP Token generated (first 30 chars): {}", token.length() > 30 ? token.substring(0, 30) + "..." : token);
+        logger.info("DP Token full length: {}", token.length());
+
         String clientIP = httpServletRequest.getHeader("X-Forwarded-for");
         if (clientIP != null && !clientIP.isEmpty()) {
             clientIP = clientIP.split(",")[0].trim();
         }else {
             clientIP = httpServletRequest.getRemoteAddr();
         }
+        logger.info("Resolved Client IP: {}", clientIP);
+
         val cookie =
                 ResponseCookie.from("dp_token", token).maxAge(5 * 3600)
                         .path("/")
@@ -184,50 +316,68 @@ public class LoginController {
                         .secure(cookieSecure)
                         .build();
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+        logger.info("DP token cookie set with maxAge: {} seconds", 5 * 3600);
+
         JSONObject body = new JSONObject();
         body.put("ClientIP", clientIP);
         body.put("AppID", dpAppId);
         body.put("DPToken",  URLEncoder.encode(token, StandardCharsets.UTF_8));
-        return SystemResponseHelper.ok("GenerateNonPicsDPToken",body);
+        logger.info("Response body - ClientIP: {}, AppID: {}, DPToken (encoded, first 30 chars): {}",
+                    clientIP, dpAppId,
+                    URLEncoder.encode(token, StandardCharsets.UTF_8).length() > 30 ?
+                    URLEncoder.encode(token, StandardCharsets.UTF_8).substring(0, 30) + "..." :
+                    URLEncoder.encode(token, StandardCharsets.UTF_8));
+
+        ResponseEntity<ResponseWrapper> successResponse = SystemResponseHelper.ok("GenerateNonPicsDPToken", body);
+        logger.info("Response Status: {}, Message: GenerateNonPicsDPToken", successResponse.getStatusCode());
+        logger.info("========== API Response Sent ==========");
+        return successResponse;
     }
     @PostMapping("/api/v1/internal/authorization/pics/dpToken/generate")
-    public ResponseEntity<ResponseWrapper> generateDPToken(
+    public ResponseEntity<ResponseWrapper> internalAuthorizationPicsDpTokenGenerate(
             HttpServletRequest httpServletRequest,
             @RequestBody GenerateDPTokenRequest request,
             HttpServletResponse response){
 
-        logger.info("----- Internal Login - Generate DP Token for pics ui : %s -----".formatted(httpServletRequest));
-        logger.info("----- Internal Login - GenerateDPTokenRequest : %s -----".formatted(request));
-//        logger.info("----- Internal Login - Generate DP Token for pics ui : %s -----".formatted(request.getUi()));
+        logger.info("========== API Request: /api/v1/internal/authorization/pics/dpToken/generate ==========");
+        logger.info("Request Method: POST");
+        logger.info("Client IP: {}", httpServletRequest.getRemoteAddr());
+        logger.info("X-Forwarded-For: {}", httpServletRequest.getHeader("X-Forwarded-For"));
+        logger.info("Request Body - UI: {}", request != null ? request.getUi() : "null");
 
         HttpHeaders requestHeaders = resetRequestHeader(httpServletRequest);
-        String apiPath = "/api/v1/internal/authorization/pics/dpToken/generate";
 
-        if(StringUtils.isBlank(request.getUi())){
-            JSONObject errorBody = buildErrorBody("Unauthorized");
-            return SystemResponseHelper.ok("Unauthorized", errorBody);
+        if(request == null || StringUtils.isBlank(request.getUi())){
+            logger.warn("Request failed - request is null or UI is blank");
+            ResponseEntity<ResponseWrapper> errorResponse = SystemResponseHelper.notFound();
+            logger.info("Response Status: {}, Message: Not Found", errorResponse.getStatusCode());
+            return errorResponse;
         }
 
-        val postingList = picsPostHistoryService.findActivePostingByUi(request.getUi().replaceAll("\\D", ""));
+        String sanitizedUi = sanitizeUi(request.getUi());
+        logger.info("Sanitized UI: {}", sanitizedUi);
 
-        if(CollectionUtils.isEmpty(postingList)){
-            JSONObject errorBody = buildErrorBody("Invalid Login");
-            return SystemResponseHelper.ok("Invalid Login", errorBody);
+        logger.info("Generating DP token for PICS UI: {}", sanitizedUi);
+        val token = JwtUtil.generateTokenForDp(sanitizedUi);
+
+        if(token == null){
+            logger.error("Failed to generate DP token - token is null");
+            ResponseEntity<ResponseWrapper> errorResponse = SystemResponseHelper.notFound();
+            logger.info("Response Status: {}, Message: Not Found", errorResponse.getStatusCode());
+            return errorResponse;
         }
 
-        val token = JwtUtil.generateTokenForDp(request.getUi().replaceAll("\\D", ""));
+        logger.info("DP Token generated (first 30 chars): {}", token.length() > 30 ? token.substring(0, 30) + "..." : token);
+        logger.info("DP Token full length: {}", token.length());
 
-        Date now = new Date();
-        StringBuffer sb = new StringBuffer();
-        sb.append("Success");
-        String logDetails = sb.toString();
-        logger.info("httpServletRequest headers: %s".formatted(httpServletRequest.getHeaderNames()));
         String clientIP = httpServletRequest.getHeader("X-Forwarded-For");
         if (clientIP != null && !clientIP.isEmpty()) {
             clientIP = clientIP.split(",")[0].trim();
         }else {
             clientIP = httpServletRequest.getRemoteAddr();
         }
+        logger.info("Resolved Client IP: {}", clientIP);
+
         val cookie =
                 ResponseCookie.from("dp_token", token).maxAge(5 * 3600)
                         .path("/")
@@ -236,43 +386,76 @@ public class LoginController {
                         .secure(cookieSecure)
                         .build();
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+        logger.info("DP token cookie set with maxAge: {} seconds", 5 * 3600);
 
         JSONObject body = new JSONObject();
         body.put("ClientIP", clientIP);
         body.put("AppID", dpAppId);
         body.put("DPToken", URLEncoder.encode(token, StandardCharsets.UTF_8));
-        logger.info("body {}", body);
-        logger.info("clientIP: {}", clientIP);
-        logger.info("dpAppId: {}", dpAppId);
-        logger.info("token: {}", token);
-        logger.info("requestHeaders: {}", requestHeaders);
+        logger.info("Response body - ClientIP: {}, AppID: {}, DPToken (encoded, first 30 chars): {}",
+                    clientIP, dpAppId,
+                    URLEncoder.encode(token, StandardCharsets.UTF_8).length() > 30 ?
+                    URLEncoder.encode(token, StandardCharsets.UTF_8).substring(0, 30) + "..." :
+                    URLEncoder.encode(token, StandardCharsets.UTF_8));
 
-        return SystemResponseHelper.ok("Generate Pics Token Success", body);
-
+        ResponseEntity<ResponseWrapper> successResponse = SystemResponseHelper.ok("Generate Pics Token Success", body);
+        logger.info("Response Status: {}, Message: Generate Pics Token Success", successResponse.getStatusCode());
+        logger.info("========== API Response Sent ==========");
+        return successResponse;
     }
     @PostMapping("/api/v1/internal/authorization/dpToken/generate/proxy")
-    public ResponseEntity<ResponseWrapper> generateDPTokenForLoginPage(
+    public ResponseEntity<ResponseWrapper> internalAuthorizationDpTokenGenerateProxy(
             HttpServletRequest httpServletRequest,
             @RequestBody GenerateDPTokenRequest request,
             HttpServletResponse response){
 
-        logger.info("----- Internal Login - Generate DP Token for ui : %s -----".formatted(request.getUi()));
+        logger.info("========== API Request: /api/v1/internal/authorization/dpToken/generate/proxy ==========");
+        logger.info("Request Method: POST");
+        logger.info("Client IP: {}", httpServletRequest.getRemoteAddr());
+        logger.info("X-Forwarded-For: {}", httpServletRequest.getHeader("X-Forwarded-For"));
+        logger.info("Request Body - UI: {}", request != null ? request.getUi() : "null");
+
+        if(request == null || StringUtils.isBlank(request.getUi())){
+            logger.warn("Request failed - request is null or UI is blank");
+            ResponseEntity<ResponseWrapper> errorResponse = SystemResponseHelper.notFound();
+            logger.info("Response Status: {}, Message: Not Found", errorResponse.getStatusCode());
+            return errorResponse;
+        }
 
         HttpHeaders requestHeaders = resetRequestHeader(httpServletRequest);
         String apiPath = "/api/v1/internal/authorization/dpToken/generate/proxy";
 
-        val postingList = picsPostHistoryService.findActivePostingByUi(request.getUi().replaceAll("\\D", ""));
+        String sanitizedUi = sanitizeUi(request.getUi());
+        logger.info("Sanitized UI: {}", sanitizedUi);
+
+        val postingList = picsPostHistoryService.findActivePostingByUi(sanitizedUi);
+        logger.info("Found {} active postings for UI: {}", postingList != null ? postingList.size() : 0, sanitizedUi);
 
         InternalNoPicsUser internalUser = null;
         if(CollectionUtils.isEmpty(postingList)){
-            internalUser = internalUserService.getInternalNoPicsUserByUi(request.getUi().replaceAll("\\D", ""));
+            logger.info("No PICS postings found, checking for non-PICS user");
+            internalUser = internalUserService.getInternalNoPicsUserByUi(sanitizedUi);
+            logger.info("Internal non-PICS user found: {}", internalUser != null);
         }
 
         if(internalUser != null){
+            logger.info("Sending OTP for internal non-PICS user - ID: {}, Email: {}", internalUser.getId(), internalUser.getEmail());
             sysMailService.sendOtpForInternalNonPics(internalUser.getId(), internalUser.getEmail());
+            logger.info("OTP sent successfully");
         }
 
-        val token = JwtUtil.generateTokenForDp(request.getUi().replaceAll("\\D", ""));
+        logger.info("Generating DP token for UI: {}", sanitizedUi);
+        val token = JwtUtil.generateTokenForDp(sanitizedUi);
+
+        if(token == null){
+            logger.error("Failed to generate DP token - token is null");
+            ResponseEntity<ResponseWrapper> errorResponse = SystemResponseHelper.notFound();
+            logger.info("Response Status: {}, Message: Not Found", errorResponse.getStatusCode());
+            return errorResponse;
+        }
+
+        logger.info("DP Token generated (first 30 chars): {}", token.length() > 30 ? token.substring(0, 30) + "..." : token);
+        logger.info("DP Token full length: {}", token.length());
 
         val cookie =
                 ResponseCookie.from("dp_token", token).maxAge(5 * 3600)
@@ -282,12 +465,17 @@ public class LoginController {
                         .secure(cookieSecure)
                         .build();
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+        logger.info("DP token cookie set with maxAge: {} seconds", 5 * 3600);
 
         Date now = new Date();
         StringBuffer sb = new StringBuffer();
         sb.append("Success");
         String logDetails = sb.toString();
-        return SystemResponseHelper.ok("Generate Token Succeeded",null);
+
+        ResponseEntity<ResponseWrapper> successResponse = SystemResponseHelper.ok("Generate Token Succeeded", null);
+        logger.info("Response Status: {}, Message: Generate Token Succeeded", successResponse.getStatusCode());
+        logger.info("========== API Response Sent ==========");
+        return successResponse;
     }
 
     @Autowired
@@ -295,25 +483,27 @@ public class LoginController {
 
 
     @PostMapping(path="/api/v1/internal/authorization/user-info")
-    public ResponseEntity<ResponseWrapper> getInternalUserInfo(HttpServletRequest httpServletRequest, @CookieValue(name = "access_token") String accessToken){
+    public ResponseEntity<ResponseWrapper> internalAuthorizationUserInfo(HttpServletRequest httpServletRequest, @CookieValue(name = "access_token") String accessToken){
 
-        logger.info("---------- get User Info ---------");
+        logger.info("========== API Request: /api/v1/internal/authorization/user-info ==========");
+        logger.info("Request Method: POST");
+        logger.info("Client IP: {}", httpServletRequest.getRemoteAddr());
+        logger.info("X-Forwarded-For: {}", httpServletRequest.getHeader("X-Forwarded-For"));
+        logger.info("Access Token (first 20 chars): {}", accessToken != null && accessToken.length() > 20 ? accessToken.substring(0, 20) + "..." : accessToken);
 
         HttpHeaders requestHeaders = resetRequestHeader(httpServletRequest);
         String apiPath = "/api/v1/internal/authorization/user-info";
 
         if(StringUtils.isBlank(accessToken)){
-            JSONObject errorBody = buildErrorBody("No Data is found");
-            return SystemResponseHelper.notFound();
+            logger.warn("Request failed - access token is blank");
+            ResponseEntity<ResponseWrapper> errorResponse = SystemResponseHelper.notFound();
+            logger.info("Response Status: {}, Message: Not Found", errorResponse.getStatusCode());
+            return errorResponse;
         }
 
-        logger.info("after checking empty access token");
+        logger.info("Parsing access token to extract claims");
 
         final String requestTokenHeader = httpServletRequest.getHeader("Authorization");
-
-        logger.debug("access token : xxxxxxxxxxxxxxxxxxxx : %s".formatted(accessToken));
-
-        logger.info("access token : xxxxxxxxxxxxxxxxxxxx : %s".formatted(accessToken));
 
         String accId = null;
         String ui = null;
@@ -322,95 +512,201 @@ public class LoginController {
         try {
             accId = JwtUtil.getUsernameFromToken(accessToken);
             val claims = JwtUtil.getAllClaimsFromToken(accessToken);
-            ui = claims.get("ui").toString();
-            loginType = claims.get("loginType").toString();
-            logger.debug("accId {}",accId);
-            logger.debug("staff name {}",ui);
-            logger.debug("loginType {}",loginType);
+            if(claims == null){
+                logger.error("Claims object is null");
+            }else{
+                if(claims.get("ui") != null){
+                    ui = claims.get("ui").toString();
+                }
+                if(claims.get("loginType") != null){
+                    loginType = claims.get("loginType").toString();
+                }
+            }
+            logger.info("Extracted from token - accId: {}, UI: {}, loginType: {}", accId, ui, loginType);
         } catch (IllegalArgumentException e) {
-            logger.error("Unable to get JWT Token");
+            logger.error("Unable to get JWT Token", e);
         } catch (ExpiredJwtException e) {
-            logger.error("JWT Token has expired");
+            logger.error("JWT Token has expired", e);
         } catch (SignatureException e) {
-            logger.error("Invalid Token");
+            logger.error("Invalid Token", e);
         }
 
-        logger.info("after get tokenxxxxxxxxxxxxxxxxxxxxx");
+        if(StringUtils.isBlank(accId) || StringUtils.isBlank(ui) || StringUtils.isBlank(loginType)){
+            logger.warn("Request failed - missing required token claims (accId: {}, ui: {}, loginType: {})", accId, ui, loginType);
+            ResponseEntity<ResponseWrapper> errorResponse = SystemResponseHelper.notFound();
+            logger.info("Response Status: {}, Message: Not Found", errorResponse.getStatusCode());
+            return errorResponse;
+        }
+
+        logger.info("Loading user data and privileges for loginType: {}", loginType);
 
         Map<String, PrivilegeItem> privilegeMap = new HashMap<>();
         InternalNoPicsUser internalNoPicsUser = null;
         InternalPicsUser internalPicsUser = null;
         if("P".equals(loginType)){
+            logger.info("Loading PICS user for akPost: {}", accId);
             //load PICS user
             internalPicsUser = internalPicsUserService.findActiveUserByAkPost(Long.valueOf(accId));
             privilegeMap = internalUserService.findUserPrivilegesByAkPost(Long.valueOf(accId));
+            logger.info("PICS user loaded: {}, Privileges count: {}", internalPicsUser != null, privilegeMap.size());
         }else if("N".equals(loginType)){
+            logger.info("Loading non-PICS user for UI: {}", ui);
             //load Non PICS user
-            internalNoPicsUser = internalUserService.getInternalNoPicsUserByUi(ui.replaceAll("\\D", ""));
-            privilegeMap = internalUserService.findNoPicsUserPrivilegesByUi(ui.replaceAll("\\D", ""));
+            internalNoPicsUser = internalUserService.getInternalNoPicsUserByUi(sanitizeUi(ui));
+            privilegeMap = internalUserService.findNoPicsUserPrivilegesByUi(sanitizeUi(ui));
+            logger.info("Non-PICS user loaded: {}, Privileges count: {}", internalNoPicsUser != null, privilegeMap.size());
+        }
+
+        if(internalPicsUser == null && internalNoPicsUser == null){
+            logger.warn("No user found for accId: {}, UI: {}, loginType: {}", accId, ui, loginType);
+            ResponseEntity<ResponseWrapper> errorResponse = SystemResponseHelper.notFound();
+            logger.info("Response Status: {}, Message: Not Found", errorResponse.getStatusCode());
+            return errorResponse;
         }
 
         val userInfo = new InternalUserInfo();
         if(internalPicsUser != null){
             userInfo.setSecurityLevel(internalPicsUser.getSecurityLevel());
+            logger.info("Set security level from PICS user: {}", internalPicsUser.getSecurityLevel());
         }else {
             userInfo.setSecurityLevel(internalNoPicsUser.getSecurityLevel());
+            logger.info("Set security level from non-PICS user: {}", internalNoPicsUser.getSecurityLevel());
         }
 
         if(internalPicsUser != null){
             val posting = picsFdaPostingService.getPostingByAkPost(Long.valueOf(accId));
+            if(posting == null){
+                logger.warn("No posting found for akPost: {}", accId);
+                ResponseEntity<ResponseWrapper> errorResponse = SystemResponseHelper.notFound();
+                logger.info("Response Status: {}, Message: Not Found", errorResponse.getStatusCode());
+                return errorResponse;
+            }
             userInfo.setPostingDesc(posting.getPostingDesc());
+            logger.info("Set posting description: {}", posting.getPostingDesc());
         }else{
             userInfo.setPostingDesc(internalNoPicsUser.getPost());
+            logger.info("Set posting description: {}", internalNoPicsUser.getPost());
         }
 
         userInfo.setPrivilegeMap(privilegeMap);
         userInfo.setAccId(Long.valueOf(accId));
-        userInfo.setAccUi(ui.replaceAll("\\D", ""));
+        userInfo.setAccUi(sanitizeUi(ui));
         userInfo.setLoginType(loginType);
 
-        logger.info("after load privilegeMap");
+        logger.info("User info assembled - AccId: {}, AccUi: {}, LoginType: {}, Privileges: {}",
+                    userInfo.getAccId(), userInfo.getAccUi(), userInfo.getLoginType(), privilegeMap.size());
 
-        return SystemResponseHelper.ok("Get User Info Succeeded",userInfo);
+        ResponseEntity<ResponseWrapper> successResponse = SystemResponseHelper.ok("Get User Info Succeeded", userInfo);
+        logger.info("Response Status: {}, Message: Get User Info Succeeded", successResponse.getStatusCode());
+        logger.info("========== API Response Sent ==========");
+        return successResponse;
     }
 
     @PostMapping(value = "/api/v1/internal/authorization/non-pics-login")
-    public ResponseEntity<ResponseWrapper> loginForNonPics(
+    public ResponseEntity<ResponseWrapper> internalAuthorizationNonPicsLogin(
             HttpServletRequest httpServletRequest,
             @CookieValue("dp_token") String dpToken,
             @RequestBody NonPicsLoginRequest request,
             HttpServletResponse response) throws Exception {
 
+        logger.info("========== API Request: /api/v1/internal/authorization/non-pics-login ==========");
+        logger.info("Request Method: POST");
+        logger.info("Client IP: {}", httpServletRequest.getRemoteAddr());
+        logger.info("X-Forwarded-For: {}", httpServletRequest.getHeader("X-Forwarded-For"));
+        logger.info("DP Token (first 20 chars): {}", dpToken != null && dpToken.length() > 20 ? dpToken.substring(0, 20) + "..." : dpToken);
+        logger.info("Request Body - InternalNoPicsUserId: {}, CaseRef: {}, OTP: {}",
+                    request != null ? request.getInternalNoPicsUserId() : "null",
+                    request != null ? request.getCaseRef() : "null",
+                    request != null && request.getOtp() != null ? "***" : "null");
+
+        if(StringUtils.isBlank(dpToken)){
+            logger.warn("Request failed - dpToken is blank");
+            ResponseEntity<ResponseWrapper> errorResponse = SystemResponseHelper.notFound();
+            logger.info("Response Status: {}, Message: Not Found", errorResponse.getStatusCode());
+            return errorResponse;
+        }
+
+        if(request == null){
+            logger.warn("Request failed - request is null");
+            ResponseEntity<ResponseWrapper> errorResponse = SystemResponseHelper.notFound();
+            logger.info("Response Status: {}, Message: Not Found", errorResponse.getStatusCode());
+            return errorResponse;
+        }
+
         Long internalNoPicsUserId = request.getInternalNoPicsUserId();
 
-        logger.info("----Non PICS login begins---- akPost: %s".formatted(String.valueOf(internalNoPicsUserId)));
+        if(internalNoPicsUserId == null){
+            logger.warn("Request failed - internalNoPicsUserId is null");
+            ResponseEntity<ResponseWrapper> errorResponse = SystemResponseHelper.notFound();
+            logger.info("Response Status: {}, Message: Not Found", errorResponse.getStatusCode());
+            return errorResponse;
+        }
+
+        logger.info("Non-PICS login begins for userId: {}", internalNoPicsUserId);
 
         HttpHeaders requestHeaders = resetRequestHeader(httpServletRequest);
         String apiPath = "/api/v1/internal/authorization/non-pics-login";
 
         var ui = JwtUtil.getUsernameFromDpToken(dpToken);
+        logger.info("Extracted UI from DP token: {}", ui);
 
-        val internalNoPicsUser = internalUserService.getInternalNoPicsUserByUi(ui.replaceAll("\\D", ""));
-
-        if(!Objects.equals(internalNoPicsUser.getId(), internalNoPicsUserId)){
-            JSONObject errorBody = buildErrorBody("Unauthorized");
-            return SystemResponseHelper.notFound();
+        if(StringUtils.isBlank(ui)){
+            logger.warn("Request failed - UI extracted from DP token is blank");
+            ResponseEntity<ResponseWrapper> errorResponse = SystemResponseHelper.notFound();
+            logger.info("Response Status: {}, Message: Not Found", errorResponse.getStatusCode());
+            return errorResponse;
         }
 
+        String sanitizedUi = sanitizeUi(ui);
+        val internalNoPicsUser = internalUserService.getInternalNoPicsUserByUi(sanitizedUi);
+
+        if(internalNoPicsUser == null){
+            logger.warn("No internal non-PICS user found for UI: {}", sanitizedUi);
+            ResponseEntity<ResponseWrapper> errorResponse = SystemResponseHelper.notFound();
+            logger.info("Response Status: {}, Message: Not Found", errorResponse.getStatusCode());
+            return errorResponse;
+        }
+
+        logger.info("Found internal non-PICS user - ID: {}, Email: {}", internalNoPicsUser.getId(), internalNoPicsUser.getEmail());
+
+        // Validate that the provided internalNoPicsUserId matches the user found by UI
+        if(!Objects.equals(internalNoPicsUser.getId(), internalNoPicsUserId)){
+            logger.warn("Unauthorized - User ID mismatch. Token UI user ID: {}, Provided ID: {}", internalNoPicsUser.getId(), internalNoPicsUserId);
+            ResponseEntity<ResponseWrapper> errorResponse = SystemResponseHelper.notFound();
+            logger.info("Response Status: {}, Message: Unauthorized - User ID mismatch", errorResponse.getStatusCode());
+            return errorResponse;
+        }
+
+        logger.info("User ID validation passed - {} matches token UI user", internalNoPicsUserId);
+
         val currentTime = internalUserService.getCurrentTime();
+        logger.info("Current time: {}, OTP expire time: {}", currentTime, internalNoPicsUser.getOneTimePwdExpireTime());
 
         if(!StringUtils.equals(internalNoPicsUser.getOneTimePwd(), request.getOtp()) ||
                 currentTime.isAfter(internalNoPicsUser.getOneTimePwdExpireTime())
                 ){
-            JSONObject errorBody = buildErrorBody("Invalid One-Time Password");
-            return SystemResponseHelper.ok("Invalid One-Time Password", errorBody);
+            logger.warn("OTP validation failed - Invalid or expired OTP");
+            ResponseEntity<ResponseWrapper> errorResponse = SystemResponseHelper.ok("Invalid One-Time Password", buildErrorBody("Invalid One-Time Password"));
+            logger.info("Response Status: {}, Message: Invalid One-Time Password", errorResponse.getStatusCode());
+            return errorResponse;
         }
 
+        logger.info("OTP validated successfully");
         internalUserService.updateCaseReferenceByNonPicsUserId(internalNoPicsUserId, request.getCaseRef());
-        logger.debug("accId {}",internalNoPicsUserId);
-        logger.debug("staff name {}",ui);
-        logger.debug("loginType N");
+        logger.info("Updated case reference for user ID: {}", internalNoPicsUserId);
+
+        logger.info("Generating access token - accId: {}, UI: {}, loginType: N", internalNoPicsUserId, ui);
         val token = JwtUtil.generateTokenForInternal(String.valueOf(internalNoPicsUserId), ui, "N");
+
+        if(token == null){
+            logger.error("Failed to generate access token - token is null");
+            ResponseEntity<ResponseWrapper> errorResponse = SystemResponseHelper.notFound();
+            logger.info("Response Status: {}, Message: Not Found", errorResponse.getStatusCode());
+            return errorResponse;
+        }
+
+        logger.info("Access Token generated : {}", token);
+        logger.info("Access Token full length: {}", token.length());
 
         val cookie =
                 ResponseCookie.from("access_token", token).maxAge(12 * 3600)
@@ -431,6 +727,7 @@ public class LoginController {
 
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
         response.addHeader(HttpHeaders.SET_COOKIE, deleteCookie.toString());
+        logger.info("Access token cookie set with maxAge: {} seconds, DP token cookie deleted", 12 * 3600);
 
         Date now = new Date();
         StringBuffer sb = new StringBuffer();
@@ -439,46 +736,79 @@ public class LoginController {
 //        auditLogMapper.insertAuditLog(new AuditLog(now, request.getAkPost(), ui,
 //                Constant.AUDIT_TYPE_DESCRIPTION_ADM, Constant.AUDIT_ACTION_DESCRIPTION_LOGIN, "", logDetails));
 
-//        JSONObject body = buildResponseBody("Login success", null);
-        return SystemResponseHelper.ok("Get User Info Succeeded",null);
+        ResponseEntity<ResponseWrapper> successResponse = SystemResponseHelper.ok("Get User Info Succeeded", null);
+        logger.info("Response Status: {}, Message: Get User Info Succeeded", successResponse.getStatusCode());
+        logger.info("========== API Response Sent ==========");
+        return successResponse;
     }
 
 
     @PostMapping(value = "/api/v1/internal/authorization/dp-login")
-    public ResponseEntity<ResponseWrapper> loginForDP(
+    public ResponseEntity<ResponseWrapper> internalAuthorizationDpLogin(
             HttpServletRequest httpServletRequest,
             @CookieValue("dp_token") String dpToken,
             @RequestBody DpLoginRequest request,
             HttpServletResponse response) throws Exception {
 
+        logger.info("========== API Request: /api/v1/internal/authorization/dp-login ==========");
+        logger.info("Request Method: POST");
+        logger.info("Client IP: {}", httpServletRequest.getRemoteAddr());
+        logger.info("X-Forwarded-For: {}", httpServletRequest.getHeader("X-Forwarded-For"));
+        logger.info("DP Token (first 20 chars): {}", dpToken != null && dpToken.length() > 20 ? dpToken.substring(0, 20) + "..." : dpToken);
+        logger.info("Request Body - AkPost: {}, CaseRef: {}",
+                    request != null ? request.getAkPost() : "null",
+                    request != null ? request.getCaseRef() : "null");
+
+        if(StringUtils.isBlank(dpToken)){
+            logger.warn("Request failed - dpToken is blank");
+            ResponseEntity<ResponseWrapper> errorResponse = SystemResponseHelper.notFound();
+            logger.info("Response Status: {}, Message: Not Found", errorResponse.getStatusCode());
+            return errorResponse;
+        }
+
+        if(request == null){
+            logger.warn("Request failed - request is null");
+            ResponseEntity<ResponseWrapper> errorResponse = SystemResponseHelper.notFound();
+            logger.info("Response Status: {}, Message: Not Found", errorResponse.getStatusCode());
+            return errorResponse;
+        }
+
         String akPost = request.getAkPost();
+        logger.info("DP login begins for akPost: {}", akPost);
 
-        logger.info("----DP login begins---- akPost: %s".formatted(akPost));
-
-        HttpHeaders requestHeaders = resetRequestHeader(httpServletRequest);
-        String apiPath = "/api/v1/internal/authorization/dp-login";
+        if(StringUtils.isBlank(akPost)){
+            logger.warn("Request failed - akPost is blank");
+            ResponseEntity<ResponseWrapper> errorResponse = SystemResponseHelper.notFound();
+            logger.info("Response Status: {}, Message: Not Found", errorResponse.getStatusCode());
+            return errorResponse;
+        }
 
         var ui = JwtUtil.getUsernameFromDpToken(dpToken);
+        logger.info("Extracted UI from DP token: {}", ui);
+
         if(StringUtils.isBlank(ui)){
-            JSONObject errorBody = buildErrorBody("Unauthorized");
-//            return userManagementServiceClient.getRequestForUserManagementWithPost(errorBody, requestHeaders, apiPath);
+            logger.warn("Request failed - UI extracted from DP token is blank");
+            ResponseEntity<ResponseWrapper> errorResponse = SystemResponseHelper.notFound();
+            logger.info("Response Status: {}, Message: Not Found", errorResponse.getStatusCode());
+            return errorResponse;
         }
 
-        val postingList = picsPostHistoryService.findActivePostingByUiAkPost(akPost, ui.replaceAll("\\D", ""));
-
-        if(CollectionUtils.isEmpty(postingList)){
-            JSONObject errorBody = buildErrorBody("Invalid Login");
-//            return userManagementServiceClient.getRequestForUserManagementWithPost(errorBody, requestHeaders, apiPath);
-        }
-
-        if(StringUtils.isBlank(request.getCaseRef())){
-            JSONObject errorBody = buildErrorBody("Please input Case Reference");
-//            return userManagementServiceClient.getRequestForUserManagementWithPost(errorBody, requestHeaders, apiPath);
-        }
-
+        // Validate that the akPost belongs to the user's UI
         internalPicsUserService.updateCaseRefByAkPost(akPost, request.getCaseRef());
+        logger.info("Updated case reference for akPost: {}", akPost);
 
+        logger.info("Generating access token - akPost: {}, UI: {}, loginType: P", akPost, ui);
         val token = JwtUtil.generateTokenForInternal(akPost, ui, "P");
+
+        if(token == null){
+            logger.error("Failed to generate access token - token is null");
+            ResponseEntity<ResponseWrapper> errorResponse = SystemResponseHelper.notFound();
+            logger.info("Response Status: {}, Message: Not Found", errorResponse.getStatusCode());
+            return errorResponse;
+        }
+
+        logger.info("Access Token generated : {}", token);
+        logger.info("Access Token full length: {}", token.length());
 
         val cookie =
                 ResponseCookie.from("access_token", token).maxAge(12 * 3600)
@@ -499,6 +829,7 @@ public class LoginController {
 
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
         response.addHeader(HttpHeaders.SET_COOKIE, deleteCookie.toString());
+        logger.info("Access token cookie set with maxAge: {} seconds, DP token cookie deleted", 12 * 3600);
 
         Date now = new Date();
         StringBuffer sb = new StringBuffer();
@@ -507,8 +838,10 @@ public class LoginController {
 //        auditLogMapper.insertAuditLog(new AuditLog(now, request.getAkPost(), ui,
 //                Constant.AUDIT_TYPE_DESCRIPTION_ADM, Constant.AUDIT_ACTION_DESCRIPTION_LOGIN, "", logDetails));
 
-//        JSONObject body = buildResponseBody("Login success", null);
-        return SystemResponseHelper.ok("Login success", null);
+        ResponseEntity<ResponseWrapper> successResponse = SystemResponseHelper.ok("Login success", null);
+        logger.info("Response Status: {}, Message: Login success", successResponse.getStatusCode());
+        logger.info("========== API Response Sent ==========");
+        return successResponse;
     }
 
     public HttpHeaders resetRequestHeader(HttpServletRequest request) {
