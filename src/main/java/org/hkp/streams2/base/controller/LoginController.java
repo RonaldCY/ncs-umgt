@@ -176,7 +176,7 @@ public class LoginController {
         queryParams.put("DPToken", dpToken);
         logger.info("Query params for DP service - ClientIP: {}, AppID: {}", queryParams.get("ClientIP"), dpAppId);
 
-        var result = userManagementServiceClient.getRequestForUserManagementWithGet(resetRequestHeader(httpServletRequest), "", queryParams);
+        var result = userManagementServiceClient.getRequestForUserManagementWithGet(resetRequestHeader(httpServletRequest), "GetUserAttribute", queryParams);
 
         if(result == null || result.getBody() == null){
             logger.warn("No result from user management service");
