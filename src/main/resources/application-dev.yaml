@@ -67,3 +67,8 @@ cache:
   servername: ${CACHE_SVR_NAME}
   username: ${CACHE_USER}
   password: ${CACHE_PWD}
+
+feign:
+  httpclient:
+    maxConnections: 2000
+    maxConnectionsPerRoute: 400
