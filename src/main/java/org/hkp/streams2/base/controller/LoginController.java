@@ -152,7 +152,8 @@ public class LoginController {
     @PostMapping("/api/v1/internal/authorization/non-pics/dpToken/generate")
     public ResponseEntity<ResponseWrapper> generateNonPicsDPToken(
             HttpServletRequest httpServletRequest,
-            @RequestBody GenerateDPTokenRequest request){
+            @RequestBody GenerateDPTokenRequest request,
+            HttpServletResponse response){
 
         logger.info("----- Internal Login - Generate DP Token for non pics ui : %s -----".formatted(request.getUi()));
 
@@ -175,6 +176,14 @@ public class LoginController {
         }else {
             clientIP = httpServletRequest.getRemoteAddr();
         }
+        val cookie =
+                ResponseCookie.from("dp_token", token).maxAge(5 * 3600)
+                        .path("/")
+                        .httpOnly(true)
+                        .sameSite("lax")
+                        .secure(cookieSecure)
+                        .build();
+        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
         JSONObject body = new JSONObject();
         body.put("ClientIP", clientIP);
         body.put("AppID", dpAppId);
@@ -184,7 +193,8 @@ public class LoginController {
     @PostMapping("/api/v1/internal/authorization/pics/dpToken/generate")
     public ResponseEntity<ResponseWrapper> generateDPToken(
             HttpServletRequest httpServletRequest,
-            @RequestBody GenerateDPTokenRequest request){
+            @RequestBody GenerateDPTokenRequest request,
+            HttpServletResponse response){
 
         logger.info("----- Internal Login - Generate DP Token for pics ui : %s -----".formatted(httpServletRequest));
         logger.info("----- Internal Login - GenerateDPTokenRequest : %s -----".formatted(request));
@@ -218,6 +228,15 @@ public class LoginController {
         }else {
             clientIP = httpServletRequest.getRemoteAddr();
         }
+        val cookie =
+                ResponseCookie.from("dp_token", token).maxAge(5 * 3600)
+                        .path("/")
+                        .httpOnly(true)
+                        .sameSite("lax")
+                        .secure(cookieSecure)
+                        .build();
+        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+
         JSONObject body = new JSONObject();
         body.put("ClientIP", clientIP);
         body.put("AppID", dpAppId);
