@@ -39,7 +39,7 @@ import java.util.*;
 import java.util.concurrent.TimeUnit;
 
 @RestController
-@RequestMapping("internal-usr-mgmt-svc")
+@RequestMapping("/internal-usr-mgmt-svc")
 public class LoginController {
 
     private final Logger logger = LogManager.getLogger(LoginController.class);
