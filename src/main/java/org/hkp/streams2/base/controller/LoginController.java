@@ -324,6 +324,9 @@ public class LoginController {
             val claims = JwtUtil.getAllClaimsFromToken(accessToken);
             ui = claims.get("ui").toString();
             loginType = claims.get("loginType").toString();
+            logger.debug("accId {}",accId);
+            logger.debug("staff name {}",ui);
+            logger.debug("loginType {}",loginType);
         } catch (IllegalArgumentException e) {
             logger.error("Unable to get JWT Token");
         } catch (ExpiredJwtException e) {
@@ -404,7 +407,9 @@ public class LoginController {
         }
 
         internalUserService.updateCaseReferenceByNonPicsUserId(internalNoPicsUserId, request.getCaseRef());
-
+        logger.debug("accId {}",internalNoPicsUserId);
+        logger.debug("staff name {}",ui);
+        logger.debug("loginType N");
         val token = JwtUtil.generateTokenForInternal(String.valueOf(internalNoPicsUserId), ui, "N");
 
         val cookie =
