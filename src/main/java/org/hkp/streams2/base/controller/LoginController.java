@@ -188,9 +188,17 @@ public class LoginController {
             logger.info("Response Status: {}, Message: Not Found", errorResponse.getStatusCode());
             return errorResponse;
         }
-
-        JSONObject jsonResult = JSONObject.parseObject(result.getBody().toString());
-        logger.info("Received JSON result from DP service: {}", jsonResult != null ? jsonResult.toString() : "null");
+        logger.debug("dp result :{}",result);
+        JSONObject jsonResult;
+        Object body = result.getBody();
+        if (body instanceof String) {
+            jsonResult = JSONObject.parseObject((String) body);
+        } else if (body instanceof Map) {
+            jsonResult = new JSONObject((Map<String, Object>) body);
+        } else {
+            logger.error("Unexpected response body type: {}", body.getClass().getName());
+            return SystemResponseHelper.notFound();
+        }
 
         if(jsonResult == null){
             logger.warn("Failed to parse JSON result");
