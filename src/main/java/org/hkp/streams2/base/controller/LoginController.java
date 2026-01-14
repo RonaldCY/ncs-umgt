@@ -105,7 +105,7 @@ public class LoginController {
         logger.info("Request Method: POST");
         logger.info("Client IP: {}", httpServletRequest.getRemoteAddr());
         logger.info("X-Forwarded-For: {}", httpServletRequest.getHeader("X-Forwarded-For"));
-        logger.info("Access Token (first 20 chars): {}", accessToken != null && accessToken.length() > 20 ? accessToken.substring(0, 20) + "..." : accessToken);
+        logger.info("Access Token {}", accessToken);
 
         var accId = JwtUtil.getUsernameFromToken(accessToken);
         logger.info("Extracted accId from token: {}", accId);
@@ -149,7 +149,7 @@ public class LoginController {
         logger.info("Request Method: GET");
         logger.info("Client IP: {}", httpServletRequest.getRemoteAddr());
         logger.info("X-Forwarded-For: {}", httpServletRequest.getHeader("X-Forwarded-For"));
-        logger.info("DP Token (first 20 chars): {}", dpToken != null && dpToken.length() > 20 ? dpToken.substring(0, 20) + "..." : dpToken);
+        logger.info("DP Token {}", dpToken);
 
         if(StringUtils.isBlank(dpToken)){
             logger.warn("Request failed - dpToken is blank");
@@ -366,7 +366,7 @@ public class LoginController {
             return errorResponse;
         }
 
-        logger.info("DP Token generated (first 30 chars): {}", token.length() > 30 ? token.substring(0, 30) + "..." : token);
+        logger.info("DP Token generated{}", token);
         logger.info("DP Token full length: {}", token.length());
 
         String clientIP = httpServletRequest.getHeader("X-Forwarded-For");
@@ -453,7 +453,7 @@ public class LoginController {
             return errorResponse;
         }
 
-        logger.info("DP Token generated (first 30 chars): {}", token.length() > 30 ? token.substring(0, 30) + "..." : token);
+        logger.info("DP Token generated{}",  token);
         logger.info("DP Token full length: {}", token.length());
 
         val cookie =
@@ -612,7 +612,7 @@ public class LoginController {
         logger.info("Request Method: POST");
         logger.info("Client IP: {}", httpServletRequest.getRemoteAddr());
         logger.info("X-Forwarded-For: {}", httpServletRequest.getHeader("X-Forwarded-For"));
-        logger.info("DP Token (first 20 chars): {}", dpToken != null && dpToken.length() > 20 ? dpToken.substring(0, 20) + "..." : dpToken);
+        logger.info("DP Token  {}",dpToken);
         logger.info("Request Body - InternalNoPicsUserId: {}, CaseRef: {}, OTP: {}",
                     request != null ? request.getInternalNoPicsUserId() : "null",
                     request != null ? request.getCaseRef() : "null",
