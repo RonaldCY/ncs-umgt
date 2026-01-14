@@ -505,6 +505,7 @@ public class LoginController {
         logger.info("Request Method: POST");
         logger.info("Client IP: {}", httpServletRequest.getRemoteAddr());
         logger.info("X-Forwarded-For: {}", httpServletRequest.getHeader("X-Forwarded-For"));
+        logger.info("Assess Token: {}", assessToken);
 
         HttpHeaders requestHeaders = resetRequestHeader(httpServletRequest);
         String apiPath = "/api/v1/internal/authorization/user-info";
