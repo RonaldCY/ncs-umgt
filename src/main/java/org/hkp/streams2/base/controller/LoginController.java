@@ -170,8 +170,13 @@ public class LoginController {
         }
 
         Map<String, String> queryParams = new HashMap<>();
-        queryParams.put("ClientIP", httpServletRequest.getHeader("X-Forwarded-For"));
-        queryParams.put("AppID", dpAppId);
+        String clientIP = httpServletRequest.getHeader("X-Forwarded-For");
+        if (clientIP != null && !clientIP.isEmpty()) {
+            clientIP = clientIP.split(",")[0].trim();
+        } else {
+            clientIP = httpServletRequest.getRemoteAddr();
+        }
+        queryParams.put("ClientIP", clientIP);        queryParams.put("AppID", dpAppId);
         queryParams.put("DPToken", dpToken);
         logger.info("Query params for DP service - ClientIP: {}, AppID: {}", queryParams.get("ClientIP"), dpAppId);
 
