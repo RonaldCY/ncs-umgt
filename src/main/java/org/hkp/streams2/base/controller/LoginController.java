@@ -499,18 +499,18 @@ public class LoginController {
 
     @PostMapping(path="/api/v1/internal/authorization/user-info")
     public ResponseEntity<ResponseWrapper> internalAuthorizationUserInfo(HttpServletRequest httpServletRequest,
-                                                                         @CookieValue("assess_token") String assessToken){
+                                                                         @CookieValue("access_token") String accessToken){
 
         logger.info("========== API Request: /api/v1/internal/authorization/user-info ==========");
         logger.info("Request Method: POST");
         logger.info("Client IP: {}", httpServletRequest.getRemoteAddr());
         logger.info("X-Forwarded-For: {}", httpServletRequest.getHeader("X-Forwarded-For"));
-        logger.info("Assess Token: {}", assessToken);
+        logger.info("Assess Token: {}", accessToken);
 
         HttpHeaders requestHeaders = resetRequestHeader(httpServletRequest);
         String apiPath = "/api/v1/internal/authorization/user-info";
 
-        if(StringUtils.isBlank(assessToken)){
+        if(StringUtils.isBlank(accessToken)){
             logger.warn("Request failed - access token is blank");
             ResponseEntity<ResponseWrapper> errorResponse = SystemResponseHelper.notFound();
             logger.info("Response Status: {}, Message: Not Found", errorResponse.getStatusCode());
@@ -526,8 +526,8 @@ public class LoginController {
         String loginType = null;
 
         try {
-            accId = JwtUtil.getUsernameFromToken(assessToken);
-            val claims = JwtUtil.getAllClaimsFromToken(assessToken);
+            accId = JwtUtil.getUsernameFromToken(accessToken);
+            val claims = JwtUtil.getAllClaimsFromToken(accessToken);
             if(claims == null){
                 logger.error("Claims object is null");
             }else{
