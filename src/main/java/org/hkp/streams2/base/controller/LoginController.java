@@ -212,16 +212,16 @@ public class LoginController {
 
         // Validate cn from DP service matches UI in token
         String cn = jsonResult.getString("cn");
+        logger.debug("cn: {}",cn);
         if(StringUtils.isNotBlank(cn)){
             String sanitizedCn = sanitizeUi(cn);
-            String sanitizedTokenUi = sanitizeUi(uiFromToken);
-            if(!StringUtils.equals(sanitizedCn, sanitizedTokenUi)){
-                logger.warn("UI mismatch - Token UI: {}, DP Service CN: {}", sanitizedTokenUi, sanitizedCn);
+            if(!StringUtils.equals(sanitizedCn, uiFromToken)){
+                logger.warn("UI mismatch - Token UI: {}, DP Service CN: {}", uiFromToken, sanitizedCn);
                 ResponseEntity<ResponseWrapper> errorResponse = SystemResponseHelper.notFound();
                 logger.info("Response Status: {}, Message: Unauthorized - UI mismatch", errorResponse.getStatusCode());
                 return errorResponse;
             }
-            logger.info("UI validation passed - Token UI matches DP Service CN: {}", sanitizedTokenUi);
+            logger.info("UI validation passed - Token UI matches DP Service CN: {}", uiFromToken);
         }
 
         List<String> akPostList = jsonResult.getList("DPSSOPOSTCODE", String.class);
