@@ -38,7 +38,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 @RestController
-@RequestMapping("/internal-usr-mgmt-svc")
+@RequestMapping("internal-usr-mgmt-svc")
 public class LoginController {
 
     private final Logger logger = LogManager.getLogger(LoginController.class);
@@ -176,9 +176,10 @@ public class LoginController {
         } else {
             clientIP = httpServletRequest.getRemoteAddr();
         }
-        queryParams.put("ClientIP", clientIP);        queryParams.put("AppID", dpAppId);
+        queryParams.put("ClientIP", clientIP);
+        queryParams.put("AppID", dpAppId);
         queryParams.put("DPToken", dpToken);
-        logger.info("Query params for DP service - ClientIP: {}, AppID: {}", queryParams.get("ClientIP"), dpAppId);
+        logger.info("Query params for DP service - ClientIP: {}, AppID: {} , DPToken: {}", queryParams.get("ClientIP"), dpAppId,dpToken);
 
         var result = userManagementServiceClient.getRequestForUserManagementWithGet(resetRequestHeader(httpServletRequest), "GetUserAttribute", queryParams);
 
