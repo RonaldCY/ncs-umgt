@@ -151,8 +151,9 @@ public class LoginController {
         logger.info("Client IP: {}", httpServletRequest.getRemoteAddr());
         logger.info("X-Forwarded-For: {}", httpServletRequest.getHeader("X-Forwarded-For"));
         logger.info("DP Token {}", dpToken);
+        logger.info("DP dp_token {}", dp_token);
 
-        if(StringUtils.isBlank(dpToken)){
+        if(StringUtils.isBlank(dpToken) && StringUtils.isBlank(dp_token)){
             logger.warn("Request failed - dpToken is blank");
             ResponseEntity<ResponseWrapper> errorResponse = SystemResponseHelper.notFound();
             logger.info("Response Status: {}, Message: Not Found", errorResponse.getStatusCode());
@@ -179,9 +180,9 @@ public class LoginController {
         }
         queryParams.put("ClientIP", clientIP);
         queryParams.put("AppID", dpAppId);
-        String encoded = URLEncoder.encode(dpToken, StandardCharsets.UTF_8);
+        String encoded = URLEncoder.encode(StringUtils.isNotBlank(dpToken)?dpToken:dp_token, StandardCharsets.UTF_8);
         queryParams.put("DPToken", encoded);
-        logger.info("Query params for DP service - ClientIP: {}, AppID: {} , DPToken: {}", queryParams.get("ClientIP"), dpAppId,dpToken);
+        logger.info("Query params for DP service - ClientIP: {}, AppID: {} , DPToken: {},dp_token: {}", queryParams.get("ClientIP"), dpAppId,dpToken,dp_token);
 
         var result = userManagementServiceClient.getRequestForUserManagementWithGet(resetRequestHeader(httpServletRequest), "", queryParams);
 
