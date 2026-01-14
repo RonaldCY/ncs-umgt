@@ -189,7 +189,7 @@ public class LoginController {
         String cn = null;
         List<String> akPostList = new ArrayList<>();
         List<PicsFdaPostHistoryDisplay> postingList = new ArrayList<>();
-        if (StringUtils.isBlank(dpToken)) {
+        if (StringUtils.isNotBlank(dpToken)) {
             var result = userManagementServiceClient.getRequestForUserManagementWithGet(resetRequestHeader(httpServletRequest), "", queryParams);
 
             if(result == null || result.getBody() == null){
@@ -241,19 +241,11 @@ public class LoginController {
         logger.info("Found {} active postings", postingList != null ? postingList.size() : 0);
 
         InternalNoPicsUser internalUser = null;
-        if(CollectionUtils.isEmpty(postingList) && StringUtils.isNotBlank(dpToken)){
-            logger.info("No postings found, checking cn: {}", cn);
-            if(StringUtils.isBlank(cn)){
-                logger.warn("CN is blank");
-                ResponseEntity<ResponseWrapper> errorResponse = SystemResponseHelper.notFound();
-                logger.info("Response Status: {}, Message: Not Found", errorResponse.getStatusCode());
-                return errorResponse;
-            }
+        logger.debug("dpToken: {}, postingList:{}", dpToken,postingList);
+        if(CollectionUtils.isEmpty(postingList)){
             internalUser = internalUserService.getInternalNoPicsUserByUi(sanitizeUi(cn));
             logger.info("Internal non-PICS user found: {}", internalUser != null);
-        }else{
-            internalUser = internalUserService.getInternalNoPicsUserByUi(sanitizeUi(uiFromToken));
-            logger.info("Internal non-PICS user found: {}", internalUser != null);
+            return SystemResponseHelper.ok("Get Active Posting Successfully", new PostingWrapper("NONPICS", null, internalUser));
         }
 
         if(CollectionUtils.isEmpty(postingList) && internalUser == null){
