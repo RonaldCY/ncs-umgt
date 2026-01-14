@@ -28,7 +28,7 @@ public class MaintenanceAlertExternalController {
     public ResponseEntity<ResponseWrapper> searchMaintenanceAlertList(@RequestHeader(value = "accUi") String accUi,
                                                                       @RequestHeader(value = "accId") String accId,
                                                                       @RequestHeader(value = "loginType") String loginType) {
-        val result = maintenanceAlertService.searchMaintenanceAlert(loginType);
+        val result = maintenanceAlertService.searchMaintenanceAlert(accId,loginType);
         return SystemResponseHelper.ok("Search MaintenanceAlert List successfully", result);
     }
 

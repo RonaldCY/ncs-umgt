@@ -81,18 +81,18 @@ public class InternalPicsUserController {
                                                                 @RequestHeader(value="accId") String accId,
                                                                 @RequestHeader(value="loginType") String loginType){
         request.setRoleType("I");
-        val result  = roleService.searchSelectRoleList(request);
+        val result  = roleService.searchSelectRoleList(request,accId,loginType);
         return SystemResponseHelper.ok("Search Internal User Select Role List successfully", result);
     }
 
     @PostMapping("/api/v1/internal-pics-user/fetch-user-list")
     public ResponseEntity<ResponseWrapper> fetchAllUsers(@RequestBody SearchUserRequest request,
                                                                   @RequestHeader(value="accUi") String accUi,
-                                                                  @RequestHeader(value="accId") String accId
-//            , @RequestHeader(value="loginType") String loginType
+                                                                  @RequestHeader(value="accId") String accId,
+                                                                  @RequestHeader(value="loginType") String loginType
     ) throws SystemException {
 
-        val result = internalPicsUserService.fetchAllUsers(request);
+        val result = internalPicsUserService.fetchAllUsers(request,accId,loginType);
         return SystemResponseHelper.ok("Search Internal User successfully", result);
     }
 
@@ -110,7 +110,7 @@ public class InternalPicsUserController {
                                                              @RequestHeader(value="accUi") String accUi,
                                                              @RequestHeader(value="accId") String accId,
                                                              @RequestHeader(value="loginType") String loginType){
-        val result = internalPicsUserService.loadUserProfile(request);
+        val result = internalPicsUserService.loadUserProfile(request,accId,loginType);
         return SystemResponseHelper.ok("Load InternalPicsUser successfully", result);
     }
 
@@ -128,7 +128,7 @@ public class InternalPicsUserController {
                                                            @RequestHeader(value="accUi") String accUi,
                                                            @RequestHeader(value="accId") String accId,
                                                            @RequestHeader(value="loginType") String loginType){
-        val result = internalPicsUserService.deletedUserProfile(request,accId);
+        val result = internalPicsUserService.deletedUserProfile(request,accId,loginType);
         return SystemResponseHelper.ok("delete InternalPicsUser successfully", result);
     }
 
@@ -145,7 +145,7 @@ public class InternalPicsUserController {
     public ResponseEntity<ResponseWrapper> updCaseRefByUserId(@RequestHeader(value="accUi") String accUi,
                                                               @RequestHeader(value="accId") String accId,
                                                               @RequestHeader(value="loginType") String loginType)throws SystemException{
-        val result = internalPicsUserService.loadCaseRefByUserId(accId);
+        val result = internalPicsUserService.loadCaseRefByUserId(accId,loginType);
         return SystemResponseHelper.ok("Load Case Reference successfully", result);
     }
 

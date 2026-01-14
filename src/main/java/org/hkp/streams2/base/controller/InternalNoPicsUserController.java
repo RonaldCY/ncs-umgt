@@ -74,11 +74,11 @@ public class InternalNoPicsUserController {
     @PostMapping("/api/v1/internal-no-pics-user/search-no-pics-user")
     public ResponseEntity<ResponseWrapper> searchInternalNoPics(@RequestBody SearchNoPicsUserRequest request,
                                                          @RequestHeader(value="accUi") String accUi,
-                                                         @RequestHeader(value="accId") String accId
-//            , @RequestHeader(value="loginType") String loginType
+                                                         @RequestHeader(value="accId") String accId,
+                                                         @RequestHeader(value="loginType") String loginType
     ) throws SystemException {
 
-        val result = internalNoPicsUserService.searchInternalNoPics(request);
+        val result = internalNoPicsUserService.searchInternalNoPics(request,accId,loginType);
         return SystemResponseHelper.ok("Search InternalNoPicsUser successfully", result);
     }
 
@@ -86,12 +86,12 @@ public class InternalNoPicsUserController {
     public ResponseEntity<ResponseWrapper> createUserProfile(@RequestBody CreateInternalNoPicsUserReq request,
                                                              @RequestHeader(value="accUi") String accUi,
                                                              @RequestHeader(value="accId") String accId
-            , @RequestHeader(value="loginType") String loginType
+                                                            , @RequestHeader(value="loginType") String loginType
     ) throws SystemException {
         request.getUserInfo().setCreateByType(loginType);
         request.getUserInfo().setUpdateByType(loginType);
 
-        val result = internalNoPicsUserService.createInternalNoPics(request, accId);
+        val result = internalNoPicsUserService.createInternalNoPics(request, accId,loginType);
         return SystemResponseHelper.ok("Create InternalNoPicsUser successfully", result);
     }
 
@@ -100,7 +100,7 @@ public class InternalNoPicsUserController {
                                                            @RequestHeader(value="accUi") String accUi,
                                                            @RequestHeader(value="accId") String accId,
                                                            @RequestHeader(value="loginType") String loginType){
-        val result = internalNoPicsUserService.loadInternalNoPicsUser(request);
+        val result = internalNoPicsUserService.loadInternalNoPicsUser(request,accId,loginType);
         return SystemResponseHelper.ok("Load InternalNoPicsUser successfully", result);
     }
 
@@ -111,7 +111,7 @@ public class InternalNoPicsUserController {
                                                              @RequestHeader(value="loginType") String loginType) throws SystemException {
         request.getInternalNoPicsUserInfo().setUpdateByType(loginType);
 
-        val result = internalNoPicsUserService.updateInternalNoPics(request,accId);
+        val result = internalNoPicsUserService.updateInternalNoPics(request,accId,loginType);
         return SystemResponseHelper.ok("update InternalNoPicsUser successfully", result);
     }
 
@@ -128,7 +128,7 @@ public class InternalNoPicsUserController {
     public ResponseEntity<ResponseWrapper> updCaseRefByUserId(@RequestHeader(value="accUi") String accUi,
                                                               @RequestHeader(value="accId") String accId,
                                                               @RequestHeader(value="loginType") String loginType)throws SystemException{
-        val result = internalNoPicsUserService.loadCaseRefByUserId(accId);
+        val result = internalNoPicsUserService.loadCaseRefByUserId(accId,loginType);
         return SystemResponseHelper.ok("Load Case Reference successfully", result);
     }
 

@@ -1,9 +1,10 @@
 package org.hkp.streams2.base.dto.internal_no_pics_user.search;
 
 import lombok.Data;
+import org.hkp.streams2.base.criteria.Criteria;
 
 @Data
-public class SearchNoPicsUserRequest {
+public class SearchNoPicsUserRequest extends Criteria {
 
     private String officerUi;
 

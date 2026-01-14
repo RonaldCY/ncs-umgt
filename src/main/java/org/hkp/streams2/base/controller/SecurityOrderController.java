@@ -28,8 +28,11 @@ public class SecurityOrderController {
 
 
     @GetMapping("/api/v1/security-order/disclaimer")
-    public ResponseEntity<ResponseWrapper> getLandingInfo(){
-        val result = securityOrderService.getLandingInfo();
+    public ResponseEntity<ResponseWrapper> getLandingInfo(
+            @RequestHeader(value="accUi") String accUi,
+            @RequestHeader(value="accId") String accId
+            ,@RequestHeader(value="loginType") String loginType){
+        val result = securityOrderService.getLandingInfo(accId,loginType);
         return SystemResponseHelper.ok("Get Disclaimer successfully", result);
     }
 

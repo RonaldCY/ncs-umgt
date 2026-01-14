@@ -8,6 +8,9 @@ import org.apache.commons.lang3.tuple.Pair;
 import com.fasterxml.uuid.Generators;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.hkp.streams2.base.audit.AuditActionType;
+import org.hkp.streams2.base.audit.AuditLoginType;
+import org.hkp.streams2.base.audit.AuditTrailApi;
 import org.hkp.streams2.base.dao.config_table.ConfigTableDao;
 import org.hkp.streams2.base.dao.password_history.PasswordHistoryDao;
 import org.hkp.streams2.base.dao.staff_user_role.StaffUserRoleDao;
@@ -100,18 +103,28 @@ public class UserService {
 
     private static final Integer maxLength = 7;
     private static final Integer minLength = 4;
-
-    public SearchResponse<User> searchUserListForInternal(SearchUserListRequest request) {
+    @Autowired
+    private AuditTrailApi auditTrailApi;
+    public SearchResponse<User> searchUserListForInternal(SearchUserListRequest request, String accId,String loginType) {
         logger.info("search user List");
 
         val result = dao.findUsers(request);
         val count = dao.countSearchUser(request);
 
+        auditTrailApi.simpleLog(AuditTrailApi.AuditContext.simpleLogBuilder(
+                AuditLoginType.fromValue(loginType),
+                accId,
+                "",
+                "Search Staff User List",
+                AuditActionType.SEARCH.getValue(),
+                "Search Criteria Request \n" + request.toMap()
+        ).build());
+
         logger.info("Done search user List");
         return new SearchResponse<>(result, count);
     }
 
-    public SearchResponse<User> searchExternalUserList(SearchUserListRequest request, String accId) {
+    public SearchResponse<User> searchExternalUserList(SearchUserListRequest request, String accId,String loginType) {
         logger.info("search user List");
 
         User user = dao.findActiveUserById(accId);
@@ -119,6 +132,15 @@ public class UserService {
 
         val result = dao.findExternalUsers(request);
         val count = dao.countSearchExternalUser(request);
+
+        auditTrailApi.simpleLog(AuditTrailApi.AuditContext.simpleLogBuilder(
+                AuditLoginType.fromValue(loginType),
+                accId,
+                "",
+                "Search Staff User List",
+                AuditActionType.SEARCH.getValue(),
+                "Search Criteria Request \n" + request.toMap()
+        ).build());
 
         logger.info("Done search user List");
         return new SearchResponse<>(result, count);
@@ -304,6 +326,7 @@ public class UserService {
         User editedUser = dao.findUserByIdIgnoreCheckingDisableAndDelete(corporateUserResponse.getId());
 //        User loginUser = userMapper.findUserByIdIgnoreCheckingDisableAndDelete(Integer.parseInt(userId));
 
+        User userOld = dao.findActiveUserById(corporateUserResponse.getId().toString());
         // save origin password before encode, for update into LDAP
         String encodedNewPassword = null;
         if (StringUtils.isNotBlank(corporateUserResponse.getPassword())) {
@@ -341,42 +364,21 @@ public class UserService {
         if (corporateUserResponse.getPassword() != null) {
             insertPasswordHistory(editedUser.getId(), encodedNewPassword, userId);
         }
-//        // add audit log
-//        MasterData masterData = masterDataMapper.selectMasterDataByCode(corpId);
-//        Date now = new Date();
-//        StringBuffer sb = new StringBuffer();
-//        sb.append("Name = ");
-//        sb.append(loginUser.getStaffName());
-//        sb.append(",Email = ");
-//        sb.append(loginUser.getEmail());
-//        sb.append(",Edited User = ");
-//        sb.append(corporateUserResponse.getStaffName());
-//        sb.append(" of bank " + masterData.getDescription());
-//        String logDetails = sb.toString();
-//
-//        auditLogMapper.insertAuditLog(new AuditLog(now, String.valueOf(loginUser.getId()), loginUser.getStaffName(),
-//                Constant.AUDIT_TYPE_DESCRIPTION_BNK_USER, Constant.AUDIT_ACTION_DESCRIPTION_EDIT, corporateUserResponse.getUserName(), logDetails));
 
-//        if (corporateUserResponse.getPassword() != null) {
-//            if (ldapConnect) {
-//                // update this User in LDAP after the user has been successfully updated in our database
-//                authentication.editUser(corporateUserResponse.getUserName(), password);
-//            }
-
-//            // add audit log
-//            sb = new StringBuffer();
-//            sb.append("Name = ");
-//            sb.append(loginUser.getStaffName());
-//            sb.append(",Email = ");
-//            sb.append(loginUser.getEmail());
-//            sb.append(",Edited User = ");
-//            sb.append(corporateUserResponse.getStaffName());
-//            sb.append(" of bank " + masterData.getDescription());
-//            logDetails = sb.toString();
-//
-//            auditLogMapper.insertAuditLog(new AuditLog(now, String.valueOf(loginUser.getId()), loginUser.getStaffName(),
-//                    Constant.AUDIT_TYPE_DESCRIPTION_BNK_USER, Constant.AUDIT_ACTION_DESCRIPTION_BNK_CHANGE_PASSWORD, corporateUserResponse.getUserName(), logDetails));
-//        }
+        String functionName = "Update Staff User";
+        String action = "UPDATE";
+        String description = "Update Staff User";
+        auditTrailApi.dataLog(
+                AuditTrailApi.AuditContext.dataLogBuilder(
+                        AuditLoginType.fromValue(loginType),
+                        userId,
+                        null,
+                        functionName,
+                        action,
+                        description,
+                        userOld,
+                        corporateUserResponse).build()
+        );
 
         syncUserRoleList(corporateUserResponse,userId);
 
@@ -452,7 +454,6 @@ public class UserService {
 
         CreateUserRequest request = CreateUserMapper.INSTANCE.requestToModel(corporateUserRequest);
 //   ?     User loginUser = userMapper.findUserByIdIgnoreCheckingDisableAndDelete(Integer.parseInt(userId));
-        request.setDisabled(false);
         request.setUserType(loginType);
 
         saveCerFileField(corporateUserRequest,file);
@@ -462,27 +463,20 @@ public class UserService {
 
         if (ObjectUtils.isNotEmpty(createUserResponse)) {
             insertPasswordHistory(createUserResponse.getId(), corporateUserRequest.getPassword(), userId);
-
-//            // add this new User into LDAP after the user has been successfully added into our database
-//            if(ldapConnect) {
-//                authentication.addUser(corporateUserRequest.getUserName(), password);
-//            }
-
-            // add audit log
-//            Date now = new Date();
-//            StringBuffer sb = new StringBuffer();
-//            sb.append("Name = ");
-//            sb.append(loginUser.getStaffName());
-//            sb.append(",Email = ");
-//            sb.append(loginUser.getEmail());
-//            sb.append(",Created User = ");
-//            sb.append(corporateUserRequest.getStaffName());
-//            sb.append(" of bank " + masterData.getDescription());
-//            String logDetails = sb.toString();
-//
-//            auditLogMapper.insertAuditLog(new AuditLog(now, String.valueOf(loginUser.getId()), loginUser.getStaffName(),
-//                    Constant.AUDIT_TYPE_DESCRIPTION_BNK_USER, Constant.AUDIT_ACTION_DESCRIPTION_CREATE,
-//                    corporateUserRequest.getUserName(), logDetails));
+            String functionName = "Create Staff User";
+            String action = "CREATE";
+            String description = "Create Staff User";
+            auditTrailApi.dataLog(
+                    AuditTrailApi.AuditContext.dataLogBuilder(
+                            AuditLoginType.fromValue(loginType),
+                            userId,
+                            null,
+                            functionName,
+                            action,
+                            description,
+                            null,
+                            request).build()
+            );
 
             corporateUserRequest.setId(createUserResponse.getId());
             createUserRoleList(corporateUserRequest.getUserRoleList(),corporateUserRequest.getId(),userId);
@@ -578,9 +572,17 @@ public class UserService {
         ));
     }
 
-    public CreateCorporateUserRequest getCreateCorporateUserRequestById(Long id) {
+    public CreateCorporateUserRequest getCreateCorporateUserRequestById(Long id, String accId, String loginType) {
         CreateCorporateUserRequest corporateUserRequest = new CreateCorporateUserRequest();
 
+        auditTrailApi.simpleLog(AuditTrailApi.AuditContext.simpleLogBuilder(
+                AuditLoginType.fromValue(loginType),
+                accId,
+                "",
+                "View Staff User By Id",
+                "VIEW",
+                "View Staff User By Id"
+        ).build(), id.toString());
         User user = dao.findById(id);
         if (ObjectUtils.isNotEmpty(user)) {
             BeanUtils.copyProperties(user, corporateUserRequest);
@@ -589,6 +591,8 @@ public class UserService {
             if("Manager".equals(user.getType())) corporateUserRequest.setStaffUserRoleList(staffUserRoleDao.getStaffUserRole(user.getId()));
             return corporateUserRequest;
         }
+
+
         return null;
     }
 
@@ -616,24 +620,14 @@ public class UserService {
 
         staffUserRoleDao.batchDelete(corporateUserResponse.getId(),staffUserRoleList,userId);
 
-//        User loginUser = dao.findUserByIdIgnoreCheckingDisableAndDelete(Long.valueOf(userId));
-//            if (result.getStatusCodeValue() == 200) {
-//                MasterData masterData = masterDataMapper.selectMasterDataByCode(corpId);
-//                Date now = new Date();
-//                StringBuffer sb = new StringBuffer();
-//                sb.append("Name = ");
-//                sb.append(loginUser.getStaffName());
-//                sb.append(", Email = ");
-//                sb.append(loginUser.getEmail());
-//                sb.append(", Disabled user: ");
-//                sb.append(editedUser.getStaffName());
-//                sb.append(" of bank " + masterData.getDescription());
-//                String logDetails = sb.toString();
-//
-//                auditLogMapper.insertAuditLog(new AuditLog(now, String.valueOf(loginUser.getId()), loginUser.getStaffName(),
-//                        Constant.AUDIT_TYPE_DESCRIPTION_BNK_USER, Constant.AUDIT_ACTION_DESCRIPTION_DISABLE, editedUser.getUserName(), logDetails));
-//
-
+        auditTrailApi.simpleLog(AuditTrailApi.AuditContext.simpleLogBuilder(
+                AuditLoginType.fromValue(loginType),
+                userId,
+                "",
+                "Delete Staff User",
+                "DELETE",
+                "Delete Staff User"
+        ).build(), corporateUserResponse.getId().toString());
     }
 
     public Map<String, List<String>> changePasswordValidation(ChangePasswordResponse request) {
@@ -716,6 +710,8 @@ public class UserService {
     public void changePassword(String newPassword, Long id, String userId,String loginType) throws SystemException {
         User user = dao.findUserByIdIgnoreCheckingDisableAndDelete(id);
 
+        User userOld = dao.findActiveUserById(userId);
+
         String encodedNewPassword = new UserPasswordEncoder().encode(newPassword);
 
         //Change password
@@ -729,31 +725,21 @@ public class UserService {
 
         insertPasswordHistory(id, encodedNewPassword, userId);
 
-        // update this User in LDAP after the user has been successfully updated in our database
-//            if(ldapConnect) {
-////                LDAPAuthentication authentication = new LDAPAuthentication();
-//                authentication.editUser(user.getUserName(), newPassword);
-//            }
-//            // add audit log
-//            MasterData masterData = masterDataMapper.selectMasterDataByCode(user.getCorpId());
-//            Date now = new Date();
-//            StringBuffer sb = new StringBuffer();
-//            sb.append("Name = ");
-//            sb.append(user.getStaffName());
-//            sb.append(", Email = ");
-//            sb.append(user.getEmail());
-//            sb.append(", Bank = ");
-//            sb.append(masterData.getDescription());
-//            sb.append(", changed password");
-//            String logDetails = sb.toString();
-//
-//            auditLogMapper.insertAuditLog(new AuditLog(now, String.valueOf(user.getId()), user.getStaffName(),
-//                    Constant.AUDIT_TYPE_DESCRIPTION_BNK_USER, Constant.AUDIT_ACTION_DESCRIPTION_CHANGE_PASSWORD, "", logDetails));
-//
-//
-//            return ResponseEntity.ok(new ResponseWrapper(true, 200, "Change Password successful"));
 
-
+        String functionName = "Change Password";
+        String action = "Change Password";
+        String description = "User Change Password";
+        auditTrailApi.dataLog(
+                AuditTrailApi.AuditContext.dataLogBuilder(
+                        AuditLoginType.fromValue(loginType),
+                        userId,
+                        null,
+                        functionName,
+                        action,
+                        description,
+                        userOld,
+                        dao.findActiveUserById(userId)).build()
+        );
     }
 
 

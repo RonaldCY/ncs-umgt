@@ -3,6 +3,9 @@ package org.hkp.streams2.base.service;
 import lombok.val;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.hkp.streams2.base.audit.AuditActionType;
+import org.hkp.streams2.base.audit.AuditLoginType;
+import org.hkp.streams2.base.audit.AuditTrailApi;
 import org.hkp.streams2.base.dto.LabelValueBean;
 import org.hkp.streams2.base.dto.function.create.CreateFunctionRequest;
 import org.hkp.streams2.base.dto.function.create.CreateFunctionResponse;
@@ -36,12 +39,21 @@ public class FunctionService {
 
     @Autowired
     private FunctionDao dao;
-
-    public List<SearchRoleFunctionByTypeList> getFunction(String functionType){
+    @Autowired
+    private AuditTrailApi auditTrailApi;
+    public List<SearchRoleFunctionByTypeList> getFunction(String functionType, String accId,String loginType){
         logger.info("search function map");
 
         val result = dao.getFunctionList(functionType);
 
+        auditTrailApi.simpleLog(AuditTrailApi.AuditContext.simpleLogBuilder(
+                AuditLoginType.fromValue(loginType),
+                accId,
+                "",
+                "Get Function List",
+                AuditActionType.SEARCH.getValue(),
+                "Search Role Function List"
+        ).build());
         logger.info("Done search function map");
         return result;
     }

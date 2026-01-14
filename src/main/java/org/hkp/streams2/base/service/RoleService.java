@@ -4,6 +4,9 @@ import lombok.val;
 import org.apache.commons.lang3.ObjectUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.hkp.streams2.base.audit.AuditActionType;
+import org.hkp.streams2.base.audit.AuditLoginType;
+import org.hkp.streams2.base.audit.AuditTrailApi;
 import org.hkp.streams2.base.dao.role_function.RoleFunctionDao;
 import org.hkp.streams2.base.dto.SearchListResult;
 import org.hkp.streams2.base.dto.role.create.CreateRoleAndFunctionRequest;
@@ -46,31 +49,59 @@ public class RoleService {
 
     @Autowired
     private RoleFunctionDao roleFunctionDao;
-
-    public SearchListResult<SearchRoleResult> searchRoleList(SearchRole request) {
+    @Autowired
+    private AuditTrailApi auditTrailApi;
+    public SearchListResult<SearchRoleResult> searchRoleList(SearchRole request, String accId, String loginType) {
         logger.info("search role list");
 
         val result = dao.searchRole(request);
         val count = dao.countSearchRole(request);
 
+        auditTrailApi.simpleLog(AuditTrailApi.AuditContext.simpleLogBuilder(
+                AuditLoginType.fromValue(loginType),
+                accId,
+                "",
+                "Search Role List",
+                AuditActionType.SEARCH.getValue(),
+                "Search Criteria Request \n" + request.toMap()
+        ).build());
+
         logger.info("Done search role list");
         return new SearchListResult<>(result, count);
     }
 
-    public SearchListResult<Role> searchSelectRoleList(SearchRole request) {
+    public SearchListResult<Role> searchSelectRoleList(SearchRole request, String accId, String loginType) {
         logger.info("search user select role list");
 
         val result = dao.searchSelectRoleList(request);
         val count = dao.countSearchSelectRoleList(request);
 
+        auditTrailApi.simpleLog(AuditTrailApi.AuditContext.simpleLogBuilder(
+                AuditLoginType.fromValue(loginType),
+                accId,
+                "",
+                "Search Role List",
+                AuditActionType.SEARCH.getValue(),
+                "Search Criteria Request \n" + request.toMap()
+        ).build());
+
         logger.info("Done search user select role list");
         return new SearchListResult<>(result, count);
     }
 
-    public SearchRoleDetailResult getRoleDetail(Long id) {
+    public SearchRoleDetailResult getRoleDetail(Long id, String accId, String loginType) {
         logger.info("search role detail");
 
         val result = dao.getRoleDetailResult(id);
+
+        auditTrailApi.simpleLog(AuditTrailApi.AuditContext.simpleLogBuilder(
+                AuditLoginType.fromValue(loginType),
+                accId,
+                "",
+                "View Role Detail By Id",
+                "VIEW",
+                "View Role Detail By Id"
+        ).build(), id.toString());
 
         logger.info("Done search role detail");
         return result;
@@ -131,7 +162,7 @@ public class RoleService {
         return null;
     }
 
-    public CreateRoleResponse createRoleFunction(CreateRoleAndFunctionRequest request, String userId) {
+    public CreateRoleResponse createRoleFunction(CreateRoleAndFunctionRequest request, String userId, String loginType) {
         logger.info("create role function");
 
         Role role = CreateRoleMapper.INSTANCE.dtoToModel(request);
@@ -152,12 +183,29 @@ public class RoleService {
             roleFunctionDao.batchInsert(createRoleFunction, userId);
         }
 
+        String functionName = "Create Role";
+        String action = "CREATE";
+        String description = "Create Role";
+        auditTrailApi.dataLog(
+                AuditTrailApi.AuditContext.dataLogBuilder(
+                        AuditLoginType.fromValue(loginType),
+                        userId,
+                        null,
+                        functionName,
+                        action,
+                        description,
+                        null,
+                        request).build()
+        );
+
         logger.info("Done create role function");
         return CreateRoleMapper.INSTANCE.modelToResponse(updated);
     }
 
-    public UpdateRoleResponse updateRoleFunction(UpdateRoleAndFunctionRequest request, String userId) throws SystemException {
+    public UpdateRoleResponse updateRoleFunction(UpdateRoleAndFunctionRequest request, String userId, String loginType) throws SystemException {
         logger.info("update role function");
+        Role roleOld = dao.findById(request.getId());
+
         int updateRoleType = dao.getRoleType(request);
         if (updateRoleType > 0) {
             roleFunctionDao.deleteByRoleId(userId, request.getId());
@@ -186,16 +234,40 @@ public class RoleService {
             }
         }
 
+        String functionName = "Update Role";
+        String action = "UPDATE";
+        String description = "Update Role";
+        auditTrailApi.dataLog(
+                AuditTrailApi.AuditContext.dataLogBuilder(
+                        AuditLoginType.fromValue(loginType),
+                        userId,
+                        null,
+                        functionName,
+                        action,
+                        description,
+                        roleOld,
+                        request).build()
+        );
+
         logger.info("Done update role function");
         return UpdateRoleMapper.INSTANCE.modelToResponse(updated);
     }
 
-    public void deleteRoleFunction(Role request, String userId) {
+    public void deleteRoleFunction(Role request, String userId, String loginType) {
         logger.info("delete role function");
 
         dao.delete(request, userId);
 
         roleFunctionDao.deleteByRoleId(userId, request.getId());
+
+        auditTrailApi.simpleLog(AuditTrailApi.AuditContext.simpleLogBuilder(
+                AuditLoginType.fromValue(loginType),
+                userId,
+                "",
+                "Delete Role",
+                "DELETE",
+                "Delete Role"
+        ).build(), request.getId().toString());
 
         logger.info("Done delete role function");
     }

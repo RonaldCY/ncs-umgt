@@ -37,7 +37,7 @@ public class RoleController {
                                                           @RequestHeader(value="accUi") String accUi,
                                                           @RequestHeader(value="accId") String accId,
                                                           @RequestHeader(value="loginType") String loginType){
-        val result  = roleService.getRoleDetail(id);
+        val result  = roleService.getRoleDetail(id,accId,loginType);
         return SystemResponseHelper.ok("Search Role Detail successfully", result);
     }
 
@@ -45,9 +45,9 @@ public class RoleController {
     public ResponseEntity<ResponseWrapper> searchRoleList(@RequestBody SearchRole request,
                                                           @RequestHeader(value="accUi") String accUi,
                                                           @RequestHeader(value="accId") String accId
-//            , @RequestHeader(value="loginType") String loginType
+                                                        , @RequestHeader(value="loginType") String loginType
     ){
-        val result  = roleService.searchRoleList(request);
+        val result  = roleService.searchRoleList(request,accId,loginType);
         return SystemResponseHelper.ok("Search Role List successfully", result);
     }
 
@@ -59,7 +59,7 @@ public class RoleController {
         String validationRoleName = roleService.validationRoleName(CreateRoleMapper.INSTANCE.dtoToUpdateModel(request));
         if (StringUtils.isNotBlank(validationRoleName)) throw new SystemException(validationRoleName);
 
-        val result = roleService.createRoleFunction(request, accId);
+        val result = roleService.createRoleFunction(request, accId,loginType);
         return SystemResponseHelper.ok("Create Role successfully", result);
     }
 
@@ -71,7 +71,7 @@ public class RoleController {
         String validationRoleName = roleService.validationRoleName(request);
         if (StringUtils.isNotBlank(validationRoleName)) throw new SystemException(validationRoleName);
 
-        val result = roleService.updateRoleFunction(request, accId);
+        val result = roleService.updateRoleFunction(request, accId,loginType);
         return SystemResponseHelper.ok("Update Role successfully", result);
     }
 
@@ -82,7 +82,7 @@ public class RoleController {
                                                          @RequestHeader(value="loginType") String loginType) throws SystemException {
         if (roleRequest.getRoleName().equals("General User")) throw new SystemException("The General User role is not allowed to be deleted",null);
 
-        roleService.deleteRoleFunction(roleRequest,accId);
+        roleService.deleteRoleFunction(roleRequest,accId,loginType);
     }
 
     @PostMapping("/api/v1/user-management-svc/role")

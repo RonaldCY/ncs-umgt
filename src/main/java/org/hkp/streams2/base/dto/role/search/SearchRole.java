@@ -3,13 +3,14 @@ package org.hkp.streams2.base.dto.role.search;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hkp.streams2.base.criteria.Criteria;
 
 import java.util.List;
 
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class SearchRole {
+public class SearchRole extends Criteria {
 
     private String roleName;
 

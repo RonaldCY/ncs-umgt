@@ -1,0 +1,182 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<!--connect to which mapper namespace-->
+<mapper namespace="TransactionLogNS">
+
+    <sql id="selectFields">
+        id, transaction_id, dt_transaction, at_flag, action_by, 
+        function_id, action, record_id, table_hitted, description, 
+        case_ref, create_time_old, create_by_old, update_time_old, update_by_old, 
+        create_time, create_by, update_time, update_by, deleted, 
+        delete_time, delete_by 
+    </sql>
+
+    <sql id="insertFields">
+        transaction_id, dt_transaction, at_flag, action_by, function_id, 
+        action, record_id, table_hitted, description, case_ref, 
+        create_time_old, create_by_old, update_time_old, update_by_old, 
+        create_time, create_by, update_time, update_by, deleted, delete_time, delete_by
+    </sql>
+
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id" parameterType="TransactionLog" flushCache="true">
+        insert into transaction_log(<include refid="insertFields"></include>)
+        values(
+        #{transactionId}, #{dtTransaction}, #{atFlag}, #{actionBy}, #{functionId},
+        #{action}, #{recordId}, #{tableHitted}, #{description}, #{caseRef},
+        #{createTimeOld}, #{createByOld}, #{updateTimeOld}, #{updateByOld},
+        CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy})
+    </insert>
+
+    <update id="update" parameterType="TransactionLog">
+        update transaction_log
+        set 
+            transaction_id = #{transactionId},
+            dt_transaction = #{dtTransaction},
+            at_flag = #{atFlag},
+            action_by = #{actionBy},
+            function_id = #{functionId},
+            action = #{action},
+            record_id = #{recordId},
+            table_hitted = #{tableHitted},
+            description = #{description},
+            case_ref = #{caseRef},
+            create_time_old = #{createTimeOld},
+            create_by_old = #{createByOld},
+            update_time_old = #{updateTimeOld},
+            update_by_old = #{updateByOld},
+
+            update_by = #{updateBy},
+            update_time = CURRENT_TIMESTAMP(6)
+        where id = #{id}
+        and update_time = #{updateTime}
+        and deleted = 0
+    </update>
+
+    <select id="findById" resultType="TransactionLog">
+        select
+        <include refid="selectFields"></include>
+        from transaction_log
+        where id = #{id}
+        and deleted = 0
+    </select>
+
+    <sql id="criteria_fragment">
+        <if test="id != null">
+            and id = #{id}
+        </if>
+        <if test="transactionId != null">
+            and transaction_id = #{transactionId}
+        </if>
+        <if test="dtTransaction != null">
+            and dt_transaction = #{dtTransaction}
+        </if>
+        <if test="atFlag != null">
+            and at_flag = #{atFlag}
+        </if>
+        <if test="actionBy != null">
+            and action_by = #{actionBy}
+        </if>
+        <if test="functionId != null">
+            and function_id = #{functionId}
+        </if>
+        <if test="action != null">
+            and action = #{action}
+        </if>
+        <if test="recordId != null">
+            and record_id = #{recordId}
+        </if>
+        <if test="tableHitted != null">
+            and table_hitted = #{tableHitted}
+        </if>
+        <if test="description != null">
+            and description = #{description}
+        </if>
+        <if test="caseRef != null">
+            and case_ref = #{caseRef}
+        </if>
+        <if test="createTimeOld != null">
+            and create_time_old = #{createTimeOld}
+        </if>
+        <if test="createByOld != null">
+            and create_by_old = #{createByOld}
+        </if>
+        <if test="updateTimeOld != null">
+            and update_time_old = #{updateTimeOld}
+        </if>
+        <if test="updateByOld != null">
+            and update_by_old = #{updateByOld}
+        </if>
+        <if test="createTime != null">
+            and create_time = #{createTime}
+        </if>
+        <if test="createBy != null">
+            and create_by = #{createBy}
+        </if>
+        <if test="updateTime != null">
+            and update_time = #{updateTime}
+        </if>
+        <if test="updateBy != null">
+            and update_by = #{updateBy}
+        </if>
+        <if test="deleted != null">
+            and deleted = #{deleted}
+        </if>
+        <if test="deleteTime != null">
+            and delete_time = #{deleteTime}
+        </if>
+        <if test="deleteBy != null">
+            and delete_by = #{deleteBy}
+        </if>
+    </sql>
+
+    <select id="findByCriteria" resultType="TransactionLog">
+        select
+        <include refid="selectFields"></include>
+        from transaction_log
+        where deleted = 0
+        <include refid="criteria_fragment"></include>
+        order by id asc
+    </select>
+
+    <select id="countByCriteria" resultType="int">
+        select count(1)
+        from transaction_log where deleted = 0
+        <include refid="criteria_fragment"></include>
+    </select>
+
+    <update id="delete" parameterType="TransactionLog">
+        update transaction_log
+
+        set
+        delete_by = #{deleteBy},
+        deleted = 1,
+        delete_time = CURRENT_TIMESTAMP(6)
+
+        where id = #{id}
+        and deleted = 0
+    </update>
+
+    <select id="checkRightByCriteria" resultType="boolean">
+        select 1 = 0
+    </select>
+
+    <select id="checkRightByEntityId" resultType="boolean">
+        select 1 = 0
+    </select>
+
+    <insert id="batchInsert">
+        insert into transaction_log(<include refid="insertFields"></include>)
+        values
+        <foreach collection="modelList" item="model" separator=",">
+        (
+                #{model.transactionId}, #{model.dtTransaction}, #{model.atFlag}, #{model.actionBy}, #{model.functionId},
+                #{model.action}, #{model.recordId}, #{model.tableHitted}, #{model.description}, #{model.caseRef},
+                #{model.createTimeOld}, #{model.createByOld}, #{model.updateTimeOld}, #{model.updateByOld},
+                CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy}
+        )
+        </foreach>
+    </insert>
+
+</mapper>

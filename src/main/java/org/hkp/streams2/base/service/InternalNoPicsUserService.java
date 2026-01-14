@@ -5,6 +5,9 @@ import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.hkp.streams2.base.audit.AuditActionType;
+import org.hkp.streams2.base.audit.AuditLoginType;
+import org.hkp.streams2.base.audit.AuditTrailApi;
 import org.hkp.streams2.base.dao.internal_no_pics_user.InternalNoPicsUserDao;
 import org.hkp.streams2.base.dao.internal_pics_user.InternalPicsUserDao;
 import org.hkp.streams2.base.dao.no_pics_user_role.NoPicsUserRoleDao;
@@ -54,11 +57,22 @@ public class InternalNoPicsUserService {
     @Autowired
     private RoleDao roleDao;
 
-    public SearchResponse<SearchNoPicsUserResponse> searchInternalNoPics(SearchNoPicsUserRequest request) {
+    @Autowired
+    private AuditTrailApi auditTrailApi;
+    public SearchResponse<SearchNoPicsUserResponse> searchInternalNoPics(SearchNoPicsUserRequest request, String accId, String loginType) {
         logger.info("search internal No Pics User");
 
         val result = dao.searchInternalNoPics(request);
         val count = dao.countInternalNoPics(request);
+
+        auditTrailApi.simpleLog(AuditTrailApi.AuditContext.simpleLogBuilder(
+                AuditLoginType.fromValue(loginType),
+                accId,
+                "",
+                "Search Internal No Pics User",
+                AuditActionType.SEARCH.getValue(),
+                "Search Criteria Request \n" + request.toMap()
+        ).build());
 
         logger.info("Done search internal No Pics User");
         return new SearchResponse<SearchNoPicsUserResponse>(result, count);
@@ -112,7 +126,7 @@ public class InternalNoPicsUserService {
         return DeleteInternalNoPicsUserMapper.INSTANCE.modelToResponse(internalNoPicsUser);
     }
 
-    public InternalNoPicsUser createInternalNoPics(CreateInternalNoPicsUserReq request, String userId) throws SystemException {
+    public InternalNoPicsUser createInternalNoPics(CreateInternalNoPicsUserReq request, String userId, String loginType) throws SystemException {
         if (request == null || request.getUserInfo() == null || StringUtils.isEmpty(userId)) {
             throw new SystemException("Invalid request: missing user info", null);
         }
@@ -135,10 +149,25 @@ public class InternalNoPicsUserService {
             noPicsUserRoleDao.batchInsertNoPicsUserRoles(request,userId);
         }
 
+        String functionName = "Create Internal No PICS User";
+        String action = "CREATE";
+        String description = "Create Internal No PICS User";
+        auditTrailApi.dataLog(
+                AuditTrailApi.AuditContext.dataLogBuilder(
+                        AuditLoginType.fromValue(loginType),
+                        userId,
+                        null,
+                        functionName,
+                        action,
+                        description,
+                        null,
+                        request).build()
+        );
+
         return internalNoPicsUser;
     }
 
-    public InternalNoPicsUserDetails loadInternalNoPicsUser(SrchAllUserResult request) {
+    public InternalNoPicsUserDetails loadInternalNoPicsUser(SrchAllUserResult request, String accId, String loginType) {
         InternalNoPicsUserDetails internalNoPicsUserDetails = new InternalNoPicsUserDetails();
         if (request == null || request.getId() == null) {
             return internalNoPicsUserDetails;
@@ -154,10 +183,20 @@ public class InternalNoPicsUserService {
             List<Long> roleResultList = roleDao.selectRolesByRoleIds(userRoles);
             internalNoPicsUserDetails.setRoleResultList(roleResultList);
         }
+
+        auditTrailApi.simpleLog(AuditTrailApi.AuditContext.simpleLogBuilder(
+                AuditLoginType.fromValue(loginType),
+                accId,
+                "",
+                "View Internal No PICS User",
+                "VIEW",
+                "View Internal No PICS User"
+        ).build(),request.getId().toString());
+
         return internalNoPicsUserDetails;
     }
 
-    public Boolean updateInternalNoPics(InternalNoPicsUserDetails request, String userId) throws SystemException {
+    public Boolean updateInternalNoPics(InternalNoPicsUserDetails request, String userId, String loginType) throws SystemException {
         if (request == null || request.getInternalNoPicsUserInfo() == null || StringUtils.isEmpty(userId)) {
             logger.info("Invalid request");
             throw new SystemException("Invalid request", null);
@@ -173,7 +212,7 @@ public class InternalNoPicsUserService {
 
         List<Long> roleList = request.getRoleResultList();
 
-        InternalNoPicsUser oldPicsUserInfo = dao.findNoPicsUserById(userInfo.getId());
+        InternalNoPicsUser oldNoPicsUserInfo = dao.findNoPicsUserById(userInfo.getId());
         List<Long> oldUserRoles = noPicsUserRoleDao.findNoPicsUserRoles(userInfo.getId());
 
         List<Long> addRoles = new ArrayList<>(roleList);
@@ -190,14 +229,30 @@ public class InternalNoPicsUserService {
             noPicsUserRoleDao.addNoPicsUserRoles(addRoles, userInfo.getId(), userId,request.getInternalNoPicsUserInfo().getUpdateByType());
         }
         if (!updRoles.isEmpty()) {
-            List<NoPicsUserRole> noPicsUserRoles = noPicsUserRoleDao.getNoPicsUserRolesByAkPost(updRoles, oldPicsUserInfo);
+            List<NoPicsUserRole> noPicsUserRoles = noPicsUserRoleDao.getNoPicsUserRolesByAkPost(updRoles, oldNoPicsUserInfo);
             noPicsUserRoleDao.updateNoPicsUserRoles(noPicsUserRoles, userInfo, userId,request.getInternalNoPicsUserInfo().getUpdateByType());
         }
         if (!delRoles.isEmpty()) {
-            noPicsUserRoleDao.delNoPicsUserRoles(delRoles, oldPicsUserInfo.getId(), userId,request.getInternalNoPicsUserInfo().getUpdateByType());
+            noPicsUserRoleDao.delNoPicsUserRoles(delRoles, oldNoPicsUserInfo.getId(), userId,request.getInternalNoPicsUserInfo().getUpdateByType());
         }
 
         dao.updNoPicsUserById(userInfo);
+
+        String functionName = "Update Internal No Pics User";
+        String action = "UPDATE";
+        String description = "Update Internal No Pics User";
+        auditTrailApi.dataLog(
+                AuditTrailApi.AuditContext.dataLogBuilder(
+                        AuditLoginType.fromValue(loginType),
+                        userId,
+                        null,
+                        functionName,
+                        action,
+                        description,
+                        oldNoPicsUserInfo,
+                        dao.findNoPicsUserById(userInfo.getId())).build()
+        );
+
         return true;
     }
 
@@ -215,10 +270,28 @@ public class InternalNoPicsUserService {
         noPicsUserRoleDao.moveAllRolesOfNoPicsUser(picsUser, userId,loginType);
         dao.delNoPicsUser(request.getId(), userId,loginType);
 
+        auditTrailApi.simpleLog(AuditTrailApi.AuditContext.simpleLogBuilder(
+                AuditLoginType.fromValue(loginType),
+                userId,
+                "",
+                "Delete Internal No Pics",
+                "DELETE",
+                "Delete Internal No Pics"
+        ).build(), String.valueOf(request.getId()));
+
         return true;
     }
 
-    public InternalNoPicsUser loadCaseRefByUserId(String accId){
+    public InternalNoPicsUser loadCaseRefByUserId(String accId,String loginType){
+        auditTrailApi.simpleLog(AuditTrailApi.AuditContext.simpleLogBuilder(
+                AuditLoginType.fromValue(loginType),
+                accId,
+                "",
+                "View Case Reference",
+                "VIEW",
+                "View Case Reference"
+        ).build(), accId);
+
         return dao.findById(Long.valueOf(accId));
     }
 
@@ -234,6 +307,21 @@ public class InternalNoPicsUserService {
         }
 
         dao.updateCaseReferenceByNonPicsUserId(Long.valueOf(accId), request.getCaseReference(),loginType);
+
+        String functionName = "Change Reference";
+        String action = "UPDATE";
+        String description = "User Change Reference";
+        auditTrailApi.dataLog(
+                AuditTrailApi.AuditContext.dataLogBuilder(
+                        AuditLoginType.fromValue(loginType),
+                        accId,
+                        null,
+                        functionName,
+                        action,
+                        description,
+                        sourcePicsUser,
+                        request).build()
+        );
 
         return dao.findById(Long.valueOf(accId));
     }

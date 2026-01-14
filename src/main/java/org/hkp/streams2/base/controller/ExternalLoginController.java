@@ -8,6 +8,8 @@ import lombok.val;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.hkp.streams2.base.audit.AuditLoginType;
+import org.hkp.streams2.base.audit.AuditTrailApi;
 import org.hkp.streams2.base.dto.internal_pics_user.PrivilegeItem;
 import org.hkp.streams2.base.dto.login.ExternalAuthRequest;
 import org.hkp.streams2.base.dto.login.GenerateOTPTokenRequest;
@@ -61,6 +63,9 @@ public class ExternalLoginController {
     @Autowired
     private Streams2OrgService streams2OrgService;
 
+    @Autowired
+    private AuditTrailApi auditTrailApi;
+
     @RequestMapping(value = "/api/v1/authorization/ext/otp/generate", method = RequestMethod.POST)
     public ResponseEntity<ResponseWrapper> generateOTPTokenForExternal(
             @RequestBody ExternalAuthRequest externalAuthRequest,
@@ -112,6 +117,15 @@ public class ExternalLoginController {
 //                    Constant.AUDIT_TYPE_DESCRIPTION_ADM, Constant.AUDIT_ACTION_DESCRIPTION_LOGIN_FAILED_LOCKED, "", loginFailedMsg));
             return ResponseEntity.status(530).body(new ResponseWrapper("Account is locked", null));
         }
+
+        auditTrailApi.simpleLog(AuditTrailApi.AuditContext.simpleLogBuilder(
+                AuditLoginType.EXTERNAL,
+                accId,
+                "",
+                "External User One-Time Password Generation",
+                "Generation One-Time Password",
+                "External User One-Time Password Generation"
+        ).build(), accId);
 
         sysMailService.sendOtpForExternal(user.getId(), user.getEmail());
 //        return userService.sendOneTimePassword(user);
@@ -208,6 +222,15 @@ public class ExternalLoginController {
 //                    Constant.AUDIT_TYPE_DESCRIPTION_ADM, Constant.AUDIT_ACTION_DESCRIPTION_LOGIN_FAILED_LOCKED, "", loginFailedMsg));
             return ResponseEntity.status(530).body(new ResponseWrapper("Account is locked", null));
         }
+
+        auditTrailApi.simpleLog(AuditTrailApi.AuditContext.simpleLogBuilder(
+                AuditLoginType.EXTERNAL,
+                accId,
+                "",
+                "External User One-Time Password Resend",
+                "Resend One-Time Password",
+                "External User One-Time Password Resend"
+        ).build(), accId);
 
         sysMailService.sendOtpForExternal(user.getId(), user.getEmail());
 //        return userService.sendOneTimePassword(user);
@@ -349,13 +372,23 @@ public class ExternalLoginController {
 //        auditLogMapper.insertAuditLog(new AuditLog(now, "", ui,
 //                Constant.AUDIT_TYPE_DESCRIPTION_ADM, Constant.AUDIT_ACTION_DESCRIPTION_GENERATE_DP_TOKEN, "", logDetails));
 
+        auditTrailApi.simpleLog(AuditTrailApi.AuditContext.simpleLogBuilder(
+                AuditLoginType.EXTERNAL,
+                user.getId().toString(),
+                "",
+                "External Login - Generate OTP Token",
+                "Generate OTP Token",
+                "External Login - Generate OTP Token for email"
+        ).build(), request.getEmail());
+
         return SystemResponseHelper.ok("Generate Token Success", user.getId());
     }
 
     @PostMapping("/api/v1/external/authorization/logout")
     public ResponseEntity<Object> logout(
             @CookieValue(name = "access_token") String accessToken,
-            HttpServletResponse response) throws SystemException {
+            HttpServletResponse response,
+            @RequestHeader(value="loginType") String loginType) throws SystemException {
 
         var tokenUserId = JwtUtil.getUsernameFromToken(accessToken);
         if(StringUtils.isBlank(tokenUserId)){
@@ -382,6 +415,17 @@ public class ExternalLoginController {
         String logDetails = sb.toString();
 //        auditLogMapper.insertAuditLog(new AuditLog(now, request.getAkPost(), ui,
 //                Constant.AUDIT_TYPE_DESCRIPTION_ADM, Constant.AUDIT_ACTION_DESCRIPTION_LOGIN, "", logDetails));
+
+        auditTrailApi.simpleLog(
+                AuditTrailApi.AuditContext.simpleLogBuilder(
+                        AuditLoginType.fromValue(loginType),
+                        tokenUserId,
+                        "",
+                        "Login Out",
+                        "Login Out",
+                        "User Login Out"
+                ).build(), tokenUserId
+        );
 
         return ResponseEntity.ok(new ResponseWrapper("Login success", null));
     }
@@ -446,6 +490,15 @@ public class ExternalLoginController {
         String logDetails = sb.toString();
 //        auditLogMapper.insertAuditLog(new AuditLog(now, request.getAkPost(), ui,
 //                Constant.AUDIT_TYPE_DESCRIPTION_ADM, Constant.AUDIT_ACTION_DESCRIPTION_LOGIN, "", logDetails));
+
+        auditTrailApi.simpleLog(AuditTrailApi.AuditContext.simpleLogBuilder(
+                AuditLoginType.EXTERNAL,
+                userId,
+                "",
+                "External User Login",
+                "Login",
+                "External User Login"
+        ).build(), userId);
 
         return ResponseEntity.ok(new ResponseWrapper("Login success", null));
     }
@@ -520,7 +573,7 @@ public class ExternalLoginController {
         User user = userService.findActiveUserById(accId);
         privilegeMap = userService.findUserPrivilegesByAccId(user.getId());
         String institutionId = user.getInstitutionId();
-        Streams2Org streams2Org = streams2OrgService.loadStreamsOrgDetail(Long.valueOf(institutionId));
+        Streams2Org streams2Org = streams2OrgService.loadStreamsOrgDetail(Long.valueOf(institutionId),accId,loginType,"");
 
         val userInfo = new ExternalUserInfo();
         if (null != streams2Org){
@@ -539,6 +592,15 @@ public class ExternalLoginController {
         userInfo.setEmail(user.getEmail());
 
         logger.info("after load privilegeMap");
+
+        auditTrailApi.simpleLog(AuditTrailApi.AuditContext.simpleLogBuilder(
+                AuditLoginType.fromValue(loginType),
+                accId,
+                "",
+                "Get User Info",
+                "Search",
+                "Get User Info Succeeded"
+        ).build(), accId);
 
         return SystemResponseHelper.ok("Get User Info Succeeded", userInfo);
     }

@@ -5,6 +5,9 @@ import org.apache.commons.lang3.ObjectUtils;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.hkp.streams2.base.audit.AuditActionType;
+import org.hkp.streams2.base.audit.AuditLoginType;
+import org.hkp.streams2.base.audit.AuditTrailApi;
 import org.hkp.streams2.base.dao.internal_no_pics_user.InternalNoPicsUserDao;
 import org.hkp.streams2.base.dao.internal_pics_user.InternalPicsUserDao;
 import org.hkp.streams2.base.dao.no_pics_user_role.NoPicsUserRoleDao;
@@ -68,7 +71,8 @@ public class InternalPicsUserService {
 
     @Autowired
     private InternalUserDao internalUserDao;
-
+    @Autowired
+    private AuditTrailApi auditTrailApi;
     public SearchInternalPicsUserResponse searchQuery(SearchInternalPicsUserRequest request) {
         logger.info("search internalPicsUser");
 
@@ -115,11 +119,20 @@ public class InternalPicsUserService {
         return DeleteInternalPicsUserMapper.INSTANCE.modelToResponse(internalPicsUser);
     }
 
-    public SearchResponse<SrchAllUserResult> fetchAllUsers(SearchUserRequest request) {
+    public SearchResponse<SrchAllUserResult> fetchAllUsers(SearchUserRequest request, String accId, String loginType) {
         logger.info("search internal User");
 
         val result = dao.fetchAllUsers(request);
         val count = dao.countFetchAllUsers(request);
+
+        auditTrailApi.simpleLog(AuditTrailApi.AuditContext.simpleLogBuilder(
+                AuditLoginType.fromValue(loginType),
+                accId,
+                "",
+                "Search Internal Pics User",
+                AuditActionType.SEARCH.getValue(),
+                "Search Criteria Request \n" + request.toMap()
+        ).build());
 
         logger.info("Done search internal User");
         return new SearchResponse<SrchAllUserResult>(result, count);
@@ -170,31 +183,12 @@ public class InternalPicsUserService {
         return "Create successfully";
     }
 
-    public InternalNoPicsUserDetailResponse loadUserProfile(SrchAllUserResult request) {
+    public InternalNoPicsUserDetailResponse loadUserProfile(SrchAllUserResult request, String accId, String loginType) {
         if (request == null || request.getId() == null) {
             logger.info("Invalid request: missing user info");
             return null;
         }
-        // getUserInfo by userType
-//        InternalUserInfo userInfo;
-//        List<String> userRoles;
-//        if (Constant.PICS_USER.equals(request.getUserType())) {
-//            userInfo = dao.findPicsUserById(request.getId());
-//            if (ObjectUtils.isEmpty(userInfo)) {
-//                return internalUserDetails;
-//            }
-//            userRoles = picsUserRoleDao.findPicsUserRoles(userInfo);
-//        } else if (Constant.NO_PICS_USER.equals(request.getUserType())) {
-//            userInfo = internalNoPicsUserDao.findNoPicsUserById(request.getId());
-//            if (ObjectUtils.isEmpty(userInfo)) {
-//                return internalUserDetails;
-//            }
-//            userRoles = noPicsUserRoleDao.findNoPicsUserRoles(Integer.
-//                    valueOf(userInfo.getSeqNo()));
-//        } else {
-//            return internalUserDetails;
-//        }
-        // setUserInfo
+
        val userInfo = dao.findPicsUserDetailById(request.getId());
 
        val  userRoles = picsUserRoleDao.findPicsUserRoles(userInfo.getId());
@@ -204,6 +198,16 @@ public class InternalPicsUserService {
             List<Long> roleResultList = roleDao.selectRolesByRoleIds(userRoles);
             userInfo.setRoleResultList(roleResultList);
         }
+
+        auditTrailApi.simpleLog(AuditTrailApi.AuditContext.simpleLogBuilder(
+                AuditLoginType.fromValue(loginType),
+                accId,
+                "",
+                "View Internal PICS User",
+                "VIEW",
+                "View Internal PICS User"
+        ).build(),request.getId().toString());
+
         return userInfo;
     }
 
@@ -252,58 +256,25 @@ public class InternalPicsUserService {
 
         dao.updPicsUserById(userInfo);
 
-//        if (Constant.PICS_USER.equals(userInfo.getUserType())) {
-//            InternalUserInfo oldPicsUserInfo = dao.findPicsUserById(userInfo.getId());
-//            List<String> oldUserRoles = picsUserRoleDao.findPicsUserRoles(oldPicsUserInfo);
-//
-//            List<String> addRoles = new ArrayList<>(roleList);
-//            addRoles.removeAll(oldUserRoles);
-//
-//            List<String> delRoles = new ArrayList<>(oldUserRoles);
-//            delRoles.removeAll(roleList);
-//
-//            List<String> updRoles = new ArrayList<>(roleList);
-//            updRoles.retainAll(oldUserRoles);
-//
-//              // 执行对应的数据库操作
-//            if (!addRoles.isEmpty()) {
-//                picsUserRoleDao.addPicsUserRoles(addRoles, userInfo, userId);
-//            }
-//            if (!updRoles.isEmpty()) {
-//                List<PicsUserRole> picsUserRoles = picsUserRoleDao.getPicsUserRolesByAkPost(updRoles, oldPicsUserInfo);
-//                picsUserRoleDao.updatePicsUserRoles(picsUserRoles, userInfo, userId);
-//            }
-//            if (!delRoles.isEmpty()) {
-//                picsUserRoleDao.delPicsUserRoles(delRoles, oldPicsUserInfo, userId);
-//            }
-//
-//
-//            dao.updPicsUserById(userInfo);
-//        }
-//
-//        if (Constant.NO_PICS_USER.equals(userInfo.getUserType())) {
-//            List<String> oldUserRoles = noPicsUserRoleDao.findNoPicsUserRoles(Integer.valueOf(userInfo.getSeqNo()));
-//
-//                List<String> addRoles = new ArrayList<>(roleList);
-//                addRoles.removeAll(oldUserRoles); // 新增角色 = 新列表 - 旧列表
-//
-//                List<String> delRoles = new ArrayList<>(oldUserRoles);
-//                delRoles.removeAll(roleList); // 删除角色 = 旧列表 - 新列表
-//
-//                // 执行批量操作
-//                if (!addRoles.isEmpty()) {
-//                    noPicsUserRoleDao.addNoPicsUserRoles(addRoles, Integer.valueOf(userInfo.getSeqNo()), userId);
-//                }
-//                if (!delRoles.isEmpty()) {
-//                    noPicsUserRoleDao.delNoPicsUserRoles(delRoles, Integer.valueOf(userInfo.getSeqNo()), userId);
-//                }
-//
-//            internalNoPicsUserDao.updNoPicsUserById(userInfo);
-//        }
+        String functionName = "Update Internal Pics User";
+        String action = "UPDATE";
+        String description = "Update Internal Pics User";
+        auditTrailApi.dataLog(
+                AuditTrailApi.AuditContext.dataLogBuilder(
+                        AuditLoginType.fromValue(loginType),
+                        userId,
+                        null,
+                        functionName,
+                        action,
+                        description,
+                        oldPicsUserInfo,
+                        dao.findPicsUserById(userInfo.getId())).build()
+        );
+
         return true;
     }
 
-    public Boolean deletedUserProfile(SrchAllUserResult request, String userId) {
+    public Boolean deletedUserProfile(SrchAllUserResult request, String userId, String loginType) {
         if (request == null || request.getId() == null) {
             logger.info("Invalid request: missing user info");
             return false;
@@ -318,33 +289,14 @@ public class InternalPicsUserService {
         picsUserRoleDao.moveAllRolesOfPicsUser(picsUser, userId);
         dao.delPicsUserById(request.getId(), userId);
 
-//        switch (request.getUserType()) {
-//            case Constant.PICS_USER:
-//                InternalUserInfo picsUser = dao.findPicsUserById(request.getId());
-//                if (picsUser == null) {
-//                    logger.warn("PICS user not found for ID: {}", request.getId());
-//                    return false;
-//                }
-//
-//                picsUserRoleDao.moveAllRolesOfPicsUser(picsUser, userId);
-//                dao.delPicsUserById(request.getId(), userId);
-//                break;
-//
-//            case Constant.NO_PICS_USER:
-//                InternalUserInfo noPicsUser = internalNoPicsUserDao.findNoPicsUserById(request.getId());
-//                if (noPicsUser == null) {
-//                    logger.warn("No-PICS user not found for ID: {}", request.getId());
-//                    return false;
-//                }
-//
-//                noPicsUserRoleDao.moveAllRolesOfNoPicsUser(noPicsUser, userId);
-//                internalNoPicsUserDao.delNoPicsUser(request.getId(), userId);
-//                break;
-//
-//            default:
-//                logger.warn("Unsupported user type: {}", request.getUserType());
-//                return false;
-//        }
+        auditTrailApi.simpleLog(AuditTrailApi.AuditContext.simpleLogBuilder(
+                AuditLoginType.fromValue(loginType),
+                userId,
+                "",
+                "Delete Internal PICS User",
+                "DELETE",
+                "Delete Internal PICS User"
+        ).build(), request.getId().toString());
         return true;
     }
 
@@ -366,10 +318,34 @@ public class InternalPicsUserService {
         targetPicsUser.setUpdateByType(loginType);
         dao.updCaseRefByUserId(targetPicsUser);
 
+        String functionName = "Change Reference";
+        String action = "UPDATE";
+        String description = "User Change Reference";
+        auditTrailApi.dataLog(
+                AuditTrailApi.AuditContext.dataLogBuilder(
+                        AuditLoginType.fromValue(loginType),
+                        accId,
+                        null,
+                        functionName,
+                        action,
+                        description,
+                        sourcePicsUser,
+                        request).build()
+        );
+
         return dao.fetchPicsUserByAkPost(accId);
     }
 
-    public InternalPicsUser loadCaseRefByUserId(String accId){
+    public InternalPicsUser loadCaseRefByUserId(String accId,String loginType){
+
+        auditTrailApi.simpleLog(AuditTrailApi.AuditContext.simpleLogBuilder(
+                AuditLoginType.fromValue(loginType),
+                accId,
+                "",
+                "View Case Reference",
+                "VIEW",
+                "View Case Reference"
+        ).build(), accId);
         return dao.fetchPicsUserByAkPost(accId);
     }
 
@@ -395,7 +371,22 @@ public class InternalPicsUserService {
     }
 
     public void updateCaseRefByAkPost(String akPost, String caseRef,String loginType){
+        InternalPicsUser internalPicsUser = dao.findActiveUserByAPost(Long.valueOf(akPost));
+
         dao.updateCaseRefByAkPost(akPost, caseRef,loginType);
+
+        auditTrailApi.dataLog(
+                AuditTrailApi.AuditContext.dataLogBuilder(
+                        AuditLoginType.PICS,
+                        akPost,
+                        caseRef,
+                        "Login",
+                        "Login",
+                        "User Login successfully",
+                        internalPicsUser,
+                        dao.findActiveUserByAPost(Long.valueOf(akPost))
+                ).build()
+        );
     }
 
 }

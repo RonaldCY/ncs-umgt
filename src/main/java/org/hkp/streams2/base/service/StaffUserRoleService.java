@@ -3,6 +3,9 @@ package org.hkp.streams2.base.service;
 import lombok.val;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.hkp.streams2.base.audit.AuditActionType;
+import org.hkp.streams2.base.audit.AuditLoginType;
+import org.hkp.streams2.base.audit.AuditTrailApi;
 import org.hkp.streams2.base.dto.SearchListResult;
 import org.hkp.streams2.base.dto.role.search.SearchRole;
 import org.hkp.streams2.base.dto.staff_user_role.create.CreateStaffUserRoleRequest;
@@ -38,11 +41,22 @@ public class StaffUserRoleService {
     @Autowired
     private StaffUserRoleDao dao;
 
-    public SearchListResult<Role> searchStaffSelectRoleList(SearchRole request){
+    @Autowired
+    private AuditTrailApi auditTrailApi;
+    public SearchListResult<Role> searchStaffSelectRoleList(SearchRole request, String accId, String loginType){
         logger.info("search staff user select role list");
 
         val result = dao.searchStaffRoleList(request);
         val count = dao.countSearchStaffRoleList(request);
+
+        auditTrailApi.simpleLog(AuditTrailApi.AuditContext.simpleLogBuilder(
+                AuditLoginType.fromValue(loginType),
+                accId,
+                "",
+                "Search Staff Role List",
+                AuditActionType.SEARCH.getValue(),
+                "Search Criteria Request \n" + request.toMap()
+        ).build());
 
         logger.info("Done search staff user select role list");
         return new SearchListResult<>(result, count);

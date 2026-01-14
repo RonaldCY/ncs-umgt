@@ -2,9 +2,10 @@ package org.hkp.streams2.base.dto.streams2_org.search;
 
 import lombok.Data;
 import org.apache.commons.lang3.StringUtils;
+import org.hkp.streams2.base.criteria.Criteria;
 
 @Data
-public class SearchStreamsOrgRequest {
+public class SearchStreamsOrgRequest extends Criteria {
     private String institutionStr;
     private String name;
 

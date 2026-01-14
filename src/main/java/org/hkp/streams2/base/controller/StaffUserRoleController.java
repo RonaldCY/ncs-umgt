@@ -32,8 +32,9 @@ public class StaffUserRoleController {
     public ResponseEntity<ResponseWrapper> searchSelectRoleList(@RequestBody SearchRole request,
                                                                 @RequestHeader(value="accUi") String accUi,
                                                                 @RequestHeader(value="accId") String accId,
-                                                                @RequestHeader(value="accName") String accName){
-        val result  = staffUserRoleService.searchStaffSelectRoleList(request);
+                                                                @RequestHeader(value="accName") String accName,
+                                                                @RequestHeader(value="loginType") String loginType){
+        val result  = staffUserRoleService.searchStaffSelectRoleList(request,accId,loginType);
         return SystemResponseHelper.ok("Search External Staff User Select Role List successfully", result);
     }
 

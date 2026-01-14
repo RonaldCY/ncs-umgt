@@ -3,6 +3,7 @@ package org.hkp.streams2.base.dto.internal_pics_user.search;
 import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
+import org.hkp.streams2.base.criteria.Criteria;
 
 /**
  * @author P1344351
@@ -11,7 +12,7 @@ import lombok.NoArgsConstructor;
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class SrchAllUserResult {
+public class SrchAllUserResult extends Criteria {
 
     private Long id;
 

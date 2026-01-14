@@ -276,6 +276,8 @@
         select count(1)
         from user
         <include refid="search_user"></include>
+
+        and type != 'Manager'
     </select>
 
 

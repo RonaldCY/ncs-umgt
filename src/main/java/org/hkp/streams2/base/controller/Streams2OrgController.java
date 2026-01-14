@@ -39,8 +39,11 @@ public class Streams2OrgController {
     }
 
     @PostMapping("/api/v1/user-management-svc/streams2-org/search")
-    public ResponseEntity<ResponseWrapper> searchOrg(@RequestBody SearchStreamsOrgRequest request){
-        val result  = streams2OrgService.searchStreamsOrg(request);
+    public ResponseEntity<ResponseWrapper> searchOrg(@RequestBody SearchStreamsOrgRequest request,
+                                                     @RequestHeader(value="accUi") String accUi,
+                                                     @RequestHeader(value="accId") String accId,
+                                                     @RequestHeader(value="loginType") String loginType){
+        val result  = streams2OrgService.searchStreamsOrg(request,accId,loginType);
         return SystemResponseHelper.ok("Search Streams Org successfully", result);
     }
 
@@ -49,7 +52,7 @@ public class Streams2OrgController {
                                                            @RequestHeader(value="accUi") String accUi,
                                                            @RequestHeader(value="accId") String accId,
                                                            @RequestHeader(value="loginType") String loginType){
-        val result = streams2OrgService.loadStreamsOrgDetail(id);
+        val result = streams2OrgService.loadStreamsOrgDetail(id,accId,loginType,"view");
         return SystemResponseHelper.ok("Load Streams Org successfully", result);
     }
 
@@ -66,7 +69,7 @@ public class Streams2OrgController {
                                                                @RequestHeader(value="loginType") String loginType) throws SystemException {
         if (ObjectUtils.isEmpty(request)) throw new SystemException("Request cannot be empty", null);
 
-        val result = streams2OrgService.createStreams2Org(request, accId);
+        val result = streams2OrgService.createStreams2Org(request, accId,loginType);
         return SystemResponseHelper.ok("Create Streams2Org successfully", result);
     }
 
@@ -77,7 +80,7 @@ public class Streams2OrgController {
                                                                @RequestHeader(value="accId") String accId,
                                                                @RequestHeader(value="loginType") String loginType) throws SystemException {
         request.setId(id);
-        val result = streams2OrgService.updateStreams2Org(request, accId);
+        val result = streams2OrgService.updateStreams2Org(request, accId,loginType);
         return SystemResponseHelper.ok("Update Streams2Org successfully", result);
     }
 
@@ -87,7 +90,7 @@ public class Streams2OrgController {
                                                                @RequestHeader(value="accId") String accId,
                                                                @RequestHeader(value="loginType") String loginType) throws SystemException {
         request.setId(id);
-        val result = streams2OrgService.deleteStreams2Org(request, accId);
+        val result = streams2OrgService.deleteStreams2Org(request, accId,loginType);
         return SystemResponseHelper.ok("Delete Streams2Org successfully", result);
     }
 }

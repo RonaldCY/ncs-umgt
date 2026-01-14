@@ -3,6 +3,8 @@ package org.hkp.streams2.base.service;
 import lombok.val;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.hkp.streams2.base.audit.AuditLoginType;
+import org.hkp.streams2.base.audit.AuditTrailApi;
 import org.hkp.streams2.base.dto.maintenance_alert.create.CreateMaintenanceAlertRequest;
 import org.hkp.streams2.base.dto.maintenance_alert.create.CreateMaintenanceAlertResponse;
 import org.hkp.streams2.base.dto.maintenance_alert.create.mapper.CreateMaintenanceAlertMapper;
@@ -36,11 +38,21 @@ public class MaintenanceAlertService {
     @Autowired
     private MaintenanceAlertDao dao;
 
-    public List<Map<String,String>> searchMaintenanceAlert(String loginType){
+    @Autowired
+    private AuditTrailApi auditTrailApi;
+    public List<Map<String,String>> searchMaintenanceAlert(String accId,String loginType){
         logger.info("search maintenanceAlert List");
 
         val result = dao.getMaintenanceAlertList(loginType);
 
+        auditTrailApi.simpleLog(AuditTrailApi.AuditContext.simpleLogBuilder(
+                AuditLoginType.fromValue(loginType),
+                accId,
+                "",
+                "Load Maintenance Alert",
+                "QUERY",
+                "Load Maintenance Alert"
+        ).build(), accId);
         logger.info("Done search maintenanceAlert List");
         return result;
     }

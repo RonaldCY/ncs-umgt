@@ -1,5 +1,7 @@
 package org.hkp.streams2.base.service;
 
+import org.hkp.streams2.base.audit.AuditLoginType;
+import org.hkp.streams2.base.audit.AuditTrailApi;
 import org.hkp.streams2.base.dao.internal_no_pics_user.InternalNoPicsUserDao;
 import org.hkp.streams2.base.dao.pics_fda_posting.InternalUserDao;
 import org.hkp.streams2.base.dto.internal_no_pics_user.update.InternalNoPicsUserPrivilege;
@@ -28,7 +30,8 @@ public class InternalUserService {
 
     @Autowired
     private InternalNoPicsUserDao internalNoPicsUserDao;
-
+    @Autowired
+    private AuditTrailApi auditTrailApi;
     public Map<String, PrivilegeItem> findUserPrivilegesByAkPost(Long akPost){
         Map<String, PrivilegeItem> privilegesMap = new HashMap<>();
 
@@ -74,7 +77,22 @@ public class InternalUserService {
     }
 
     public void updateCaseReferenceByNonPicsUserId(Long internalNoPicsUserId, String caseRef,String loginType){
+        InternalNoPicsUser internalNoPicsUser = internalNoPicsUserDao.findNoPicsUserById(internalNoPicsUserId);
+
         internalNoPicsUserDao.updateCaseReferenceByNonPicsUserId(internalNoPicsUserId, caseRef,loginType);
+
+        auditTrailApi.dataLog(
+                AuditTrailApi.AuditContext.dataLogBuilder(
+                        AuditLoginType.NON_PICS,
+                        String.valueOf(internalNoPicsUserId),
+                        caseRef,
+                        "Login",
+                        "Login",
+                        "User Login successfully",
+                        internalNoPicsUser,
+                        internalNoPicsUserDao.findNoPicsUserById(internalNoPicsUserId)
+                ).build()
+        );
     }
 
     public LocalDateTime getCurrentTime(){

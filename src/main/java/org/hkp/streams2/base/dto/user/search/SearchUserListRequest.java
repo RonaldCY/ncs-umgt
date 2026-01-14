@@ -4,11 +4,12 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.NoArgsConstructor;
 import org.apache.commons.lang3.StringUtils;
+import org.hkp.streams2.base.criteria.Criteria;
 
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-public class SearchUserListRequest {
+public class SearchUserListRequest extends Criteria {
 
     private String staffName;
 

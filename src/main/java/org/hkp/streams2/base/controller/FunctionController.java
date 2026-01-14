@@ -27,8 +27,11 @@ public class FunctionController {
     private FunctionService functionService;
 
     @GetMapping("/api/v1/user-management-svc/function/get-function-map/{functionType}")
-    public ResponseEntity<ResponseWrapper> getFunction(@PathVariable("functionType") String functionType){
-        val result  = functionService.getFunction(functionType);
+    public ResponseEntity<ResponseWrapper> getFunction(@PathVariable("functionType") String functionType,
+                                                       @RequestHeader(value="accUi") String accUi,
+                                                       @RequestHeader(value="accId") String accId
+                                                        ,@RequestHeader(value="loginType") String loginType){
+        val result  = functionService.getFunction(functionType,accId,loginType);
         return SystemResponseHelper.ok("Search Function Map successfully", result);
     }
 

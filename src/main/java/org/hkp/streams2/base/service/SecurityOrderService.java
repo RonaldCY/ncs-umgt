@@ -3,6 +3,8 @@ package org.hkp.streams2.base.service;
 import lombok.val;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.hkp.streams2.base.audit.AuditLoginType;
+import org.hkp.streams2.base.audit.AuditTrailApi;
 import org.hkp.streams2.base.dto.security_order.create.CreateSecurityOrderRequest;
 import org.hkp.streams2.base.dto.security_order.create.CreateSecurityOrderResponse;
 import org.hkp.streams2.base.dto.security_order.create.mapper.CreateSecurityOrderMapper;
@@ -35,7 +37,8 @@ public class SecurityOrderService {
 
     @Autowired
     private SecurityOrderDao dao;
-
+    @Autowired
+    private AuditTrailApi auditTrailApi;
     public SearchSecurityOrderResponse searchQuery(SearchSecurityOrderRequest request){
         logger.info("search securityOrder");
 
@@ -82,10 +85,19 @@ public class SecurityOrderService {
         return DeleteSecurityOrderMapper.INSTANCE.modelToResponse(securityOrder);
     }
 
-    public SearchSecurityOrderDTO getLandingInfo() {
+    public SearchSecurityOrderDTO getLandingInfo(String accId, String loginType) {
         logger.info("Start get landing info");
 
         val landingInfo = dao.getLandingInfo();
+
+        auditTrailApi.simpleLog(AuditTrailApi.AuditContext.simpleLogBuilder(
+                AuditLoginType.fromValue(loginType),
+                accId,
+                "",
+                "Landing Disclaimer",
+                "VIEW",
+                "Landing Disclaimer"
+        ).build(), accId);
 
         logger.info("Done get landing info");
         return landingInfo;

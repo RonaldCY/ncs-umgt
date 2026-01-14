@@ -8,6 +8,8 @@ import lombok.val;
 import org.apache.commons.lang3.StringUtils;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.hkp.streams2.base.audit.AuditLoginType;
+import org.hkp.streams2.base.audit.AuditTrailApi;
 import org.hkp.streams2.base.dao.pics_fda_posting.PostingWrapper;
 import org.hkp.streams2.base.dto.internal_pics_user.PrivilegeItem;
 import org.hkp.streams2.base.dto.internal_pics_user.search.InternalUserInfo;
@@ -57,12 +59,14 @@ public class LoginController {
 
     @Autowired
     private SysMailService sysMailService;
-
+    @Autowired
+    private AuditTrailApi auditTrailApi;
 
     @PostMapping(value = "/api/v1/internal/authorization/logout")
     public ResponseEntity<ResponseWrapper> logout(
             @CookieValue("access_token") String accessToken,
-            HttpServletResponse response) throws Exception {
+            HttpServletResponse response,
+            @RequestHeader(value="loginType") String loginType) throws Exception {
 
         logger.info("internal login begins");
 
@@ -72,6 +76,16 @@ public class LoginController {
             return ResponseEntity.status(401).body(new ResponseWrapper("Unauthorized"));
         }
 
+        auditTrailApi.simpleLog(
+                AuditTrailApi.AuditContext.simpleLogBuilder(
+                        AuditLoginType.fromValue(loginType),
+                        accId,
+                        "",
+                        "Login Out",
+                        "Login Out",
+                        "User Login Out"
+                ).build(), accId
+        );
         val deleteCookie =
                 ResponseCookie.from("access_token", null)
                         .path("/")
@@ -117,6 +131,15 @@ public class LoginController {
         auditLogMapper.insertAuditLog(new AuditLog(now, "", ui,
                 Constant.AUDIT_TYPE_DESCRIPTION_ADM, Constant.AUDIT_ACTION_DESCRIPTION_GET_POSTING_LIST, "", logDetails));*/
 
+        auditTrailApi.simpleLog(AuditTrailApi.AuditContext.simpleLogBuilder(
+                internalUser != null ? AuditLoginType.NON_PICS : AuditLoginType.PICS,
+                String.valueOf(internalUser != null ? internalUser.getId():postingList.get(0).getAkPost()),
+                "",
+                "Get User Active Posting",
+                "Search",
+                "Get User Active Posting Successfully"
+        ).build(), ui);
+
         if(!CollectionUtils.isEmpty(postingList)){
             return SystemResponseHelper.ok("Get Active Posting Successfully", new PostingWrapper("PICS", postingList, null));
         }else{
@@ -156,6 +179,15 @@ public class LoginController {
         String logDetails = sb.toString();
 //        auditLogMapper.insertAuditLog(new AuditLog(now, "", ui,
 //                Constant.AUDIT_TYPE_DESCRIPTION_ADM, Constant.AUDIT_ACTION_DESCRIPTION_GENERATE_DP_TOKEN, "", logDetails));
+
+        auditTrailApi.simpleLog(AuditTrailApi.AuditContext.simpleLogBuilder(
+                internalUser != null ? AuditLoginType.NON_PICS : AuditLoginType.PICS,
+                String.valueOf(internalUser != null ? internalUser.getId():postingList.get(0).getAkPost()),
+                "",
+                "Internal Login - Generate DP Token for ui",
+                "Generate DP Token",
+                "Internal Login - Generate DP Token for ui"
+        ).build(), request.getUi());
 
         return ResponseEntity.ok(token);
     }
@@ -204,6 +236,14 @@ public class LoginController {
 //        auditLogMapper.insertAuditLog(new AuditLog(now, "", ui,
 //                Constant.AUDIT_TYPE_DESCRIPTION_ADM, Constant.AUDIT_ACTION_DESCRIPTION_GENERATE_DP_TOKEN, "", logDetails));
 
+        auditTrailApi.simpleLog(AuditTrailApi.AuditContext.simpleLogBuilder(
+                internalUser != null ? AuditLoginType.NON_PICS : AuditLoginType.PICS,
+                String.valueOf(internalUser != null ? internalUser.getId():postingList.get(0).getAkPost()),
+                "",
+                "Internal Login - Generate DP Token for ui",
+                "Generate DP Token",
+                "Internal Login - Generate DP Token for ui"
+        ).build(), request.getUi());
         return SystemResponseHelper.ok("Generate Token Success", null);
     }
 
@@ -293,6 +333,15 @@ public class LoginController {
         //userInfo.privilegesMap = privilegesMap;
 
         logger.info("after load privilegeMap");
+
+        auditTrailApi.simpleLog(AuditTrailApi.AuditContext.simpleLogBuilder(
+                AuditLoginType.fromValue(loginType),
+                accId,
+                "",
+                "Get User Info",
+                "Search",
+                "Get User Info Succeeded"
+        ).build(), accId);
 
         return SystemResponseHelper.ok("Get User Info Succeeded", userInfo);
     }
