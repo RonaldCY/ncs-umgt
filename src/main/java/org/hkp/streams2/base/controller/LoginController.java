@@ -251,7 +251,7 @@ public class LoginController {
         InternalNoPicsUser internalUser = null;
         logger.debug("dpToken: {}, postingList:{}", dpToken,postingList);
         if(CollectionUtils.isEmpty(postingList)){
-            internalUser = internalUserService.getInternalNoPicsUserByUi(sanitizeUi(cn));
+            internalUser = internalUserService.getInternalNoPicsUserByUi(StringUtils.isNotBlank(cn)?cn:sanitizeUi(uiFromToken));
             logger.info("Internal non-PICS user found: {}", internalUser != null);
             return SystemResponseHelper.ok("Get Active Posting Successfully", new PostingWrapper("NONPICS", null, internalUser));
         }
