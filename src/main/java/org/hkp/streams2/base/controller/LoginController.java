@@ -450,10 +450,8 @@ public class LoginController {
             return errorResponse;
         }
 
-        HttpHeaders requestHeaders = resetRequestHeader(httpServletRequest);
-        String apiPath = "/api/v1/internal/authorization/dpToken/generate/proxy";
 
-        String sanitizedUi = sanitizeUi(request.getUi());
+        String sanitizedUi = request.getUi();
         logger.info("Sanitized UI: {}", sanitizedUi);
 
         val postingList = picsPostHistoryService.findActivePostingByUi(sanitizedUi);
