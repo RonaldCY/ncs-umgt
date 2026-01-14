@@ -684,7 +684,7 @@ public class LoginController {
             return errorResponse;
         }
 
-        String sanitizedUi = sanitizeUi(ui);
+        String sanitizedUi = ui;
         val internalNoPicsUser = internalUserService.getInternalNoPicsUserByUi(sanitizedUi);
 
         if(internalNoPicsUser == null){
