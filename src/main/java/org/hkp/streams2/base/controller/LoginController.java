@@ -185,7 +185,7 @@ public class LoginController {
         queryParams.put("DPToken", encoded);
         logger.info("Query params for DP service - ClientIP: {}, AppID: {} , DPToken: {},dp_token: {}", queryParams.get("ClientIP"), dpAppId,dpToken,dp_token);
 
-        JSONObject jsonResult;
+        JSONObject jsonResult = null;
         String cn = null;
         List<String> akPostList = new ArrayList<>();
         List<PicsFdaPostHistoryDisplay> postingList = new ArrayList<>();
@@ -204,7 +204,26 @@ public class LoginController {
                 jsonResult = JSONObject.parseObject((String) body);
             } else if (body instanceof Map) {
                 jsonResult = new JSONObject((Map<String, Object>) body);
-            } else {
+            } else if (body instanceof Integer){
+                if((Integer) body == -2){
+                    queryParams.put("ClientIP", clientIP);
+                    queryParams.put("AppID", "STREAMS2_CED");
+                    String encodedDp = URLEncoder.encode(StringUtils.isNotBlank(dpToken)?dpToken:dp_token, StandardCharsets.UTF_8);
+                    queryParams.put("DPToken", encodedDp);
+                    result = userManagementServiceClient.getRequestForUserManagementWithGet(resetRequestHeader(httpServletRequest), "", queryParams);
+                    Object nonPicsBody = result.getBody();
+                    if (nonPicsBody instanceof String) {
+                        jsonResult = JSONObject.parseObject((String) nonPicsBody);
+                    } else if (nonPicsBody instanceof Map) {
+                        jsonResult = new JSONObject((Map<String, Object>) nonPicsBody);
+                    } else {
+                            logger.error("Unexpected response body type: {}", nonPicsBody.getClass().getName());
+                            return SystemResponseHelper.notFound();
+                    }
+                }
+            }
+
+            else {
                 logger.error("Unexpected response body type: {}", body.getClass().getName());
                 return SystemResponseHelper.notFound();
             }
@@ -219,17 +238,6 @@ public class LoginController {
             // Validate cn from DP service matches UI in token
             cn = jsonResult.getString("cn");
             logger.debug("cn: {}",cn);
-            if(StringUtils.isNotBlank(cn)){
-                String sanitizedCn = sanitizeUi(cn);
-                if(!StringUtils.equals(sanitizedCn, uiFromToken)){
-                    logger.warn("UI mismatch - Token UI: {}, DP Service CN: {}", uiFromToken, sanitizedCn);
-                    ResponseEntity<ResponseWrapper> errorResponse = SystemResponseHelper.notFound();
-                    logger.info("Response Status: {}, Message: Unauthorized - UI mismatch", errorResponse.getStatusCode());
-                    return errorResponse;
-                }
-                logger.info("UI validation passed - Token UI matches DP Service CN: {}", uiFromToken);
-            }
-
             akPostList = jsonResult.getList("DPSSOPOSTCODE", String.class);
             logger.info("AkPostList from DP service: {}", akPostList);
             postingList = picsPostHistoryService.findActivePostingByAkPostList(akPostList);
