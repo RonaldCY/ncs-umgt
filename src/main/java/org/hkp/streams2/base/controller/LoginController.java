@@ -15,6 +15,7 @@ import org.hkp.streams2.base.dto.internal_pics_user.search.InternalUserInfo;
 import org.hkp.streams2.base.dto.login.DpLoginRequest;
 import org.hkp.streams2.base.dto.login.GenerateDPTokenRequest;
 import org.hkp.streams2.base.dto.login.NonPicsLoginRequest;
+import org.hkp.streams2.base.dto.pics_post_history.PicsFdaPostHistoryDisplay;
 import org.hkp.streams2.base.feign.UserManagementServiceClient;
 import org.hkp.streams2.base.model.InternalNoPicsUser;
 import org.hkp.streams2.base.model.InternalPicsUser;
@@ -184,55 +185,63 @@ public class LoginController {
         queryParams.put("DPToken", encoded);
         logger.info("Query params for DP service - ClientIP: {}, AppID: {} , DPToken: {},dp_token: {}", queryParams.get("ClientIP"), dpAppId,dpToken,dp_token);
 
-        var result = userManagementServiceClient.getRequestForUserManagementWithGet(resetRequestHeader(httpServletRequest), "", queryParams);
-
-        if(result == null || result.getBody() == null){
-            logger.warn("No result from user management service");
-            ResponseEntity<ResponseWrapper> errorResponse = SystemResponseHelper.notFound();
-            logger.info("Response Status: {}, Message: Not Found", errorResponse.getStatusCode());
-            return errorResponse;
-        }
-        logger.debug("dp result :{}",result);
         JSONObject jsonResult;
-        Object body = result.getBody();
-        if (body instanceof String) {
-            jsonResult = JSONObject.parseObject((String) body);
-        } else if (body instanceof Map) {
-            jsonResult = new JSONObject((Map<String, Object>) body);
-        } else {
-            logger.error("Unexpected response body type: {}", body.getClass().getName());
-            return SystemResponseHelper.notFound();
-        }
+        String cn = null;
+        List<String> akPostList = new ArrayList<>();
+        List<PicsFdaPostHistoryDisplay> postingList = new ArrayList<>();
+        if (StringUtils.isBlank(dpToken)) {
+            var result = userManagementServiceClient.getRequestForUserManagementWithGet(resetRequestHeader(httpServletRequest), "", queryParams);
 
-        if(jsonResult == null){
-            logger.warn("Failed to parse JSON result");
-            ResponseEntity<ResponseWrapper> errorResponse = SystemResponseHelper.notFound();
-            logger.info("Response Status: {}, Message: Not Found", errorResponse.getStatusCode());
-            return errorResponse;
-        }
-
-        // Validate cn from DP service matches UI in token
-        String cn = jsonResult.getString("cn");
-        logger.debug("cn: {}",cn);
-        if(StringUtils.isNotBlank(cn)){
-            String sanitizedCn = sanitizeUi(cn);
-            if(!StringUtils.equals(sanitizedCn, uiFromToken)){
-                logger.warn("UI mismatch - Token UI: {}, DP Service CN: {}", uiFromToken, sanitizedCn);
+            if(result == null || result.getBody() == null){
+                logger.warn("No result from user management service");
                 ResponseEntity<ResponseWrapper> errorResponse = SystemResponseHelper.notFound();
-                logger.info("Response Status: {}, Message: Unauthorized - UI mismatch", errorResponse.getStatusCode());
+                logger.info("Response Status: {}, Message: Not Found", errorResponse.getStatusCode());
                 return errorResponse;
             }
-            logger.info("UI validation passed - Token UI matches DP Service CN: {}", uiFromToken);
+            logger.debug("dp result :{}",result);
+            Object body = result.getBody();
+            if (body instanceof String) {
+                jsonResult = JSONObject.parseObject((String) body);
+            } else if (body instanceof Map) {
+                jsonResult = new JSONObject((Map<String, Object>) body);
+            } else {
+                logger.error("Unexpected response body type: {}", body.getClass().getName());
+                return SystemResponseHelper.notFound();
+            }
+
+            if(jsonResult == null){
+                logger.warn("Failed to parse JSON result");
+                ResponseEntity<ResponseWrapper> errorResponse = SystemResponseHelper.notFound();
+                logger.info("Response Status: {}, Message: Not Found", errorResponse.getStatusCode());
+                return errorResponse;
+            }
+
+            // Validate cn from DP service matches UI in token
+            cn = jsonResult.getString("cn");
+            logger.debug("cn: {}",cn);
+            if(StringUtils.isNotBlank(cn)){
+                String sanitizedCn = sanitizeUi(cn);
+                if(!StringUtils.equals(sanitizedCn, uiFromToken)){
+                    logger.warn("UI mismatch - Token UI: {}, DP Service CN: {}", uiFromToken, sanitizedCn);
+                    ResponseEntity<ResponseWrapper> errorResponse = SystemResponseHelper.notFound();
+                    logger.info("Response Status: {}, Message: Unauthorized - UI mismatch", errorResponse.getStatusCode());
+                    return errorResponse;
+                }
+                logger.info("UI validation passed - Token UI matches DP Service CN: {}", uiFromToken);
+            }
+
+            akPostList = jsonResult.getList("DPSSOPOSTCODE", String.class);
+            logger.info("AkPostList from DP service: {}", akPostList);
+            postingList = picsPostHistoryService.findActivePostingByAkPostList(akPostList);
+        }else{
+            postingList = picsPostHistoryService.findActivePostingByUi(uiFromToken);
         }
 
-        List<String> akPostList = jsonResult.getList("DPSSOPOSTCODE", String.class);
-        logger.info("AkPostList from DP service: {}", akPostList);
 
-        val postingList = picsPostHistoryService.findActivePostingByAkPostList(akPostList);
         logger.info("Found {} active postings", postingList != null ? postingList.size() : 0);
 
         InternalNoPicsUser internalUser = null;
-        if(CollectionUtils.isEmpty(postingList)){
+        if(CollectionUtils.isEmpty(postingList) && StringUtils.isNotBlank(dpToken)){
             logger.info("No postings found, checking cn: {}", cn);
             if(StringUtils.isBlank(cn)){
                 logger.warn("CN is blank");
@@ -241,6 +250,9 @@ public class LoginController {
                 return errorResponse;
             }
             internalUser = internalUserService.getInternalNoPicsUserByUi(sanitizeUi(cn));
+            logger.info("Internal non-PICS user found: {}", internalUser != null);
+        }else{
+            internalUser = internalUserService.getInternalNoPicsUserByUi(sanitizeUi(uiFromToken));
             logger.info("Internal non-PICS user found: {}", internalUser != null);
         }
 
