@@ -159,8 +159,7 @@ public class LoginController {
         }
 
         // Extract and validate UI from DP token
-        String encoded = URLEncoder.encode(dpToken, StandardCharsets.UTF_8);
-        var uiFromToken = JwtUtil.getUsernameFromDpToken(encoded);
+        var uiFromToken = JwtUtil.getUsernameFromDpToken(dpToken);
         logger.info("Extracted UI from DP token: {}", uiFromToken);
 
         if(StringUtils.isBlank(uiFromToken)){
@@ -179,7 +178,8 @@ public class LoginController {
         }
         queryParams.put("ClientIP", clientIP);
         queryParams.put("AppID", dpAppId);
-        queryParams.put("DPToken", dpToken);
+        String encoded = URLEncoder.encode(dpToken, StandardCharsets.UTF_8);
+        queryParams.put("DPToken", encoded);
         logger.info("Query params for DP service - ClientIP: {}, AppID: {} , DPToken: {}", queryParams.get("ClientIP"), dpAppId,dpToken);
 
         var result = userManagementServiceClient.getRequestForUserManagementWithGet(resetRequestHeader(httpServletRequest), "", queryParams);
