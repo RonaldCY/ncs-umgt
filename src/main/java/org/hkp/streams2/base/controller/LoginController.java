@@ -159,7 +159,8 @@ public class LoginController {
         }
 
         // Extract and validate UI from DP token
-        var uiFromToken = JwtUtil.getUsernameFromDpToken(dpToken);
+        String encoded = URLEncoder.encode(dpToken, StandardCharsets.UTF_8);
+        var uiFromToken = JwtUtil.getUsernameFromDpToken(encoded);
         logger.info("Extracted UI from DP token: {}", uiFromToken);
 
         if(StringUtils.isBlank(uiFromToken)){
