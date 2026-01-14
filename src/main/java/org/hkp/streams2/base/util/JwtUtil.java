@@ -53,14 +53,6 @@ public class JwtUtil implements Serializable {
         logger.info("JwtUtil initialized - dpSecret set: {}", dpTokenSecret != null && !dpTokenSecret.isBlank());
     }
 
-    private static Key keyFrom(String secretStr) {
-        if (secretStr == null || secretStr.isBlank()) {
-            throw new IllegalStateException("JWT secret is not configured");
-        }
-        // Always use UTF-8 bytes to match old signWith behavior
-        return Keys.hmacShaKeyFor(secretStr.getBytes(StandardCharsets.UTF_8));
-    }
-
     public static String getUsernameFromToken(String token) {
         logger.info("getUsernameFromToken : {}", token);
         return getClaimFromToken(token, Claims::getSubject);
@@ -94,16 +86,12 @@ public class JwtUtil implements Serializable {
     }
 
     public static Claims getAllClaimsFromToken(String token) {
-        Jws<Claims> jws = Jwts.parser()
-                .setSigningKey(keyFrom(secret))
-                .build()
-                .parseClaimsJws(token);
-        return jws.getBody();
+        return Jwts.parser().setSigningKey(secret).build().parseClaimsJws(token).getBody();
     }
 
     public static Claims getAllClaimsFromOTPToken(String token) {
         Jws<Claims> jws = Jwts.parser()
-                .setSigningKey(keyFrom(otpTokenSecret))
+                .setSigningKey(otpTokenSecret)
                 .build()
                 .parseClaimsJws(token);
         return jws.getBody();
@@ -111,7 +99,7 @@ public class JwtUtil implements Serializable {
 
     public static Claims getAllClaimsFromDPToken(String token) {
         Jws<Claims> jws = Jwts.parser()
-                .setSigningKey(keyFrom(dpTokenSecret))
+                .setSigningKey(dpTokenSecret)
                 .build()
                 .parseClaimsJws(token);
         return jws.getBody();
@@ -133,7 +121,7 @@ public class JwtUtil implements Serializable {
                 .setSubject(username)
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + OTP_JWT_TOKEN_VALIDITY * 1000))
-                .signWith(keyFrom(otpTokenSecret), SignatureAlgorithm.HS512)
+                .signWith( SignatureAlgorithm.HS512,otpTokenSecret)
                 .compact();
     }
 
@@ -144,7 +132,7 @@ public class JwtUtil implements Serializable {
                 .setSubject(accUi)
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + JWT_TOKEN_VALIDITY))
-                .signWith(keyFrom(dpTokenSecret), SignatureAlgorithm.HS512)
+                .signWith( SignatureAlgorithm.HS512,dpTokenSecret)
                 .compact();
     }
 
@@ -157,7 +145,7 @@ public class JwtUtil implements Serializable {
                 .setSubject(accId)
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + JWT_TOKEN_VALIDITY))
-                .signWith(keyFrom(dpTokenSecret), SignatureAlgorithm.HS512)
+                .signWith(SignatureAlgorithm.HS512,dpTokenSecret)
                 .compact();
     }
 
@@ -170,7 +158,7 @@ public class JwtUtil implements Serializable {
                 .setSubject(akPost)
                 .setIssuedAt(new Date())
                 .setExpiration(new Date(System.currentTimeMillis() + JWT_TOKEN_VALIDITY))
-                .signWith(keyFrom(secret), SignatureAlgorithm.HS512)
+                .signWith( SignatureAlgorithm.HS512,secret)
                 .compact();
     }
 
