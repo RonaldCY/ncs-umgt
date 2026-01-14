@@ -143,7 +143,7 @@ public class LoginController {
     public ResponseEntity<ResponseWrapper> internalAuthorizationGetPostings(
             HttpServletRequest httpServletRequest,
             @RequestParam("dpToken") String dpToken,
-            @CookieValue("dp_token") String dpTokenCookie,
+            @CookieValue("dp_token") String dp_token,
             HttpServletResponse response) throws Exception {
 
         logger.info("========== API Request: /api/v1/internal/authorization/postings ==========");
@@ -160,7 +160,7 @@ public class LoginController {
         }
 
         // Extract and validate UI from DP token
-        var uiFromToken = JwtUtil.getUsernameFromDpToken(dpTokenCookie);
+        var uiFromToken = JwtUtil.getUsernameFromDpToken(dp_token);
         logger.info("Extracted UI from DP token: {}", uiFromToken);
 
         if(StringUtils.isBlank(uiFromToken)){
