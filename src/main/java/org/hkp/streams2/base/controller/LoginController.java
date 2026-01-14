@@ -299,7 +299,7 @@ public class LoginController {
             return errorResponse;
         }
 
-        String sanitizedUi = sanitizeUi(request.getUi());
+        String sanitizedUi = request.getUi();
         logger.info("Sanitized UI: {}", sanitizedUi);
 
         InternalNoPicsUser internalUser = internalUserService.getInternalNoPicsUserByUi(sanitizedUi);
