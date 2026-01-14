@@ -21,7 +21,7 @@ public interface UserManagementServiceClient {
 //                                                                      @RequestHeader HttpHeaders requestHeaders,
 //                                                                      @PathVariable("requestURL") String requestURL);
 
-    @RequestMapping(method = RequestMethod.GET, value = "{requestURL}")
+    @RequestMapping(method = RequestMethod.GET, value = "GetUserAttribute")
     public ResponseEntity<Object> getRequestForUserManagementWithGet(@RequestHeader HttpHeaders requestHeaders,
                                                                      @PathVariable("requestURL") String requestURL,
                                                                      @RequestParam Map<String, String> queryParams);
