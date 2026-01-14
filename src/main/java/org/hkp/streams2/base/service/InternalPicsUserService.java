@@ -207,7 +207,7 @@ public class InternalPicsUserService {
         return userInfo;
     }
 
-    public Boolean updateUserProfile(InternalUserDetails request, String userId) {
+    public Boolean updateUserProfile(InternalUserDetails request, String userId,String loginType) {
         if (request == null || request.getInternalUserInfo() == null || StringUtils.isEmpty(userId)) {
             logger.info("Invalid request");
             return false;
@@ -215,10 +215,17 @@ public class InternalPicsUserService {
 
         InternalPicsUser userInfo = request.getInternalUserInfo();
         userInfo.setUpdateBy(userId);
+        userInfo.setUpdateByType(loginType);
+        userInfo.setCreateByType(loginType);
+        userInfo.setDeleteByType(loginType);
 
         List<Long> roleList = request.getRoleResultList();
 
         InternalPicsUser oldPicsUserInfo = dao.findPicsUserById(userInfo.getId());
+        oldPicsUserInfo.setUpdateByType(loginType);
+        oldPicsUserInfo.setCreateByType(loginType);
+        oldPicsUserInfo.setDeleteByType(loginType);
+
         List<Long> oldUserRoles = picsUserRoleDao.findPicsUserRoles(oldPicsUserInfo.getId());
 
         List<Long> addRoles = new ArrayList<>(roleList);
@@ -341,7 +348,7 @@ public class InternalPicsUserService {
         return true;
     }
 
-    public InternalPicsUser updCaseRefByUserId(UpdCaseRefReq request, String accId)throws SystemException{
+    public InternalPicsUser updCaseRefByUserId(UpdCaseRefReq request, String accId,String loginType)throws SystemException{
         if (ObjectUtils.isEmpty(request)){
             throw  new SystemException("Invalid request");
         }
@@ -356,6 +363,7 @@ public class InternalPicsUserService {
         BeanUtils.copyProperties(sourcePicsUser,targetPicsUser);
         BeanUtils.copyProperties(request,targetPicsUser);
 
+        targetPicsUser.setUpdateByType(loginType);
         dao.updCaseRefByUserId(targetPicsUser);
 
         return dao.fetchPicsUserByAkPost(accId);
@@ -386,8 +394,8 @@ public class InternalPicsUserService {
         return dao.findActiveUserByAPost(akPost);
     }
 
-    public void updateCaseRefByAkPost(String akPost, String caseRef){
-        dao.updateCaseRefByAkPost(akPost, caseRef);
+    public void updateCaseRefByAkPost(String akPost, String caseRef,String loginType){
+        dao.updateCaseRefByAkPost(akPost, caseRef,loginType);
     }
     public InternalPicsUser getInternalPicsUserByUi(String ui){
         return dao.getInternalPicsUserByUi(ui);

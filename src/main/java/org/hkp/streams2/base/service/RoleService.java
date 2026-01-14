@@ -31,6 +31,7 @@ import org.hkp.streams2.base.exception.SystemException;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Optional;
 import java.util.stream.Collectors;
 import java.lang.Exception;
 
@@ -46,7 +47,7 @@ public class RoleService {
     @Autowired
     private RoleFunctionDao roleFunctionDao;
 
-    public SearchListResult<SearchRoleResult> searchRoleList(SearchRole request){
+    public SearchListResult<SearchRoleResult> searchRoleList(SearchRole request) {
         logger.info("search role list");
 
         val result = dao.searchRole(request);
@@ -56,7 +57,7 @@ public class RoleService {
         return new SearchListResult<>(result, count);
     }
 
-    public SearchListResult<Role> searchSelectRoleList(SearchRole request){
+    public SearchListResult<Role> searchSelectRoleList(SearchRole request) {
         logger.info("search user select role list");
 
         val result = dao.searchSelectRoleList(request);
@@ -66,7 +67,7 @@ public class RoleService {
         return new SearchListResult<>(result, count);
     }
 
-    public SearchRoleDetailResult getRoleDetail(Long id){
+    public SearchRoleDetailResult getRoleDetail(Long id) {
         logger.info("search role detail");
 
         val result = dao.getRoleDetailResult(id);
@@ -75,7 +76,7 @@ public class RoleService {
         return result;
     }
 
-    public SearchRoleResponse searchQuery(SearchRoleRequest request){
+    public SearchRoleResponse searchQuery(SearchRoleRequest request) {
         logger.info("search role");
 
         val result = dao.findByCriteria(request.toMap());
@@ -87,7 +88,7 @@ public class RoleService {
         return new SearchRoleResponse(dtoList, count);
     }
 
-    public CreateRoleResponse createRole(CreateRoleRequest request, String userId){
+    public CreateRoleResponse createRole(CreateRoleRequest request, String userId) {
         logger.info("create role");
 
         Role role = CreateRoleMapper.INSTANCE.dtoToModel(request);
@@ -99,7 +100,7 @@ public class RoleService {
         return CreateRoleMapper.INSTANCE.modelToResponse(updated);
     }
 
-    public UpdateRoleResponse updateRole(UpdateRoleRequest request, String userId) throws SystemException{
+    public UpdateRoleResponse updateRole(UpdateRoleRequest request, String userId) throws SystemException {
         logger.info("update role");
 
         Role role = UpdateRoleMapper.INSTANCE.dtoToModel(request);
@@ -122,15 +123,15 @@ public class RoleService {
     }
 
 
-    public String validationRoleName(UpdateRoleAndFunctionRequest request){
+    public String validationRoleName(UpdateRoleAndFunctionRequest request) {
         int roleName = dao.getRoleName(request);
-        if(roleName > 0){
+        if (roleName > 0) {
             return "The current input Role Name already exists";
         }
         return null;
     }
 
-    public CreateRoleResponse createRoleFunction(CreateRoleAndFunctionRequest request, String userId){
+    public CreateRoleResponse createRoleFunction(CreateRoleAndFunctionRequest request, String userId) {
         logger.info("create role function");
 
         Role role = CreateRoleMapper.INSTANCE.dtoToModel(request);
@@ -138,7 +139,7 @@ public class RoleService {
 
         Role updated = dao.findById(role.getId());
 
-        if(ObjectUtils.isNotEmpty(request) && ObjectUtils.isNotEmpty(request.getFunctionList())) {
+        if (ObjectUtils.isNotEmpty(request) && ObjectUtils.isNotEmpty(request.getFunctionList())) {
             List<RoleFunction> createRoleFunction = request.getFunctionList().stream()
                     .map(func -> {
                         RoleFunction createFunction = new RoleFunction();
@@ -148,7 +149,7 @@ public class RoleService {
                         return createFunction;
                     })
                     .collect(Collectors.toList());
-            roleFunctionDao.batchInsert(createRoleFunction,userId);
+            roleFunctionDao.batchInsert(createRoleFunction, userId);
         }
 
         logger.info("Done create role function");
@@ -158,8 +159,8 @@ public class RoleService {
     public UpdateRoleResponse updateRoleFunction(UpdateRoleAndFunctionRequest request, String userId) throws SystemException {
         logger.info("update role function");
         int updateRoleType = dao.getRoleType(request);
-        if(updateRoleType > 0){
-            roleFunctionDao.deleteByRoleId(userId,request.getId());
+        if (updateRoleType > 0) {
+            roleFunctionDao.deleteByRoleId(userId, request.getId());
         }
 
         Role role = UpdateRoleMapper.INSTANCE.dtoToModel(request);
@@ -167,18 +168,20 @@ public class RoleService {
 
         Role updated = dao.findById(role.getId());
 
-        if(ObjectUtils.isNotEmpty(request) && ObjectUtils.isNotEmpty(request .getFunctionList())) {
-            Map<String, Object> searchRoleFunction = new HashMap<>();
-            searchRoleFunction.put("roleId",request.getId());
+        if (ObjectUtils.isNotEmpty(request) && ObjectUtils.isNotEmpty(request.getFunctionList())) {
+            for (RoleFunction update : request.getFunctionList()) {
+                Long id = Optional.ofNullable(update)
+                        .map(RoleFunction::getId)
+                        .orElse(null);
 
-            Integer count = roleFunctionDao.countByCriteria(searchRoleFunction);
-
-            for (RoleFunction update:request.getFunctionList()) {
-                if(ObjectUtils.isNotEmpty(request.getId()) && updateRoleType == 0 && count > 0) {
+                if (ObjectUtils.isNotEmpty(request.getId()) && updateRoleType == 0 && id != null) {
                     roleFunctionDao.updateRoleFunction(update, userId);
                 } else {
-                    update.setFunctionId(String.valueOf(update.getId()));
-                    roleFunctionDao.insert(update,userId);
+                    if (ObjectUtils.isNotEmpty(request.getId()) && updateRoleType == 0) {
+                        update.setFunctionId(String.valueOf(update.getFunctionId()));
+                    } else update.setFunctionId(String.valueOf(update.getId()));
+
+                    roleFunctionDao.insert(update, userId);
                 }
             }
         }
@@ -187,12 +190,12 @@ public class RoleService {
         return UpdateRoleMapper.INSTANCE.modelToResponse(updated);
     }
 
-    public void deleteRoleFunction(Role request, String userId){
+    public void deleteRoleFunction(Role request, String userId) {
         logger.info("delete role function");
 
         dao.delete(request, userId);
 
-        roleFunctionDao.deleteByRoleId(userId,request.getId());
+        roleFunctionDao.deleteByRoleId(userId, request.getId());
 
         logger.info("Done delete role function");
     }

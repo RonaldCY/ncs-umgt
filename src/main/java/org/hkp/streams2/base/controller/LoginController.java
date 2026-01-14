@@ -691,7 +691,7 @@ public class LoginController {
         }
 
         logger.info("OTP validated successfully");
-        internalUserService.updateCaseReferenceByNonPicsUserId(internalNoPicsUserId, request.getCaseRef());
+        internalUserService.updateCaseReferenceByNonPicsUserId(internalNoPicsUserId, request.getCaseRef(),"N");
         logger.info("Updated case reference for user ID: {}", internalNoPicsUserId);
 
         logger.info("Generating access token - accId: {}, UI: {}, loginType: N", internalNoPicsUserId, ui);
@@ -793,7 +793,7 @@ public class LoginController {
         }
 
         // Validate that the akPost belongs to the user's UI
-        internalPicsUserService.updateCaseRefByAkPost(akPost, request.getCaseRef());
+        internalPicsUserService.updateCaseRefByAkPost(akPost, request.getCaseRef(),"P");
         logger.info("Updated case reference for akPost: {}", akPost);
 
         logger.info("Generating access token - akPost: {}, UI: {}, loginType: P", akPost, ui);

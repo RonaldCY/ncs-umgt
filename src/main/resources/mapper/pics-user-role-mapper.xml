@@ -123,7 +123,7 @@
     </insert>
 
     <sql id="addFields">
-        role_id,internal_pics_user_id,
+        role_id,internal_pics_user_id,create_by_type,
         create_time, create_by, update_time, update_by, deleted
     </sql>
 
@@ -132,7 +132,7 @@
         values
         <foreach collection="roleIdList" item="roleId" separator=",">
             (
-            #{roleId},#{userInfo.id},
+            #{roleId},#{userInfo.id},#{userInfo.createByType},
             CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE
             )
         </foreach>
@@ -165,6 +165,7 @@
 
         set
         delete_by = #{deleteBy},
+        delete_by_type = #{userInfo.deleteByType},
         deleted = 1,
         delete_time = CURRENT_TIMESTAMP(6)
 
@@ -183,6 +184,7 @@
             internal_pics_user_id = #{userInfo.id},
 
             update_by = #{updateBy},
+            update_by_type = #{userInfo.updateByType},
             update_time = CURRENT_TIMESTAMP(6)
 
            where (id, update_time) in
@@ -198,7 +200,7 @@
         insert into pics_user_role(<include refid="addFields"></include>)
         <foreach collection="roleIdList" item="roleId" separator=",">
             (
-           #{roleId},#{userInfo.internalPicsUserId},
+           #{roleId},#{userInfo.internalPicsUserId},#{userInfo.createByType},
             CURRENT_TIMESTAMP(6),#{userInfo.createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE
             )
         </foreach>

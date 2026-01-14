@@ -73,8 +73,8 @@ public class InternalUserService {
         return internalNoPicsUserDao.findByUi(ui);
     }
 
-    public void updateCaseReferenceByNonPicsUserId(Long internalNoPicsUserId, String caseRef){
-        internalNoPicsUserDao.updateCaseReferenceByNonPicsUserId(internalNoPicsUserId, caseRef);
+    public void updateCaseReferenceByNonPicsUserId(Long internalNoPicsUserId, String caseRef,String loginType){
+        internalNoPicsUserDao.updateCaseReferenceByNonPicsUserId(internalNoPicsUserId, caseRef,loginType);
     }
 
     public LocalDateTime getCurrentTime(){
