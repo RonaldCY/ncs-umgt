@@ -4,7 +4,7 @@ import com.alibaba.fastjson2.JSONObject;
 import lombok.Data;
 
 @Data
-public class NonPicsLoginRequest extends JSONObject {
+public class NonPicsLoginRequest  {
     private Long internalNoPicsUserId;
     private String caseRef;
 
