@@ -12,7 +12,7 @@ import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Map;
 
-@FeignClient(name = "userManagementClient", url = "${dp-service.url}", configuration = FeignClientConfiguration.class)
+@FeignClient(name = "userManagementServiceClient", url = "${dp-service.url}", configuration = FeignClientConfiguration.class)
 public interface UserManagementServiceClient {
     @PostMapping(path = "/api/v1/user-managements/user")
     public User getUserByUsername(@RequestParam("username") String username);
