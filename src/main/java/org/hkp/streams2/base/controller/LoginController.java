@@ -579,8 +579,8 @@ public class LoginController {
         }else if("N".equals(loginType)){
             logger.info("Loading non-PICS user for UI: {}", ui);
             //load Non PICS user
-            internalNoPicsUser = internalUserService.getInternalNoPicsUserByUi(sanitizeUi(ui));
-            privilegeMap = internalUserService.findNoPicsUserPrivilegesByUi(sanitizeUi(ui));
+            internalNoPicsUser = internalUserService.getInternalNoPicsUserByUi(ui);
+            privilegeMap = internalUserService.findNoPicsUserPrivilegesByUi(ui);
             logger.info("Non-PICS user loaded: {}, Privileges count: {}", internalNoPicsUser != null, privilegeMap.size());
         }
 
