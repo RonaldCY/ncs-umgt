@@ -143,7 +143,7 @@ public class LoginController {
     @GetMapping(value = "/api/v1/internal/authorization/postings")
     public ResponseEntity<ResponseWrapper> internalAuthorizationGetPostings(
             HttpServletRequest httpServletRequest,
-            @RequestParam("dpToken") String dpToken,
+            @RequestParam(value = "dpToken",required = false) String dpToken,
             @CookieValue("dp_token") String dp_token,
             HttpServletResponse response) throws Exception {
 
