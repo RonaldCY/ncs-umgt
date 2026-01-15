@@ -617,7 +617,7 @@ public class LoginController {
 
         userInfo.setPrivilegeMap(privilegeMap);
         userInfo.setAccId(Long.valueOf(accId));
-        userInfo.setAccUi(sanitizeUi(ui));
+        userInfo.setAccUi(ui);
         userInfo.setLoginType(loginType);
 
         logger.info("User info assembled - AccId: {}, AccUi: {}, LoginType: {}, Privileges: {}",
