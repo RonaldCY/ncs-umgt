@@ -327,6 +327,8 @@ public class UserService {
 //        User loginUser = userMapper.findUserByIdIgnoreCheckingDisableAndDelete(Integer.parseInt(userId));
 
         User userOld = dao.findActiveUserById(corporateUserResponse.getId().toString());
+        userOld.setPassword(null);
+
         // save origin password before encode, for update into LDAP
         String encodedNewPassword = null;
         if (StringUtils.isNotBlank(corporateUserResponse.getPassword())) {
@@ -368,6 +370,8 @@ public class UserService {
         String functionName = "Update Staff User";
         String action = "UPDATE";
         String description = "Update Staff User";
+        corporateUserResponse.setPassword(null);
+
         auditTrailApi.dataLog(
                 AuditTrailApi.AuditContext.dataLogBuilder(
                         AuditLoginType.fromValue(loginType),
@@ -463,6 +467,8 @@ public class UserService {
 
         if (ObjectUtils.isNotEmpty(createUserResponse)) {
             insertPasswordHistory(createUserResponse.getId(), corporateUserRequest.getPassword(), userId);
+
+            request.setPassword(null);
             String functionName = "Create Staff User";
             String action = "CREATE";
             String description = "Create Staff User";
@@ -711,6 +717,7 @@ public class UserService {
         User user = dao.findUserByIdIgnoreCheckingDisableAndDelete(id);
 
         User userOld = dao.findActiveUserById(userId);
+        userOld.setPassword(null);
 
         String encodedNewPassword = new UserPasswordEncoder().encode(newPassword);
 
@@ -724,7 +731,8 @@ public class UserService {
         dao.updateUser(user, userId);
 
         insertPasswordHistory(id, encodedNewPassword, userId);
-
+        User userById = dao.findActiveUserById(userId);
+        userById.setPassword(null);
 
         String functionName = "Change Password";
         String action = "Change Password";
@@ -738,7 +746,7 @@ public class UserService {
                         action,
                         description,
                         userOld,
-                        dao.findActiveUserById(userId)).build()
+                        userById).build()
         );
     }
 
