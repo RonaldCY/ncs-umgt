@@ -22,7 +22,11 @@ public class DateTimeUtil {
         DateTimeFormatter sdf = DateTimeFormatter.ofPattern(strDateFormat);
         return sdf.format(localDateTime);
     }
-
+    public static String formatterDateTime(Date date){
+        String strDateFormat = "yyyy-MM-dd HH:mm:ss";
+        SimpleDateFormat sdf = new SimpleDateFormat(strDateFormat);
+        return sdf.format(date);
+    }
     /**
      *
      * @param localDateTime

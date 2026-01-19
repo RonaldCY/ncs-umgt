@@ -388,5 +388,7 @@ public class InternalPicsUserService {
                 ).build()
         );
     }
-
+    public InternalPicsUser getInternalPicsUserByUi(String ui){
+        return dao.getInternalPicsUserByUi(ui);
+    }
 }

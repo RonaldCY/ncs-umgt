@@ -22,7 +22,9 @@ public class PicsFdaPostHistoryService {
     public List<PicsFdaPostHistoryDisplay> findActivePostingByUi(String ui){
         return picsFdaPostHistoryDao.findActivePostingByUi(ui);
     }
-
+    public List<PicsFdaPostHistoryDisplay> findActivePostingByAkPostList(List<String> akPost){
+        return picsFdaPostHistoryDao.findActivePostingByAkPostList(akPost);
+    }
     public List<PicsFdaPostHistoryDisplay> findActivePostingByUiAkPost(String akPost, String ui){
         return picsFdaPostHistoryDao.findActivePostingByUiAkPost(akPost, ui);
     }

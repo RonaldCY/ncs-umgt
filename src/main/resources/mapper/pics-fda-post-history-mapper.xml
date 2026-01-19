@@ -24,6 +24,20 @@
         order by date_end desc
     </select>
 
+    <select id="findActivePostingByAkPostList" resultType="PicsFdaPostHistoryDisplay">
+        select
+        <include refid="selectFields"></include>
+        from pics_fda_posting_history pph
+        inner join pics_fda_posting pp on pp.ak_post = pph.ak_post
+        where 1=1
+        and pph.ak_post in
+        <foreach item="akPost" index="index" collection="akPostList" open="(" separator="," close=")">
+            #{akPost}
+        </foreach>
+        and pph.date_start <![CDATA[ <= ]]>  CURRENT_TIMESTAMP
+        and (pph.date_end is null or pph.date_end <![CDATA[ >= ]]>  CURRENT_TIMESTAMP)
+        order by date_end desc
+    </select>
     <select id="findActivePostingByUiAkPost" resultType="PicsFdaPostHistoryDisplay">
         select
         <include refid="selectFields"></include>

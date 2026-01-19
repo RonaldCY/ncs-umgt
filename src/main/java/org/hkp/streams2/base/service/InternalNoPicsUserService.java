@@ -8,6 +8,7 @@ import org.apache.logging.log4j.Logger;
 import org.hkp.streams2.base.audit.AuditActionType;
 import org.hkp.streams2.base.audit.AuditLoginType;
 import org.hkp.streams2.base.audit.AuditTrailApi;
+import org.hkp.streams2.base.criteria.CriteriaMap;
 import org.hkp.streams2.base.dao.internal_no_pics_user.InternalNoPicsUserDao;
 import org.hkp.streams2.base.dao.internal_pics_user.InternalPicsUserDao;
 import org.hkp.streams2.base.dao.no_pics_user_role.NoPicsUserRoleDao;
@@ -37,6 +38,7 @@ import org.springframework.util.CollectionUtils;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 @Service
@@ -280,6 +282,12 @@ public class InternalNoPicsUserService {
         ).build(), String.valueOf(request.getId()));
 
         return true;
+    }
+    public InternalNoPicsUser getInternalNoPicsUserByUi(String ui){
+        return dao.getInternalNoPicsUserByUi(ui);
+    }
+    public InternalNoPicsUser findByUi(String ui){
+        return dao.findByUi(ui);
     }
 
     public InternalNoPicsUser loadCaseRefByUserId(String accId,String loginType){
