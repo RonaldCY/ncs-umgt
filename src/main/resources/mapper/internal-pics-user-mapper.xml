@@ -214,7 +214,7 @@
         SELECT COUNT(picsUser.id)
         FROM internal_pics_user AS picsUser
         LEFT JOIN pics_fda_posting AS picsPosting ON picsUser.ak_post = picsPosting.ak_post
-        LEFT JOIN pics_fda_officer AS picsOfficer ON picsPosting.ui = picsOfficer.ui
+        LEFT JOIN pics_fda_officer AS picsOfficer ON picsOfficer.c_officer_type = picsPosting.c_officer_type and picsOfficer.ui = picsPosting.ui
 
         WHERE deleted = 0
         <include refid="fetch_fragment"/>

@@ -285,7 +285,7 @@ public class LoginController {
                 "Get User Active Posting",
                 "Search",
                 "Get User Active Posting Successfully"
-        ).build(), ui);
+        ).build(), StringUtils.isNotBlank(cn)?cn:uiFromToken);
 
         if(!CollectionUtils.isEmpty(postingList)){
             PostingWrapper postingWrapper = new PostingWrapper("P", postingList, null);
@@ -379,21 +379,20 @@ public class LoginController {
                     URLEncoder.encode(token, StandardCharsets.UTF_8).length() > 30 ?
                     URLEncoder.encode(token, StandardCharsets.UTF_8).substring(0, 30) + "..." :
                     URLEncoder.encode(token, StandardCharsets.UTF_8));
-
-        ResponseEntity<ResponseWrapper> successResponse = SystemResponseHelper.ok("GenerateNonPicsDPToken", body);
-        logger.info("Response Status: {}, Message: GenerateNonPicsDPToken", successResponse.getStatusCode());
-        logger.info("========== API Response Sent ==========");
-        return successResponse;
         auditTrailApi.simpleLog(AuditTrailApi.AuditContext.simpleLogBuilder(
                 internalUser != null ? AuditLoginType.NON_PICS : AuditLoginType.PICS,
-                String.valueOf(internalUser != null ? internalUser.getId():postingList.get(0).getAkPost()),
+                request.getUi(),
                 "",
                 "Internal Login - Generate DP Token for ui",
                 "Generate DP Token",
                 "Internal Login - Generate DP Token for ui"
         ).build(), request.getUi());
 
-        return ResponseEntity.ok(token);
+        ResponseEntity<ResponseWrapper> successResponse = SystemResponseHelper.ok("GenerateNonPicsDPToken", body);
+        logger.info("Response Status: {}, Message: GenerateNonPicsDPToken", successResponse.getStatusCode());
+        logger.info("========== API Response Sent ==========");
+        return successResponse;
+
     }
     @PostMapping("/api/v1/internal/authorization/pics/dpToken/generate")
     public ResponseEntity<ResponseWrapper> internalAuthorizationPicsDpTokenGenerate(
@@ -531,11 +530,6 @@ public class LoginController {
         StringBuffer sb = new StringBuffer();
         sb.append("Success");
         String logDetails = sb.toString();
-
-        ResponseEntity<ResponseWrapper> successResponse = SystemResponseHelper.ok("Generate Token Succeeded", null);
-        logger.info("Response Status: {}, Message: Generate Token Succeeded", successResponse.getStatusCode());
-        logger.info("========== API Response Sent ==========");
-        return successResponse;
         auditTrailApi.simpleLog(AuditTrailApi.AuditContext.simpleLogBuilder(
                 internalUser != null ? AuditLoginType.NON_PICS : AuditLoginType.PICS,
                 String.valueOf(internalUser != null ? internalUser.getId():postingList.get(0).getAkPost()),
@@ -544,7 +538,12 @@ public class LoginController {
                 "Generate DP Token",
                 "Internal Login - Generate DP Token for ui"
         ).build(), request.getUi());
-        return SystemResponseHelper.ok("Generate Token Success", null);
+
+        ResponseEntity<ResponseWrapper> successResponse = SystemResponseHelper.ok("Generate Token Succeeded", null);
+        logger.info("Response Status: {}, Message: Generate Token Succeeded", successResponse.getStatusCode());
+        logger.info("========== API Response Sent ==========");
+        return successResponse;
+
     }
 
     @Autowired
@@ -665,11 +664,6 @@ public class LoginController {
 
         logger.info("User info assembled - AccId: {}, AccUi: {}, LoginType: {}, Privileges: {}",
                     userInfo.getAccId(), userInfo.getAccUi(), userInfo.getLoginType(), privilegeMap.size());
-
-        ResponseEntity<ResponseWrapper> successResponse = SystemResponseHelper.ok("Get User Info Succeeded", userInfo);
-        logger.info("Response Status: {}, Message: Get User Info Succeeded", successResponse.getStatusCode());
-        logger.info("========== API Response Sent ==========");
-        return successResponse;
         auditTrailApi.simpleLog(AuditTrailApi.AuditContext.simpleLogBuilder(
                 AuditLoginType.fromValue(loginType),
                 accId,
@@ -679,7 +673,11 @@ public class LoginController {
                 "Get User Info Succeeded"
         ).build(), accId);
 
-        return SystemResponseHelper.ok("Get User Info Succeeded", userInfo);
+        ResponseEntity<ResponseWrapper> successResponse = SystemResponseHelper.ok("Get User Info Succeeded", userInfo);
+        logger.info("Response Status: {}, Message: Get User Info Succeeded", successResponse.getStatusCode());
+        logger.info("========== API Response Sent ==========");
+        return successResponse;
+
     }
 
     @PostMapping(value = "/api/v1/internal/authorization/non-pics-login")
