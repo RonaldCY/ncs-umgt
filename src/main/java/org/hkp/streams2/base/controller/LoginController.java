@@ -787,7 +787,7 @@ public class LoginController {
         logger.info("Access Token full length: {}", token.length());
 
         val cookie =
-                ResponseCookie.from("access_token", token).maxAge(12 * 3600)
+                ResponseCookie.from("access_token", token)
                         .path("/")
                         .httpOnly(true)
                         .sameSite("lax")
@@ -889,7 +889,7 @@ public class LoginController {
         logger.info("Access Token full length: {}", token.length());
 
         val cookie =
-                ResponseCookie.from("access_token", token).maxAge(12 * 3600)
+                ResponseCookie.from("access_token", token)
                         .path("/")
                         .httpOnly(true)
                         .sameSite("lax")
