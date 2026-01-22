@@ -532,7 +532,7 @@ public class LoginController {
         String logDetails = sb.toString();
         auditTrailApi.simpleLog(AuditTrailApi.AuditContext.simpleLogBuilder(
                 internalUser != null ? AuditLoginType.NON_PICS : AuditLoginType.PICS,
-                String.valueOf(internalUser != null ? internalUser.getId():postingList.get(0).getAkPost()),
+                String.valueOf(internalUser != null ? internalUser.getId():request.getUi()),
                 "",
                 "Internal Login - Generate DP Token for ui",
                 "Generate DP Token",

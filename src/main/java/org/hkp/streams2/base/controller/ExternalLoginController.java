@@ -356,7 +356,7 @@ public class ExternalLoginController {
         val otpToken = JwtUtil.generateTokenForOTP(String.valueOf(user.getId()));
 
         val cookieOtp =
-                ResponseCookie.from("e_otp_token", otpToken).maxAge(60 * 60)
+                ResponseCookie.from("e_otp_token", otpToken)
                         .path("/")
                         .httpOnly(true)
                         .sameSite("lax")
@@ -465,7 +465,7 @@ public class ExternalLoginController {
         val token = JwtUtil.generateTokenForInternal(String.valueOf(userId), user.getStaffName(), "E");
 
         val cookie =
-                ResponseCookie.from("access_token", token).maxAge(12 * 3600)
+                ResponseCookie.from("access_token", token)
                         .path("/")
                         .httpOnly(true)
                         .sameSite("lax")
