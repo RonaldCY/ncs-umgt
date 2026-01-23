@@ -65,6 +65,7 @@ public class JwtFilter extends OncePerRequestFilter {
         if(reportApiPath.equals("/error") ||
                 reportApiPath.equals("/internal-usr-mgmt-svc/api/v1/internal/authorization/login") ||
                 reportApiPath.equals("/internal-usr-mgmt-svc/api/v1/internal/authorization/logout") ||
+                reportApiPath.equals("/external-usr-mgmt-svc/api/v1/external/authorization/erase_token") ||
                 reportApiPath.equals("/internal-usr-mgmt-svc/api/v1/authorization/srag-login-proxy") ||
                 reportApiPath.equals("/internal-usr-mgmt-svc/api/v1/internal/authorization/dpToken/generate") ||
                 reportApiPath.equals("/internal-usr-mgmt-svc/api/v1/internal/authorization/dpToken/generate/proxy") ||

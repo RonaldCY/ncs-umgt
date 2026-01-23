@@ -384,6 +384,21 @@ public class ExternalLoginController {
         return SystemResponseHelper.ok("Generate Token Success", user.getId());
     }
 
+    @GetMapping("/api/v1/external/authorization/erase_token")
+    public ResponseEntity<Object> eraseToken(HttpServletResponse response) throws SystemException {
+        val deleteCookie =
+                ResponseCookie.from("access_token", null)
+                        .path("/")
+                        .maxAge(0)
+                        .httpOnly(true)
+                        .sameSite("lax")
+                        .secure(cookieSecure)
+                        .build();
+
+        response.addHeader(HttpHeaders.SET_COOKIE, deleteCookie.toString());
+        return ResponseEntity.ok("Please try to login again");
+    }
+
     @PostMapping("/api/v1/external/authorization/logout")
     public ResponseEntity<Object> logout(
             @CookieValue(name = "access_token") String accessToken,
