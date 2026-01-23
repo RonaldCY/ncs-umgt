@@ -387,8 +387,7 @@ public class ExternalLoginController {
     @PostMapping("/api/v1/external/authorization/logout")
     public ResponseEntity<Object> logout(
             @CookieValue(name = "access_token") String accessToken,
-            HttpServletResponse response,
-            @RequestHeader(value="loginType") String loginType) throws SystemException {
+            HttpServletResponse response) throws SystemException {
 
         var tokenUserId = JwtUtil.getUsernameFromToken(accessToken);
         if(StringUtils.isBlank(tokenUserId)){
@@ -418,7 +417,7 @@ public class ExternalLoginController {
 
         auditTrailApi.simpleLog(
                 AuditTrailApi.AuditContext.simpleLogBuilder(
-                        AuditLoginType.fromValue(loginType),
+                        AuditLoginType.fromValue("E"),
                         tokenUserId,
                         "",
                         "Login Out",
