@@ -27,7 +27,7 @@ public class JwtUtil implements Serializable {
 
     private static final Logger logger = LoggerFactory.getLogger(JwtUtil.class);
     private static final long serialVersionUID = -2550185165626007488L;
-    public static final long JWT_TOKEN_VALIDITY = 60 * 60 * 1000;
+    public static final long JWT_TOKEN_VALIDITY = 12 * 60 * 60 * 1000;
     public static final long OTP_JWT_TOKEN_VALIDITY = 60 * 60;
 
     // instance fields receive decrypted values from Spring / jasypt
