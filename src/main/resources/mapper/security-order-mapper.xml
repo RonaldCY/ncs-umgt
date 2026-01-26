@@ -155,6 +155,7 @@
         WHERE
         disclaimer_detail IS NOT NULL
         AND order_detail IS NOT NULL
+        order by id desc
         LIMIT 1
     </select>
 
