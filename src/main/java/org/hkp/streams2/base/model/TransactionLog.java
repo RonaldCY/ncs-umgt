@@ -12,7 +12,9 @@ public class TransactionLog extends Entity {
     private LocalDateTime dtTransaction;
     
     private String atFlag;
-    
+
+    private String actionByType;
+
     private String actionBy;
     
     private String functionId;

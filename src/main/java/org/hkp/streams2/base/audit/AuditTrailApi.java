@@ -50,17 +50,26 @@ public class AuditTrailApi {
     private Long saveLog(AuditContext ctx, String recordIds, String atFlag) {
         TransactionLog log = new TransactionLog();
         log.setAtFlag(atFlag);
+        log.setActionByType(ctx.loginType);
         log.setActionBy(ctx.accId);
         log.setFunctionId(ctx.functionName);
         log.setAction(ctx.action);
         log.setRecordId(recordIds);
         log.setTableHitted(ctx.tableName);
         log.setDescription(ctx.description);
-        log.setCaseRef(ctx.caseRef);
+        //load caseRef from db
+        String caseRef = ctx.caseRef;
+        if (AuditLoginType.PICS.getValue().equals(ctx.loginType)){
+            caseRef = transactionLogDao.loadCaseRefForInternalPics(ctx.accId);
+        } else if (AuditLoginType.NON_PICS.getValue().equals(ctx.loginType)) {
+            caseRef = transactionLogDao.loadCaseRefForInternalNonPics(ctx.accId);
+        }
+        log.setCaseRef(caseRef);
 
         transactionLogDao.insert(log, ctx.accId);
         return log.getId();
     }
+
 
     private Long saveLog(EntityChangeLogAuditContext ctx, String recordIds, String atFlag) {
         TransactionLog log = new TransactionLog();

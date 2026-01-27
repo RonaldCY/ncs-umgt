@@ -15,4 +15,13 @@ public class TransactionLogDao extends BaseDao<TransactionLog> {
     protected String getNamespace() {
         return "TransactionLogNS";
     }
+
+
+    public String loadCaseRefForInternalPics(String accId) {
+        return super.sqlSession.selectOne("%s.loadCaseRefForInternalPics".formatted(getNamespace()), accId);
+    }
+
+    public String loadCaseRefForInternalNonPics(String accId) {
+        return super.sqlSession.selectOne("%s.loadCaseRefForInternalNonPics".formatted(getNamespace()), accId);
+    }
 }

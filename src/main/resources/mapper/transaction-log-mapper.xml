@@ -6,24 +6,24 @@
 <mapper namespace="TransactionLogNS">
 
     <sql id="selectFields">
-        id, transaction_id, dt_transaction, at_flag, action_by, 
-        function_id, action, record_id, table_hitted, description, 
-        case_ref, create_time_old, create_by_old, update_time_old, update_by_old, 
-        create_time, create_by, update_time, update_by, deleted, 
-        delete_time, delete_by 
+        id, transaction_id, dt_transaction, at_flag, action_by_type, action_by,
+        function_id, action, record_id, table_hitted, description,
+        case_ref, create_time_old, create_by_old, update_time_old, update_by_old,
+        create_time, create_by, update_time, update_by, deleted,
+        delete_time, delete_by
     </sql>
 
     <sql id="insertFields">
-        transaction_id, dt_transaction, at_flag, action_by, function_id, 
-        action, record_id, table_hitted, description, case_ref, 
-        create_time_old, create_by_old, update_time_old, update_by_old, 
+        transaction_id, dt_transaction, at_flag, action_by_type, action_by, function_id,
+        action, record_id, table_hitted, description, case_ref,
+        create_time_old, create_by_old, update_time_old, update_by_old,
         create_time, create_by, update_time, update_by, deleted, delete_time, delete_by
     </sql>
 
     <insert id="insert" useGeneratedKeys="true" keyProperty="id" parameterType="TransactionLog" flushCache="true">
         insert into transaction_log(<include refid="insertFields"></include>)
         values(
-        #{transactionId}, #{dtTransaction}, #{atFlag}, #{actionBy}, #{functionId},
+        #{transactionId}, #{dtTransaction}, #{atFlag}, #{actionByType}, #{actionBy}, #{functionId},
         #{action}, #{recordId}, #{tableHitted}, #{description}, #{caseRef},
         #{createTimeOld}, #{createByOld}, #{updateTimeOld}, #{updateByOld},
         CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy})
@@ -35,6 +35,7 @@
             transaction_id = #{transactionId},
             dt_transaction = #{dtTransaction},
             at_flag = #{atFlag},
+            action_by_type = #{actionByType},
             action_by = #{actionBy},
             function_id = #{functionId},
             action = #{action},
@@ -74,6 +75,9 @@
         </if>
         <if test="atFlag != null">
             and at_flag = #{atFlag}
+        </if>
+        <if test="actionByType != null">
+            and action_by_type = #{actionByType}
         </if>
         <if test="actionBy != null">
             and action_by = #{actionBy}
@@ -170,13 +174,32 @@
         insert into transaction_log(<include refid="insertFields"></include>)
         values
         <foreach collection="modelList" item="model" separator=",">
-        (
-                #{model.transactionId}, #{model.dtTransaction}, #{model.atFlag}, #{model.actionBy}, #{model.functionId},
-                #{model.action}, #{model.recordId}, #{model.tableHitted}, #{model.description}, #{model.caseRef},
-                #{model.createTimeOld}, #{model.createByOld}, #{model.updateTimeOld}, #{model.updateByOld},
-                CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy}
-        )
+            (
+            #{model.transactionId}, #{model.dtTransaction}, #{model.atFlag}, #{model.actionByType}, #{model.actionBy}, #{model.functionId},
+            #{model.action}, #{model.recordId}, #{model.tableHitted}, #{model.description}, #{model.caseRef},
+            #{model.createTimeOld}, #{model.createByOld}, #{model.updateTimeOld}, #{model.updateByOld},
+            CURRENT_TIMESTAMP(6),#{createBy},CURRENT_TIMESTAMP(6),#{createBy},FALSE,#{deleteTime},#{deleteBy}
+            )
         </foreach>
     </insert>
 
+    <select id="loadCaseRefForInternalPics" resultType="string">
+        select
+        case_reference
+        from
+        internal_pics_user
+        where
+        deleted = 0
+        and ak_post = #{accId}
+    </select>
+
+    <select id="loadCaseRefForInternalNonPics" resultType="string">
+        select
+        case_reference
+        from
+        internal_no_pics_user
+        where
+        deleted = 0
+        and `status` = 'A' and id = #{accId}
+    </select>
 </mapper>
