@@ -504,6 +504,7 @@ public class ExternalLoginController {
         String logDetails = sb.toString();
 //        auditLogMapper.insertAuditLog(new AuditLog(now, request.getAkPost(), ui,
 //                Constant.AUDIT_TYPE_DESCRIPTION_ADM, Constant.AUDIT_ACTION_DESCRIPTION_LOGIN, "", logDetails));
+        userService.resetFailedLoginAttemptsTimes(userId);
 
         auditTrailApi.simpleLog(AuditTrailApi.AuditContext.simpleLogBuilder(
                 AuditLoginType.EXTERNAL,
@@ -513,6 +514,8 @@ public class ExternalLoginController {
                 "Login",
                 "External User Login"
         ).build(), userId);
+
+
 
         return ResponseEntity.ok(new ResponseWrapper("Login success", null));
     }

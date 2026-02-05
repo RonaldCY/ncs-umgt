@@ -430,4 +430,10 @@
         where deleted = 0
         and email = #{email}
     </select>
+    <update id="resetFailedLoginAttemptsTimes">
+        update user
+        set failed_login_attempts = 0
+        where id = #{accId}
+        and deleted = 0
+    </update>
 </mapper>

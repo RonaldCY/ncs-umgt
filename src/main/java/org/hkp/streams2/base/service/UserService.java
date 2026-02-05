@@ -892,4 +892,7 @@ public class UserService {
 
         return String.valueOf(word);
     }
+    public void resetFailedLoginAttemptsTimes(String userId){
+        dao.resetFailedLoginAttemptsTimes(userId);
+    }
 }

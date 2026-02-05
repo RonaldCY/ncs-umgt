@@ -101,4 +101,8 @@ public class UserDao extends BaseDao<User> {
     public User findByEmail(String email){
         return sqlSession.selectOne("%s.findByEmail".formatted(getNamespace()), email);
     }
+    public void resetFailedLoginAttemptsTimes(String accId){
+        sqlSession.update("%s.resetFailedLoginAttemptsTimes".formatted(getNamespace()), accId);
+    }
+
 }
