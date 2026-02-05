@@ -104,5 +104,8 @@ public class UserDao extends BaseDao<User> {
     public void resetFailedLoginAttemptsTimes(String accId){
         sqlSession.update("%s.resetFailedLoginAttemptsTimes".formatted(getNamespace()), accId);
     }
+    public User findUserByUserId(String accId){
+        return sqlSession.selectOne("%s.findUserByUserId".formatted(getNamespace()), accId);
+    }
 
 }

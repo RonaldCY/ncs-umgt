@@ -326,7 +326,7 @@ public class UserService {
         User editedUser = dao.findUserByIdIgnoreCheckingDisableAndDelete(corporateUserResponse.getId());
 //        User loginUser = userMapper.findUserByIdIgnoreCheckingDisableAndDelete(Integer.parseInt(userId));
 
-        User userOld = dao.findActiveUserById(corporateUserResponse.getId().toString());
+        User userOld = dao.findUserByUserId(corporateUserResponse.getId().toString());
         userOld.setPassword(null);
 
         // save origin password before encode, for update into LDAP

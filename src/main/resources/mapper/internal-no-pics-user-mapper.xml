@@ -325,4 +325,11 @@
         SELECT COUNT(*) FROM internal_no_pics_user
         WHERE deleted = 0 and email = #{email} AND id != #{id}
     </select>
+    <select id="findUserByUserId" resultType="User">
+        select 
+        <include refid="selectFields"/>
+        from user
+        where deleted = 0
+        and id = #{accId}
+    </select>
 </mapper>
