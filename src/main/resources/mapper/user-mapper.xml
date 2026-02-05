@@ -436,4 +436,11 @@
         where id = #{accId}
         and deleted = 0
     </update>
+    <select id="findUserByUserId" resultType="User">
+        select
+        <include refid="selectFields"/>
+        from user
+        where deleted = 0
+        and id = #{accId}
+    </select>
 </mapper>
