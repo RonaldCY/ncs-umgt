@@ -244,6 +244,12 @@
         <if test="password!=null">
             , password = #{password}
         </if>
+
+        , locked = #{locked}
+        , failed_login_attempts = #{failedLoginAttempts}
+        <if test="locked!=null">
+            , locked = #{locked}
+        </if>
         <if test="requirePwdChange!=null">
             , require_pwd_change = #{requirePwdChange}
         </if>
