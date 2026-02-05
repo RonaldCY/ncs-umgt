@@ -359,6 +359,8 @@ public class UserService {
             editedUser.setPassword(corporateUserResponse.getPassword());
             editedUser.setRequirePwdChange(corporateUserResponse.isRequirePwdChange());
             editedUser.setPwdChangeTime(corporateUserResponse.getPwdChangeTime());
+            editedUser.setLocked(false);
+            editedUser.setFailedLoginAttempts(0);
         }
 
         dao.updateUser(editedUser, userId);
