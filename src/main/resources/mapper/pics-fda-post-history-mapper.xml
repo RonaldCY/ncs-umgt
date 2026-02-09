@@ -28,7 +28,7 @@
         select
         <include refid="selectFields"></include>
         from pics_fda_posting_history pph
-        inner join pics_fda_posting pp on pp.ak_post = pph.ak_post and pp.ui = pph.ui
+        inner join pics_fda_posting pp on pp.ak_post = pph.ak_post
         where 1=1
         and pph.ak_post in
         <foreach item="akPost" index="index" collection="akPostList" open="(" separator="," close=")">
