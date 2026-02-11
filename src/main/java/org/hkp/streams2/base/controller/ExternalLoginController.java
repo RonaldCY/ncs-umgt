@@ -344,7 +344,6 @@ public class ExternalLoginController {
                     ResponseCookie.from("e_session_id", newCaptchaPair.getLeft())
                             .path("/")
                             .httpOnly(true)
-
                             .sameSite("lax")
                             .secure(cookieSecure)
                             .build();
@@ -389,6 +388,7 @@ public class ExternalLoginController {
         val deleteCookie =
                 ResponseCookie.from("access_token", null)
                         .path("/")
+                        .maxAge(0)
                         .httpOnly(true)
                         .sameSite("lax")
                         .secure(cookieSecure)
@@ -414,6 +414,7 @@ public class ExternalLoginController {
         val deleteCookie =
                 ResponseCookie.from("access_token", null)
                         .path("/")
+                        .maxAge(0)
                         .httpOnly(true)
                         .sameSite("lax")
                         .secure(cookieSecure)
@@ -487,6 +488,7 @@ public class ExternalLoginController {
         val deleteCookie =
                 ResponseCookie.from("e_otp_token", null)
                         .path("/")
+                        .maxAge(0)
                         .httpOnly(true)
                         .sameSite("lax")
                         .secure(cookieSecure)

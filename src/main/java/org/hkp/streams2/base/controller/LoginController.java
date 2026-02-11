@@ -104,8 +104,7 @@ public class LoginController {
     public ResponseEntity<ResponseWrapper> internalAuthorizationLogout(
             HttpServletRequest httpServletRequest,
             @CookieValue("access_token") String accessToken,
-            HttpServletResponse response,
-            @RequestHeader(value="loginType") String loginType) throws Exception {
+            HttpServletResponse response) throws Exception {
 
         logger.info("========== API Request: /api/v1/internal/authorization/logout ==========");
         logger.info("Request Method: POST");
@@ -114,6 +113,11 @@ public class LoginController {
         logger.info("Access Token {}", accessToken);
 
         var accId = JwtUtil.getUsernameFromToken(accessToken);
+
+        val claims = JwtUtil.getAllClaimsFromToken(accessToken);
+
+        val loginType = claims.get("loginType").toString();
+
         logger.info("Extracted accId from token: {}", accId);
 
         HttpHeaders requestHeaders = resetRequestHeader(httpServletRequest);
@@ -141,6 +145,7 @@ public class LoginController {
                         .path("/")
                         .httpOnly(true)
                         .sameSite("lax")
+                        .maxAge(0)
                         .secure(cookieSecure)
                         .build();
 
@@ -797,6 +802,7 @@ public class LoginController {
                 ResponseCookie.from("dp_token", null)
                         .path("/")
                         .httpOnly(true)
+                        .maxAge(0)
                         .sameSite("lax")
                         .secure(cookieSecure)
                         .build();
@@ -840,6 +846,7 @@ public class LoginController {
                     ResponseCookie.from("dp_token", null)
                             .path("/")
                             .httpOnly(true)
+                            .maxAge(0)
                             .sameSite("lax")
                             .secure(cookieSecure)
                             .build();
@@ -907,6 +914,7 @@ public class LoginController {
                 ResponseCookie.from("dp_token", null)
                         .path("/")
                         .httpOnly(true)
+                        .maxAge(0)
                         .sameSite("lax")
                         .secure(cookieSecure)
                         .build();
