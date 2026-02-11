@@ -139,7 +139,6 @@ public class LoginController {
         val deleteCookie =
                 ResponseCookie.from("access_token", null)
                         .path("/")
-                        .maxAge(0)
                         .httpOnly(true)
                         .sameSite("lax")
                         .secure(cookieSecure)
@@ -361,7 +360,7 @@ public class LoginController {
         logger.info("Resolved Client IP: {}", clientIP);
 
         val cookie =
-                ResponseCookie.from("dp_token", token).maxAge(5 * 3600)
+                ResponseCookie.from("dp_token", token)
                         .path("/")
                         .httpOnly(true)
                         .sameSite("lax")
@@ -440,7 +439,7 @@ public class LoginController {
         logger.info("Resolved Client IP: {}", clientIP);
 
         val cookie =
-                ResponseCookie.from("dp_token", token).maxAge(5 * 3600)
+                ResponseCookie.from("dp_token", token)
                         .path("/")
                         .httpOnly(true)
                         .sameSite("lax")
@@ -517,7 +516,7 @@ public class LoginController {
         logger.info("DP Token full length: {}", token.length());
 
         val cookie =
-                ResponseCookie.from("dp_token", token).maxAge(5 * 3600)
+                ResponseCookie.from("dp_token", token)
                         .path("/")
                         .httpOnly(true)
                         .sameSite("lax")
@@ -797,7 +796,6 @@ public class LoginController {
         val deleteCookie =
                 ResponseCookie.from("dp_token", null)
                         .path("/")
-                        .maxAge(0)
                         .httpOnly(true)
                         .sameSite("lax")
                         .secure(cookieSecure)
@@ -824,7 +822,7 @@ public class LoginController {
     @PostMapping(value = "/api/v1/internal/authorization/dp-login")
     public ResponseEntity<ResponseWrapper> internalAuthorizationDpLogin(
             HttpServletRequest httpServletRequest,
-            @CookieValue("dp_token") String dpToken,
+            @CookieValue(value = "dp_token", required = false) String dpToken,
             @RequestBody DpLoginRequest request,
             HttpServletResponse response) throws Exception {
 
@@ -838,6 +836,15 @@ public class LoginController {
                     request != null ? request.getCaseRef() : "null");
 
         if(StringUtils.isBlank(dpToken)){
+            val deleteCookie =
+                    ResponseCookie.from("dp_token", null)
+                            .path("/")
+                            .httpOnly(true)
+                            .sameSite("lax")
+                            .secure(cookieSecure)
+                            .build();
+
+            response.addHeader(HttpHeaders.SET_COOKIE, deleteCookie.toString());
             logger.warn("Request failed - dpToken is blank");
             ResponseEntity<ResponseWrapper> errorResponse = SystemResponseHelper.notFound();
             logger.info("Response Status: {}, Message: Not Found", errorResponse.getStatusCode());
@@ -899,7 +906,6 @@ public class LoginController {
         val deleteCookie =
                 ResponseCookie.from("dp_token", null)
                         .path("/")
-                        .maxAge(0)
                         .httpOnly(true)
                         .sameSite("lax")
                         .secure(cookieSecure)
